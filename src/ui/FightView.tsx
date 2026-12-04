@@ -22,13 +22,13 @@ export function FightChoice({ s, player, act }: { s: GameState; player: PlayerId
   const role = player === f.attacker.player ? 'attacker' : 'defender'
   const bonus = fightBonus(s, mine.uid, role)
   return (
-    <div className="overlay">
-      <div className="dialog">
-        <h2>Fight</h2>
+    <div className="overlay fight-overlay">
+      <div className="dialog fight-dialog">
+        <h2 className="fight-title">Fight</h2>
         <div className="vs">
-          <CardView card={card(atk)} size="sm" />
-          <span>vs</span>
-          <CardView card={card(def)} size="sm" />
+          <div className="fside"><div className="muted small">{s.players[f.attacker.player].name} · attacks</div><CardView card={card(atk)} size="md" /></div>
+          <span className="vs-mark">VS</span>
+          <div className="fside"><div className="muted small">{s.players[f.defender.player].name} · defends</div><CardView card={card(def)} size="md" /></div>
         </div>
         <div className="fight-bonuses">
           <BonusLine s={s} uid={atk.uid} role="attacker" />
@@ -39,11 +39,11 @@ export function FightChoice({ s, player, act }: { s: GameState; player: PlayerId
         )}
         <p>{s.players[player].name}, choose for <b>{cardName(card(mine))}</b>:</p>
         <div className="row gap wrap center">
-          <button className="btn primary big" onClick={() => act({ t: 'chooseMode', player, mode: 'sure' })}>
-            Sure hit: {sureOf(s, mine) + bonus}
+          <button className="btn primary big mode-btn" onClick={() => act({ t: 'chooseMode', player, mode: 'sure' })}>
+            <small>Sure hit</small><b>{sureOf(s, mine) + bonus}</b><span>a fixed total</span>
           </button>
-          <button className="btn big" onClick={() => act({ t: 'chooseMode', player, mode: 'flip' })}>
-            Flip {flipsFor(s, mine)} card(s) and count ★{bonus ? ` ${signed(bonus)}` : ''}
+          <button className="btn big mode-btn flip" onClick={() => act({ t: 'chooseMode', player, mode: 'flip' })}>
+            <small>Flip {flipsFor(s, mine)}</small><b>★{bonus ? ` ${signed(bonus)}` : ''}</b><span>count the stars{RULES.memoriesTouch && role === 'attacker' ? ', ♥ can touch' : ''}</span>
           </button>
         </div>
         <FightExtras s={s} player={player} act={act} />
@@ -64,7 +64,7 @@ function DareChoice({ s, player, act }: { s: GameState; player: PlayerIdx; act: 
     <div className={`dare-side ${x === mine ? 'mine' : ''}`}>
       <div className="muted small">{s.players[x.player].name} · {role}</div>
       <CardView card={card(x.card)} size="sm" />
-      <div>{x.mode === 'sure' ? 'Sure hit' : `Flipped ${x.flipped.length}`}</div>
+      <div className="fmode">{x.mode === 'sure' ? 'Sure hit' : `Flipped ${x.flipped.length}`}</div>
       {x.mode === 'flip' && (
         <div className="flipped">
           {x.flipped.map((c) => (
@@ -79,10 +79,10 @@ function DareChoice({ s, player, act }: { s: GameState; player: PlayerIdx; act: 
     </div>
   )
   return (
-    <div className="overlay">
-      <div className="dialog dare">
-        <h2>Dare?</h2>
-        <div className="vs">{side(attacker, 'attacks')}<span>vs</span>{side(defender, 'defends')}</div>
+    <div className="overlay fight-overlay">
+      <div className="dialog dare fight-dialog">
+        <h2 className="fight-title">Dare?</h2>
+        <div className="vs">{side(attacker, 'attacks')}<span className="vs-mark">VS</span>{side(defender, 'defends')}</div>
         <p>
           {s.players[player].name}, {cardName(card(mine.card))} isn't winning. Flip {n === 1 ? 'one more card' : `${n} more cards`} from your Memories
           {need <= 2 * n ? <>: {n === 1 ? 'it needs' : 'they need'} <b>{'★'.repeat(need)}</b> to win</> : <>: that alone can't win this (only a ⚡ Surge could)</>}.
@@ -91,8 +91,8 @@ function DareChoice({ s, player, act }: { s: GameState; player: PlayerIdx; act: 
           If it still doesn't win, you open up: {faceDown > 0 ? 'one of your Values is revealed.' : <b>no Value is left face down, so your Heart is reached and you lose.</b>}
         </p>
         <div className="row gap wrap center">
-          <button className="btn primary big" onClick={() => act({ t: 'dare', player, dare: true })}>Dare: flip {n === 1 ? 'one more' : `${n} more`}</button>
-          <button className="btn big" onClick={() => act({ t: 'dare', player, dare: false })}>Hold</button>
+          <button className="btn big mode-btn dare-btn" onClick={() => act({ t: 'dare', player, dare: true })}><small>Dare</small><b>+{n}</b><span>flip {n === 1 ? 'one more' : `${n} more`}</span></button>
+          <button className="btn big mode-btn flip" onClick={() => act({ t: 'dare', player, dare: false })}><small>Hold</small><b>✋</b><span>take the result</span></button>
         </div>
       </div>
     </div>
@@ -159,15 +159,15 @@ export function FightReveal({ s, r, onClose }: { s: GameState; r: FightResult; o
   const heartShown = r.attacker.flipped.some((c, i) => i < shown && hasHeartMark(c))
   return (
     <div className="overlay" onClick={() => !done && setShown(last)}>
-      <div className={`dialog center reveal ${heartShown ? 'has-heart' : ''}`}>
+      <div className={`dialog center reveal fight-dialog ${heartShown ? 'has-heart' : ''}`}>
         <div className="vs">
           <RevealSide s={s} x={r.attacker} role="attacks" upTo={shown} offset={0} done={done} won={winner === r.attacker} />
-          <span>vs</span>
+          <span className="vs-mark">VS</span>
           <RevealSide s={s} x={r.defender} role="defends" upTo={shown} offset={r.attacker.flipped.length} done={done} won={winner === r.defender} />
         </div>
         {done ? (
           <>
-            <h2>{winner ? `${card(winner.card).name} wins the fight` : 'Tie: nothing happens'}</h2>
+            <h2 className="fight-result">{winner ? `${card(winner.card).name} wins the fight` : 'Tie: nothing happens'}</h2>
             {touch && (
               <div className="touch-banner" role="status">
                 <span className="touch-heart">♥</span>
@@ -221,8 +221,9 @@ function RevealSide({ s, x, role, upTo, offset, done, won }: {
   return (
     <div className={`fside ${done ? (won ? 'won' : 'lost') : ''}`}>
       <div className="muted">{s.players[x.player].name} · {role}</div>
-      <CardView card={card(x.card)} size="sm" />
-      <div>{x.mode === 'sure' ? 'Sure hit' : `Flips ${x.flips}${x.surged ? ` ⚡+${x.surged}` : ''}${x.dared ? ` · dared +1` : ''}`}</div>
+      <CardView card={card(x.card)} size="md" />
+      <div className="fmode">{x.mode === 'sure' ? 'Sure hit' : `Flips ${x.flips}${x.surged ? ` ⚡+${x.surged}` : ''}`}</div>
+      {x.dared ? <div className={`dare-tag ${x.paid ? 'paid' : ''}`}>Dared +{x.dared}{x.paid ? ' · paid a Value' : ''}</div> : null}
       {x.mode === 'flip' && (
         <div className="flipped">
           {x.flipped.map((c, i) => (offset + i < upTo ? (

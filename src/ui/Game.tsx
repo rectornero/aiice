@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { cardName } from '../game/cards'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { cardName, type Card as CardDef } from '../game/cards'
 import { whoMustAct, type MatchSetup } from '../game/driver'
 import {
   attackTargets, bonusParts, canActivate, canAttackPlayer, canEquip, canSwapEssence, canAttack, canChant, canContinue, canStart, card, findStory, flipsFor, other, powerBonus, RULES, sureOf, top, traitDetails, traitsOf,
   type Action, type CardInst, type GameState, type PlayerIdx, type Story, type TraitInfo,
 } from '../game/engine'
-import { CardDetails, CardText, CardView } from './CardView'
+import { BackEmblem, CardBack, CardDetails, CardText, CardView, PeekContext } from './CardView'
 import { ChoiceBar, ChoiceModal, picksValid } from './ChoicePrompt'
 import { FightChoice, FightReveal } from './FightView'
 import { EssenceCall } from './EssenceCall'
+import { scapeAwake, scapeOf } from '../game/scapes'
 import { useMatch, type MatchMode, type NetStatus } from './useMatch'
 
 const TRAITS = ['brave', 'inoffensive', 'charming', 'defender', 'pacifist', 'fated', 'starless', 'timeless', 'inspiring', 'stealth', 'sneaky', 'dual-striker', 'music']
@@ -30,7 +31,11 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
   const [modal, setModal] = useState<null | { kind: 'memories' | 'discard' | 'essence'; player: PlayerIdx }>(null)
   const [picks, setPicks] = useState<string[]>([])
   const [choiceHidden, setChoiceHidden] = useState(false)
+  const [peek, setPeek] = useState<CardDef | null>(null)
+  const peekable = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (min-width: 821px)').matches
   const logRef = useRef<HTMLDivElement>(null)
+  // the turn banner sweeps in when the turn changes, not when the table opens
+  const firstTurn = useRef(`${setup.initial.turn}-${setup.initial.active}`)
 
   // Hot-seat: the viewer is whoever must act (after the curtain). Vs bot / online: always the local seat.
   const localSeat = mode === 'hotseat' ? null : (setup.seats.indexOf('local') as PlayerIdx)
@@ -52,6 +57,22 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
     setChoiceHidden(false)
   }, [s])
 
+  // Keyboard: E ends the turn, F goes to the Fight step, Esc closes the selection.
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {})
+  keys.current = (e) => {
+    if (e.target instanceof HTMLElement && e.target.closest('input, select, textarea')) return
+    if (e.key === 'Escape') setSel(null)
+    const free = canAct && !ch && !s.pendingFight && s.active === me && !modal
+    if (!free || e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.key === 'e' || e.key === 'E') { act({ t: 'endTurn' }); setSel(null) }
+    if ((e.key === 'f' || e.key === 'F') && s.phase === 'main') act({ t: 'toFight' })
+  }
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => keys.current(e)
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [])
+
   const leave = () => {
     if (mode === 'online') setup.net?.leave()
     onExit()
@@ -62,7 +83,7 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
   const callView = hit && <EssenceCall key={hit.seq} s={s} hit={hit} onDone={() => setShownHit(hit.seq)} />
 
   if (curtain) {
-    const sub = ch ? `${s.players[ch.player].name} must choose` : s.pendingFight ? 'Fight! The defender chooses' : `Turn ${s.turn}`
+    const sub = ch ? `${s.players[ch.player].name} must choose` : s.pendingFight?.sides ? 'Fight! Dare or hold?' : s.pendingFight ? 'Fight! The defender chooses' : `Turn ${s.turn}`
     return (
       <>
         <div className="curtain" onClick={() => { setShownTo(me); setSel(null) }}>
@@ -127,41 +148,55 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
 
   const myMove = canAct && !ch && !s.pendingFight && s.active === me
 
+  const turnKey = `${s.turn}-${s.active}`
+  const showBanner = s.winner === null && turnKey !== firstTurn.current && !s.choices.some((c) => c.prompt.startsWith('Setup'))
+  const myTurn = s.active === me
+
   return (
-    <div className={`game ${selected ? 'sheet-open' : ''}`}>
-      <div className="board">
-        <PlayerArea s={s} p={foe} mine={false} sel={sel} glow={glow} clickStory={clickStory} openPile={(kind) => setModal({ kind, player: foe })}
-          clickChant={(uid) => setSel({ kind: 'chant', uid })} />
+    <PeekContext.Provider value={peekable ? setPeek : null}>
+    <div className={`game table ${selected ? 'sheet-open' : ''} ${myTurn ? 'my-turn' : 'their-turn'} phase-${s.phase}`}>
+      {showBanner && <TurnBanner key={turnKey} text={myTurn ? (mode === 'hotseat' ? `${s.players[me].name}'s turn` : 'Your turn') : `${s.players[s.active].name}'s turn`} mine={myTurn} turn={s.turn} />}
+      <div className="mat">
+        <PlayerPlate s={s} p={foe} mine={false} openPile={(kind) => setModal({ kind, player: foe })} />
+        <Field s={s} p={foe} mine={false} sel={sel} glow={glow} clickStory={clickStory} clickChant={(uid) => setSel({ kind: 'chant', uid })} />
         <div className="midbar">
           <div className="turninfo">
-            <b>Turn {s.turn}</b> · {s.players[s.active].name}'s turn · <span className="phase">{s.phase === 'main' ? 'Main step' : 'Fight step'}</span>
+            <span className="turn-no"><small>Turn</small>{s.turn}</span>
+            <span className="steps" aria-label={s.phase === 'main' ? 'Main step' : 'Fight step'}>
+              <span className={`step ${s.phase === 'main' ? 'on' : ''}`}>Main</span>
+              <span className={`step ${s.phase === 'fight' ? 'on fight' : ''}`}>Fight</span>
+            </span>
             <ModeTag mode={mode} net={netStatus} />
           </div>
-          <div className="row gap wrap">
-            {myMove && s.phase === 'main' && <button className="btn" onClick={() => act({ t: 'toFight' })}>Go to Fight ⚔</button>}
-            {myMove && <button className="btn primary" onClick={() => { act({ t: 'endTurn' }); setSel(null) }}>End turn</button>}
-            {mode !== 'online' && <button className="btn ghost" disabled={!canUndo} onClick={() => { undo(); setSel(null) }} title="Undo your last action">↶ Undo</button>}
-            <button className="btn ghost" onClick={leave}>Leave</button>
+          <div className="mid-hint">
+            {myChoice ? (
+              <ChoiceBar ch={myChoice} picks={picks} onConfirm={confirm}
+                onShowCards={myChoice.zone !== 'field' && choiceHidden ? () => setChoiceHidden(false) : undefined} />
+            ) : (
+              <HintBar s={s} me={me} mode={mode} botThinking={botThinking} armed={armed} attackPlayer={attackPlayer} />
+            )}
+          </div>
+          <div className="mid-actions">
+            {mode !== 'online' && <button className="btn icon" disabled={!canUndo} onClick={() => { undo(); setSel(null) }} title="Undo your last action" aria-label="Undo">↶</button>}
+            <button className="btn icon" onClick={leave} title="Leave the table" aria-label="Leave">⏻</button>
+            {myMove && s.phase === 'main' && <button className="btn fight-btn" onClick={() => act({ t: 'toFight' })} title="Go to the Fight step (F)">⚔<span> Fight</span></button>}
+            {myMove && <button className="btn end-turn" title="End your turn (E)" onClick={() => { act({ t: 'endTurn' }); setSel(null) }}>End turn</button>}
           </div>
         </div>
-        {myChoice ? (
-          <ChoiceBar ch={myChoice} picks={picks} onConfirm={confirm}
-            onShowCards={myChoice.zone !== 'field' && choiceHidden ? () => setChoiceHidden(false) : undefined} />
-        ) : (
-          <HintBar s={s} me={me} mode={mode} botThinking={botThinking} armed={armed} attackPlayer={attackPlayer} />
-        )}
-        <PlayerArea s={s} p={me} mine sel={sel} glow={glow} clickStory={clickStory} openPile={(kind) => setModal({ kind, player: me })}
-          clickChant={(uid) => setSel({ kind: 'chant', uid })} />
-        <div className="hand">
-          {s.players[me].thoughts.map((c) => {
-            const playable = myMove && s.phase === 'main' && (canStart(s, me, c) || !canChant(s, me, c) || s.players[me].stories.some((st) => canContinue(s, me, c, st) || !canEquip(s, me, c, st)))
-            return (
-              <CardView key={c.uid} card={card(c)} size="sm" selected={sel?.kind === 'hand' && sel.uid === c.uid}
+        <Field s={s} p={me} mine sel={sel} glow={glow} clickStory={clickStory} clickChant={(uid) => setSel({ kind: 'chant', uid })} />
+        <PlayerPlate s={s} p={me} mine openPile={(kind) => setModal({ kind, player: me })} />
+      </div>
+      <div className="hand" style={{ '--n': s.players[me].thoughts.length } as CSSProperties} aria-label="Your Thoughts (hand)">
+        {s.players[me].thoughts.map((c, i, all) => {
+          const playable = myMove && s.phase === 'main' && (canStart(s, me, c) || !canChant(s, me, c) || s.players[me].stories.some((st) => canContinue(s, me, c, st) || !canEquip(s, me, c, st)))
+          return (
+            <div key={c.uid} className={`hand-slot ${playable ? 'playable' : ''}`} style={{ '--i': i - (all.length - 1) / 2 } as CSSProperties}>
+              <CardView card={card(c)} size="md" selected={sel?.kind === 'hand' && sel.uid === c.uid}
                 badge={playable ? '▲' : undefined} onClick={() => setSel({ kind: 'hand', uid: c.uid })} />
-            )
-          })}
-          {s.players[me].thoughts.length === 0 && <div className="muted pad">No cards in your Thoughts.</div>}
-        </div>
+            </div>
+          )
+        })}
+        {s.players[me].thoughts.length === 0 && <div className="muted pad">No cards in your Thoughts.</div>}
       </div>
 
       <aside className={`side ${selected ? 'has-sel' : ''}`}>
@@ -174,14 +209,21 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
               <StoryActions s={s} me={me} owner={selected.player} story={selected.story} canPlay={myMove} act={act} done={() => setSel(null)} />
             )}
           </div>
+        ) : peek ? (
+          <div className="selpanel peek"><CardDetails card={peek} /></div>
         ) : (
-          <div className="muted pad">
-            Select a card to see it and act. ▲ marks cards you can play now.
+          <div className="side-empty">
+            <BackEmblem />
+            <p>Hover a card to read it. Tap a card to act with it.</p>
+            <p className="small">▲ marks cards you can play now.</p>
           </div>
         )}
-        <div className="log" ref={logRef}>
-          {s.log.map((l, i) => <div key={i}>{l}</div>)}
-        </div>
+        <details className="log-wrap" open>
+          <summary>Chronicle</summary>
+          <div className="log" ref={logRef}>
+            {s.log.map((l, i) => <div key={i} className={l.startsWith('—') ? 'log-turn' : ''}>{l}</div>)}
+          </div>
+        </details>
       </aside>
 
       {s.pendingFight && !ch && must === me && <FightChoice s={s} player={me} act={act} />}
@@ -192,15 +234,19 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
       {revealView}
       {callView}
       {s.winner !== null && !reveal && !hit && (
-        <div className="overlay">
+        <div className={`overlay finale ${localSeat === null || s.winner === localSeat ? 'won' : 'lost'}`}>
           <div className="dialog center">
-            <h2>{s.players[s.winner].name} wins!</h2>
-            <button className="btn primary" onClick={leave}>Back to menu</button>
+            <div className="finale-heart" aria-hidden="true">♥</div>
+            <div className="finale-word">{localSeat === null ? 'The Heart is reached' : s.winner === localSeat ? 'Victory' : 'Defeat'}</div>
+            <h2>{s.players[s.winner].name} wins</h2>
+            <p className="muted">{s.players[other(s.winner)].name} shares their Heart.</p>
+            <button className="btn primary big" onClick={leave}>Back to menu</button>
           </div>
         </div>
       )}
       {modal && <PileModal s={s} me={me} {...modal} act={act} close={() => setModal(null)} />}
     </div>
+    </PeekContext.Provider>
   )
 }
 
@@ -228,6 +274,7 @@ function hintFor(s: GameState, me: PlayerIdx, mode: MatchMode, botThinking: bool
     return `Waiting for ${s.players[must].name}…`
   }
   if (s.choices.length) return null
+  if (s.pendingFight?.sides) return 'Dare: flip more, or hold?'
   if (s.pendingFight) return 'Choose: sure hit or flip'
   const pl = s.players[me]
   if (s.phase === 'main') {
@@ -254,18 +301,83 @@ function hintFor(s: GameState, me: PlayerIdx, mode: MatchMode, botThinking: bool
 
 type Glow = 'ready' | 'target' | 'option' | 'picked' | undefined
 
-function PlayerArea({ s, p, mine, sel, glow, clickStory, openPile, clickChant }: {
+/** The player's plate: name, Essence (5 Values, then the Heart), and the piles. */
+function PlayerPlate({ s, p, mine, openPile }: {
+  s: GameState; p: PlayerIdx; mine: boolean; openPile: (k: 'memories' | 'discard' | 'essence') => void
+}) {
+  const pl = s.players[p]
+  const topDiscard = pl.discard[pl.discard.length - 1]
+  const danger = pl.essence === 0
+  return (
+    <section className={`plate ${mine ? 'mine' : 'theirs'} ${s.active === p ? 'active' : ''}`} aria-label={`${pl.name}'s plate`}>
+      <div className="plate-name">
+        <span className="sigil" aria-hidden="true">{pl.name.slice(0, 1).toUpperCase()}</span>
+        <span className="pname">{pl.name}</span>
+        {s.active === p && <span className="active-dot" title="Their turn" />}
+      </div>
+      <button type="button" className={`essence ${danger ? 'danger' : ''}`} title={`Essence: ${pl.lost} of ${pl.lost + pl.essence} Values revealed, then the Heart. Tap to see them.`} onClick={() => openPile('essence')}>
+        <span className="ess-label">Essence</span>
+        <span className="ess-row">
+          {Array.from({ length: pl.lost }, (_, i) => <span key={`l${i}`} className="ess val up" title="revealed Value" />)}
+          {Array.from({ length: pl.essence }, (_, i) => <span key={i} className="ess val" title="face-down Value" />)}
+          <span className={`ess heart ${danger ? 'beat' : ''}`} title="Heart">♥</span>
+        </span>
+        <span className="ess-count">{pl.essence} left</span>
+      </button>
+      <ScapeTile s={s} p={p} />
+      <div className="piles">
+        <button type="button" className="pile" disabled={!mine} onClick={() => openPile('memories')} title="Memories (deck)">
+          <CardBack size="xs" /><span className="pile-n">{pl.memories.length}</span><span className="pile-l">Memories</span>
+        </button>
+        <button type="button" className="pile" onClick={() => openPile('discard')} title="Reverie (discard pile)">
+          {topDiscard ? <CardView card={card(topDiscard)} size="xs" /> : <span className="card xs empty-pile" />}
+          <span className="pile-n">{pl.discard.length}</span><span className="pile-l">Reverie</span>
+        </button>
+        {!mine && (
+          <div className="pile foe-hand" title="Cards in their Thoughts">
+            <span className="mini-fan">{Array.from({ length: Math.min(pl.thoughts.length, 7) }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</span>
+            <span className="pile-n">{pl.thoughts.length}</span><span className="pile-l">Thoughts</span>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** The player's home Scape: an always-on perk, and an awakened perk once 3 Values are revealed. */
+function ScapeTile({ s, p }: { s: GameState; p: PlayerIdx }) {
+  const sc = scapeOf(s, p)
+  if (!sc) return null
+  const awake = scapeAwake(s, p)
+  const revealed = s.players[p].essenceStack.filter((e) => e.up).length
+  return (
+    <details className={`scape dom-${sc.domain.toLowerCase()} ${awake ? 'awake' : ''}`} style={sc.image ? { '--scape-img': `url(${sc.image})` } as CSSProperties : undefined}>
+      <summary title={`${sc.name}: ${sc.always} Awakened: ${sc.awakened}`}>
+        <span className="scape-kind">Scape{awake ? ' · awakened' : ''}</span>
+        <span className="scape-name">{sc.name}</span>
+      </summary>
+      <div className="scape-body">
+        <div className="scape-line"><b>Always</b> {sc.always}</div>
+        <div className={`scape-line ${awake ? 'on' : 'off'}`}><b>Awakened</b> {sc.awakened}{!awake && <span className="muted"> ({revealed}/{RULES.scapeAwakenAt} Values revealed)</span>}</div>
+        {sc.flavor && <div className="flavor small">“{sc.flavor}”</div>}
+      </div>
+    </details>
+  )
+}
+
+/** A player's two rows of 3 slots: Stories (Entities) and the Chant (Words). */
+function Field({ s, p, mine, sel, glow, clickStory, clickChant }: {
   s: GameState; p: PlayerIdx; mine: boolean; sel: Sel
   glow: (st: Story, owner: PlayerIdx) => Glow
   clickStory: (st: Story, owner: PlayerIdx) => void
-  openPile: (k: 'memories' | 'discard' | 'essence') => void
   clickChant: (uid: string) => void
 }) {
   const pl = s.players[p]
+  const sc = scapeOf(s, p)
   const stories = (
     <div className="row3 stories" aria-label={`${pl.name}'s Stories`}>
       {pl.stories.map((st) => <StoryView key={st.id} s={s} st={st} glow={glow(st, p)} selected={sel?.kind === 'story' && sel.storyId === st.id} onClick={() => clickStory(st, p)} />)}
-      {Array.from({ length: Math.max(0, RULES.maxStories - pl.stories.length) }, (_, i) => <div key={i} className="slot">Story</div>)}
+      {Array.from({ length: Math.max(0, RULES.maxStories - pl.stories.length) }, (_, i) => <div key={i} className="slot"><span>Story</span></div>)}
     </div>
   )
   const chants = (
@@ -274,28 +386,30 @@ function PlayerArea({ s, p, mine, sel, glow, clickStory, openPile, clickChant }:
         <CardView key={c.uid} card={card(c)} size="sm" tile selected={sel?.kind === 'chant' && sel.uid === c.uid} onClick={() => clickChant(c.uid)} />
       ))}
       {Array.from({ length: Math.max(0, RULES.maxChants - pl.chants.length) }, (_, i) => (
-        <div key={i} className="slot chant-slot">{i === 0 ? `Echo ${pl.chants.length + 1}` : 'Word'}</div>
+        <div key={i} className="slot chant-slot"><span>{i === 0 ? `Echo ${pl.chants.length + 1}` : 'Word'}</span></div>
       ))}
     </div>
   )
   return (
-    <section className={`area ${mine ? 'mine' : 'theirs'} ${s.active === p ? 'active' : ''}`}>
-      <div className="area-head">
-        <div className="pname">{pl.name}{s.active === p && ' ●'}</div>
-        <button type="button" className="essence" title={`Essence: ${pl.lost} of ${pl.lost + pl.essence} Values revealed, then the Heart. Tap to see them.`} onClick={() => openPile('essence')}>
-          {Array.from({ length: pl.lost }, (_, i) => <span key={`l${i}`} className="ess sq up" title="revealed Value" />)}
-          {Array.from({ length: pl.essence }, (_, i) => <span key={i} className="ess sq" title="face-down Value" />)}
-          <span className="ess-count">{pl.lost}/{pl.lost + pl.essence}</span>
-          <span className="ess heart" title="Heart">♥</span>
-        </button>
-        <div className="pile-links">
-          {!mine && <span className="muted small">✋{pl.thoughts.length}</span>}
-          <button className="btn ghost sm" disabled={!mine} onClick={() => openPile('memories')} title="Memories (deck)">🂠 {pl.memories.length}</button>
-          <button className="btn ghost sm" onClick={() => openPile('discard')} title="Reverie (discard pile)">☁ {pl.discard.length}</button>
-        </div>
-      </div>
+    <section className={`field ${mine ? 'mine' : 'theirs'} ${s.active === p ? 'active' : ''} ${sc ? `scape-${sc.domain.toLowerCase()}` : ''} ${scapeAwake(s, p) ? 'awake' : ''}`}
+      style={sc?.image ? { '--scape-img': `url(${sc.image})` } as CSSProperties : undefined}>
       {mine ? <>{stories}{chants}</> : <>{chants}{stories}</>}
     </section>
+  )
+}
+
+/** A short sweep across the table when the turn changes. */
+function TurnBanner({ text, mine, turn }: { text: string; mine: boolean; turn: number }) {
+  const [on, setOn] = useState(true)
+  useEffect(() => {
+    const id = setTimeout(() => setOn(false), 1500)
+    return () => clearTimeout(id)
+  }, [])
+  if (!on) return null
+  return (
+    <div className={`turn-banner ${mine ? 'mine' : ''}`} aria-live="polite">
+      <div><small>Turn {turn}</small>{text}</div>
+    </div>
   )
 }
 
@@ -506,7 +620,7 @@ function EssenceModal({ s, me, player, act, close }: {
         <div className="grid">
           {pl.essenceStack.map((e) => e.up
             ? <CardView key={e.c.uid} card={card(e.c)} size="sm" />
-            : <div key={e.c.uid} className="card sm back"><div className="back-logo">AI·ICE</div><div className="back-label">Value</div></div>)}
+            : <CardBack key={e.c.uid} label="Value" />)}
         </div>
       </div>
     </div>

@@ -56,6 +56,22 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
     setChoiceHidden(false)
   }, [s])
 
+  // Keyboard: E ends the turn, F goes to the Fight step, Esc closes the selection.
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {})
+  keys.current = (e) => {
+    if (e.target instanceof HTMLElement && e.target.closest('input, select, textarea')) return
+    if (e.key === 'Escape') setSel(null)
+    const free = canAct && !ch && !s.pendingFight && s.active === me && !modal
+    if (!free || e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.key === 'e' || e.key === 'E') { act({ t: 'endTurn' }); setSel(null) }
+    if ((e.key === 'f' || e.key === 'F') && s.phase === 'main') act({ t: 'toFight' })
+  }
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => keys.current(e)
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [])
+
   const leave = () => {
     if (mode === 'online') setup.net?.leave()
     onExit()
@@ -162,8 +178,8 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
           <div className="mid-actions">
             {mode !== 'online' && <button className="btn icon" disabled={!canUndo} onClick={() => { undo(); setSel(null) }} title="Undo your last action" aria-label="Undo">↶</button>}
             <button className="btn icon" onClick={leave} title="Leave the table" aria-label="Leave">⏻</button>
-            {myMove && s.phase === 'main' && <button className="btn fight-btn" onClick={() => act({ t: 'toFight' })} title="Go to the Fight step">⚔<span> Fight</span></button>}
-            {myMove && <button className="btn end-turn" onClick={() => { act({ t: 'endTurn' }); setSel(null) }}>End turn</button>}
+            {myMove && s.phase === 'main' && <button className="btn fight-btn" onClick={() => act({ t: 'toFight' })} title="Go to the Fight step (F)">⚔<span> Fight</span></button>}
+            {myMove && <button className="btn end-turn" title="End your turn (E)" onClick={() => { act({ t: 'endTurn' }); setSel(null) }}>End turn</button>}
           </div>
         </div>
         <Field s={s} p={me} mine sel={sel} glow={glow} clickStory={clickStory} clickChant={(uid) => setSel({ kind: 'chant', uid })} />

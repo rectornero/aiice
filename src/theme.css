@@ -409,3 +409,10 @@ button.essence { display: flex; flex-direction: column; align-items: flex-start;
   background: linear-gradient(180deg, #fff8dc, #e8c46a 55%, #a97b22); -webkit-background-clip: text; background-clip: text; animation: call-in .6s cubic-bezier(.2, .9, .3, 1.3) both; }
 .finale.lost .finale-word { background: linear-gradient(180deg, #e8e0ff, #a99fcd 60%, #5a4f86); -webkit-background-clip: text; background-clip: text; }
 .finale.lost .finale-heart { color: #8a7fb0; text-shadow: none; animation: none; }
+/* the inspector's card leans toward the pointer */
+.details-img.tilt { perspective: 700px; }
+.details-img.tilt .card { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .12s ease-out; }
+.details-img.tilt .card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: soft-light; opacity: 0; transition: opacity .2s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .75), transparent 55%); }
+.details-img.tilt:hover .card::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .details-img.tilt .card { transform: none; } }

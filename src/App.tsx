@@ -161,6 +161,7 @@ function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
       <details className="panel rules">
         <summary>Art credits</summary>
         <p className="small muted">Card art: AI·ICE set 1 by Nero. Placeholder icons (Art: Placeholder icons): from <a href="https://game-icons.net" target="_blank" rel="noreferrer">game-icons.net</a>, licensed <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>, recoloured.</p>
+        <p className="small muted">Fonts: Oxanium (The Oxanium Project Authors) and Nunito (The Nunito Project Authors), SIL Open Font License 1.1.</p>
         <ul className="small">
           {Object.entries(ICON_CREDITS).map(([author, icons]) => <li key={author}><b>{author}</b>: {icons.join(', ')}</li>)}
         </ul>

@@ -1,5 +1,6 @@
 import { ECLIPSE_MARKS, HEART_MARKS, SHIELD_MARKS, SURGE_MARKS } from '../game/engine'
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
+import type React from 'react'
 import { ICONS } from '../assets/icons/icons'
 import { cardName, type Card } from '../game/cards'
 import { BRAND } from './brand'
@@ -179,10 +180,24 @@ export function CardBack({ count, label, onClick, size = 'sm' }: { count?: numbe
   )
 }
 
+/** The big card in the inspector leans toward the pointer, with a light glare. */
+function tilt(e: React.MouseEvent<HTMLDivElement>) {
+  const r = e.currentTarget.getBoundingClientRect()
+  const x = (e.clientX - r.left) / r.width - .5
+  const y = (e.clientY - r.top) / r.height - .5
+  e.currentTarget.style.setProperty('--rx', `${(-y * 10).toFixed(2)}deg`)
+  e.currentTarget.style.setProperty('--ry', `${(x * 12).toFixed(2)}deg`)
+  e.currentTarget.style.setProperty('--gx', `${((x + .5) * 100).toFixed(1)}%`)
+  e.currentTarget.style.setProperty('--gy', `${((y + .5) * 100).toFixed(1)}%`)
+}
+function untilt(e: React.MouseEvent<HTMLDivElement>) {
+  for (const k of ['--rx', '--ry', '--gx', '--gy']) e.currentTarget.style.removeProperty(k)
+}
+
 export function CardDetails({ card }: { card: Card }) {
   return (
     <div className="details">
-      <div className="details-img"><CardView card={card} size="md" /></div>
+      <div className="details-img tilt" onMouseMove={tilt} onMouseLeave={untilt}><CardView card={card} size="md" /></div>
       <h3>{cardName(card)}</h3>
       <div className="muted">
         {card.id} · {card.domain} {card.type}

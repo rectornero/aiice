@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { destroy } from './effects'
 import { attackTargets, canChant, flipCards, hasTrait, newGame, reduce, RULES, top, type CardInst, type FightMode, type GameState, type PlayerIdx } from './engine'
+import { holdDares } from './test-helpers'
 
 // Rules v2 (self-iteration): Chant row, 3 Stories, brave/charming, defender, starless fading, comeback draw.
 
@@ -31,7 +32,7 @@ const fight = (s: GameState, atk: string, def: string, modes: [FightMode, FightM
   s = reduce(s, { t: 'toFight' })
   s = reduce(s, { t: 'attack', storyId: on(s, atk).id, target: on(s, def).id })
   s = reduce(s, { t: 'chooseMode', player: 0, mode: modes[0] })
-  return reduce(s, { t: 'chooseMode', player: 1, mode: modes[1] })
+  return holdDares(reduce(s, { t: 'chooseMode', player: 1, mode: modes[1] }))
 }
 
 describe('Chant (row of Words)', () => {

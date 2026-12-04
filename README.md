@@ -3,7 +3,8 @@
 Web app to play AI-ICE, the trading card game. React + TypeScript (Vite).
 
 - `src/game/cards.ts` — card database: set 1 (SOFA) as approved on 2026-10-22, with art in `src/assets/art/` and the starter decks.
-- `src/game/engine.ts` — rules engine: a pure, seeded reducer `(state, action) → state`, so a match can be replayed or synced online from its seed and action list. Choices the rulebook leaves open are marked `HOUSE RULE`.
+- `src/game/engine.ts` — rules engine: a pure, seeded reducer `(state, action) → state`, so a match can be replayed or synced online from its seed and action list. Choices the rulebook leaves open are marked `HOUSE RULE`. Rule switches live in `RULES` (v0.4 adds `dare` and `scapes`). The rulebook copy is `docs/rulebook.md`.
+- `src/game/scapes.ts` — Scapes (rulebook v0.4 §2b): each player's home card, with an always-on and an awakened perk.
 - `src/game/effects.ts` — card abilities (on entrance, activated, continuous, deleted, fight hooks). Decisions go through `s.choices`.
 - `src/game/bot.ts` / `sim.ts` — computer opponent (easy / normal) and bot-vs-bot balance simulator (`SIM=1 npx vitest run src/game/sim.test.ts`).
 - `src/game/decks.ts` — deck storage (browser localStorage), deck rules (HOUSE RULE), share codes.

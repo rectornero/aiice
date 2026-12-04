@@ -5,8 +5,9 @@
 
 import { CARD_BY_ID, type Card } from './cards'
 import { whoMustAct, type BotPolicy } from './driver'
+import { dareFlips } from './scapes'
 import {
-  attackTargets, canActivate, canAttackPlayer, canEquip, canWhisper, RULES, canSwapEssence, canAttack, canChant, canContinue, canStart, flipsFor, capBonus, fightBonus, hasHeartMark, powerBonus, reduce, sureOf, traitsOf, UNDELETABLE,
+  attackTargets, canActivate, canAttackPlayer, canEquip, canWhisper, dareNeed, RULES, canSwapEssence, canAttack, canChant, canContinue, canStart, flipsFor, capBonus, fightBonus, hasHeartMark, powerBonus, reduce, sureOf, traitsOf, UNDELETABLE,
   type Action, type CardInst, type FightMode, type GameState, type PendingChoice, type PlayerIdx, type Story,
 } from './engine'
 
@@ -153,6 +154,36 @@ function fightValue(s: GameState, p: PlayerIdx): number {
   if (p === atk.p) return Math.max(...MODES.map((ma) => Math.min(...MODES.map((md) => { const x = o(ma, md); return x.win - x.lose }))))
   const am = attackEV(s, atk, def).mode
   return Math.max(...MODES.map((md) => { const x = o(am, md); return x.lose - x.win }))
+}
+
+/** v0.4 the Dare: flip one more card when the chance to win is worth the Value it costs if it doesn't. */
+function dareChoice(s: GameState, p: PlayerIdx): boolean {
+  const f = s.pendingFight!
+  const need = dareNeed(s, p)
+  const pl = s.players[p]
+  const pile = pl.memories.length ? pl.memories : pl.extra ?? []
+  const k = Math.min(dareFlips(s, p), pile.length)
+  if (!pile.length || need > 2 * k) return false
+  // chance that the next k cards (order unknown) show at least `need` stars
+  let pWin = 0
+  if (k === 1) pWin = pile.filter((c) => cardOf(c).stars >= need).length / pile.length
+  else {
+    let hits = 0
+    let all = 0
+    for (let i = 0; i < pile.length; i++)
+      for (let j = i + 1; j < pile.length; j++) {
+        all++
+        if (cardOf(pile[i]).stars + cardOf(pile[j]).stars >= need) hits++
+      }
+    pWin = all ? hits / all : 0
+  }
+  const mineIdx = f.sides!.findIndex((x) => x.player === p)
+  const story = (id: string) => [...s.players[0].stories, ...s.players[1].stories].find((st) => st.id === id)
+  const mine = story(mineIdx === 0 ? f.attacker.storyId : f.defender.storyId)
+  const theirs = story(mineIdx === 0 ? f.defender.storyId : f.attacker.storyId)
+  const losing = need > 1 // behind (a tie needs exactly 1 star)
+  const gain = (theirs ? storyValue(s, foeOf(p), theirs) : 0) + (losing && mine ? storyValue(s, p, mine) : 0)
+  return pWin * gain > (1 - pWin) * essenceWorth(s, p)
 }
 
 /** Whisper Words and "Before a fight" abilities that clearly help our side of the pending fight. */
@@ -337,6 +368,7 @@ function easyPolicy(s: GameState, p: PlayerIdx): Action | null {
     return firstLegal(s, choiceCandidates(s, ch, shuffled(ch.options, r).slice(0, n)))
   }
   const f = s.pendingFight
+  if (f?.sides) return firstLegal(s, [{ t: 'dare', player: p, dare: r() < 0.4 }, { t: 'dare', player: p, dare: false }])
   if (f) {
     const m: FightMode = r() < 0.5 ? 'sure' : 'flip'
     return firstLegal(s, [{ t: 'chooseMode', player: p, mode: m }, { t: 'chooseMode', player: p, mode: m === 'sure' ? 'flip' : 'sure' }])
@@ -436,6 +468,11 @@ function* normalCandidates(s: GameState, p: PlayerIdx): Generator<Action> {
     return
   }
   const f = s.pendingFight
+  if (f?.sides) {
+    yield { t: 'dare', player: p, dare: dareChoice(s, p) }
+    yield { t: 'dare', player: p, dare: false }
+    return
+  }
   if (f) {
     const aSt = s.players[f.attacker.player].stories.find((st) => st.id === f.attacker.storyId)
     const dSt = s.players[f.defender.player].stories.find((st) => st.id === f.defender.storyId)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { STARTER_DECKS } from './cards'
+import { CARD_BY_ID, STARTER_DECKS } from './cards'
 import { validateDeck } from './decks'
 import {
   attackTargets, canActivate, canAttack, canAttackPlayer, canContinue, canEquip, canStart, canWhisper, flipsFor, hasTrait, newGame, powerBonus, reduce, RULES, top,
@@ -53,7 +53,7 @@ describe('starter decks', () => {
   it('are 20 + 10 cards, 5 Heart marks, at most 2 copies', () => {
     for (const d of Object.values(STARTER_DECKS)) {
       expect(validateDeck(d.cards, d.subconscious)).toMatchObject({ ok: true, problems: [] })
-      expect(d.cards.filter((id) => ['SOFA-002', 'SOFA-004', 'SOFA-023', 'SOFA-025', 'SOFA-041', 'SOFA-043', 'SOFA-046', 'SOFA-048'].includes(id))).toHaveLength(5)
+      expect(d.cards.filter((id) => CARD_BY_ID[id].heart)).toHaveLength(5)
     }
   })
 })

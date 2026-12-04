@@ -197,6 +197,45 @@ export const CARDS: Card[] = [
     text: 'Equip to a Story: its Entity gains inspiring.', flavor: 'A ruler’s face doesn’t matter: they don’t fight for themselves. Their resolve and heart are those of their people.' },
   { id: 'SOFA-060', name: 'Devil Drinker', title: 'Cursed Edge', type: 'Relic', domain: 'Fate', chapter: 0, fate: 0, sure: 0, stars: 0, rarity: 'C', icon: 'devil-mask', image: a060,
     text: 'Reveal 1 of your Values. Equip to a Story: its Entity gains dual-striker; it is told at the end of your next turn. Playable from your Reverie.', flavor: 'This blade claims blood: your enemies’. Your servants’. Your own.' },
+
+  // ---- Nature wave (SOFA-101..118, 2026-12-04): "nothing is deleted". Nature grows from its told Chapters and remembers
+  // cards back from the Reverie. Art: GPT Images (prompts in docs/nature-wave.md); placeholder icons until the art lands. ----
+  { id: 'SOFA-101', heart: true, name: 'Moss Lantern', title: 'Firefly Keeper', type: 'Entity', domain: 'Nature', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'spiral-bloom',
+    text: '[B]: Remember 1 Nature Word with Echo 1.', flavor: 'Follow the little lights. They remember the way home, even when you don’t.' },
+  { id: 'SOFA-102', eclipse: true, name: 'Briar Fox', title: 'Thornbrush Trickster', type: 'Entity', domain: 'Nature', chapter: 1, fate: 2, sure: 1, stars: 2, rarity: 'C', icon: 'hound',
+    text: '[B]: Gains stealth until the end of your next turn.', flavor: 'You’ll find me when I want to be found. Not a moment before.' },
+  { id: 'SOFA-103', heart: true, name: 'Acorn Sentinel', title: 'Seedling Guard', type: 'Entity', domain: 'Nature', chapter: 1, fate: 1, sure: 2, stars: 1, rarity: 'C', icon: 'samurai-helmet',
+    text: '[B]: Gains defender.', flavor: 'I’m small. So is every oak, at first.' },
+  { id: 'SOFA-104', surge: true, name: 'Rain Caller', title: 'Frog-Song Shaman', type: 'Entity', domain: 'Nature', chapter: 1, fate: 1, sure: 1, stars: 2, uses: 1, rarity: 'C', icon: 'sing',
+    text: '[O]: {1} 1 Entity gets +2 this turn.', flavor: 'Listen. The rain has been trying to tell you something all day.' },
+  { id: 'SOFA-105', heart: true, name: 'Fern Listener', title: 'Voice Under the Roots', type: 'Entity', domain: 'Nature', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'spiral-bloom',
+    text: '[B]: Remember 1 Entity from your Reverie.', flavor: 'Nothing that grew here is ever really gone. It waits in the soil for someone to ask.' },
+  { id: 'SOFA-106', shield: true, name: 'Thornwood Warden', title: 'Elder of the Briar Gate', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'lion',
+    text: 'Gets +1 for each told Chapter under its Story.', flavor: 'Every ring in my bark is someone I met in a story. I carry all of them.' },
+  { id: 'SOFA-107', name: 'Bloomveil', title: 'Dryad of Returning Spring', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'spiral-bloom',
+    text: '[B]: Remember 1 Entity or Word from your Reverie.', flavor: 'Winter only borrows things. I’m here to collect.' },
+  { id: 'SOFA-108', eclipse: true, name: 'Autumn Stag', title: 'Crown of Falling Leaves', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'lion',
+    text: 'When told: 1 of your Entities gains timeless.', flavor: 'Leaves fall so the tree can remember spring.' },
+  { id: 'SOFA-109', name: 'Marisol Tidegrove', title: 'Siren of the Mangroves', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'SR', icon: 'mermaid',
+    text: 'Your other Nature Entities get +1.', flavor: 'Where the river meets the sea, everything is a little bit of both. Stay a while.' },
+  { id: 'SOFA-110', name: 'Hollowoak', title: 'Keeper of Rings', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 3, stars: 1, rarity: 'SR', icon: 'hourglass',
+    text: '[B]: Each of your Entities with a told Chapter under its Story gets +2 this turn.', flavor: 'Count the rings, child. Each one is a year someone chose to keep growing.' },
+  { id: 'SOFA-111', surge: true, name: 'Ember Moth Queen', title: 'Lantern of the Ash Wood', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 2, rarity: 'SR', icon: 'hummingbird',
+    text: '[B]: Gains brave and inspiring.', flavor: 'After the fire, the first thing that returns is light.' },
+  { id: 'SOFA-112', name: 'Sylvara', title: 'Heart of the Old Forest', type: 'Entity', domain: 'Nature', chapter: 3, fate: 3, sure: 3, stars: 0, rarity: 'UR', icon: 'spiral-bloom',
+    text: '[B]: Remember 1 Entity from your Reverie. While imagined: your Nature Entities get +1 for each told Chapter under their Story.', flavor: 'You came all this way to understand me. Sit. The forest has been waiting to understand you.' },
+  { id: 'SOFA-113', heart: true, name: 'Petal Storm', type: 'Word', domain: 'Nature', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 1, whisper: true, rarity: 'C', icon: 'spiral-bloom',
+    text: 'Whisper. 1 of your Entities gets +1 this turn. During a fight: your Entity gets +1, and +1 more for each told Chapter under its Story.', flavor: 'Every petal is a moment you thought you’d forgotten.' },
+  { id: 'SOFA-114', eclipse: true, name: 'Turning of Seasons', type: 'Word', domain: 'Nature', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 2, rarity: 'C', icon: 'falling-star',
+    text: 'Remember 1 card from your Reverie. Echo: draw 1.', flavor: 'What the year takes, the year gives back. Just not in the same order.' },
+  { id: 'SOFA-115', name: 'Overgrowth', type: 'Word', domain: 'Nature', chapter: 0, echo: 2, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'spiral-bloom',
+    text: 'Your Nature Entities gain defender until your next turn. Echo: 1 of your Entities gets +2 this turn.', flavor: 'The city tried to pave over it. The city lost.' },
+  { id: 'SOFA-116', name: 'Song of the World Tree', type: 'Word', domain: 'Nature', chapter: 0, echo: 3, fate: 0, sure: 0, stars: 0, rarity: 'UR', icon: 'lyre',
+    text: 'Remember 1 Nature Entity of Chapter 3 and continue any Story with it.', flavor: 'Its roots hold every memory that ever touched the ground. Tonight, it remembers you.' },
+  { id: 'SOFA-117', name: 'Rootbound Charm', title: 'Seed of Return', type: 'Relic', domain: 'Nature', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'spiral-bloom',
+    text: 'Equip to a Story: its Entity gains defender.', flavor: 'Plant it where you want to come back to.' },
+  { id: 'SOFA-118', surge: true, name: 'Wildheart Antlers', title: 'Crown of the Stag', type: 'Relic', domain: 'Nature', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'lion',
+    text: 'Equip to a Story: its Entity gains brave.', flavor: 'The stag sheds them every winter. Whoever finds them inherits one season of its courage.' },
 ]
 
 export const CARD_BY_ID: Record<string, Card> = Object.fromEntries(CARDS.map((c) => [c.id, c]))
@@ -236,12 +275,27 @@ export const STARTER_DECKS: Record<string, { name: string; cards: string[]; subc
     ],
     subconscious: ['SOFA-021', 'SOFA-024', 'SOFA-027', 'SOFA-029', 'SOFA-047', 'SOFA-047', 'SOFA-049', 'SOFA-056', 'SOFA-058', 'SOFA-060'],
   },
+  nature: {
+    name: 'Nature',
+    cards: [
+      // Chapter 1 (8)
+      ...repeat('SOFA-101', 2), ...repeat('SOFA-102', 2), ...repeat('SOFA-103', 2), ...repeat('SOFA-104', 1), ...repeat('SOFA-105', 1),
+      // Chapter 2 (6) and 3 (1)
+      ...repeat('SOFA-106', 2), ...repeat('SOFA-107', 1), ...repeat('SOFA-108', 1), ...repeat('SOFA-109', 1), ...repeat('SOFA-110', 1),
+      ...repeat('SOFA-112', 1),
+      // Words (3) and Relics (2)
+      ...repeat('SOFA-114', 1), ...repeat('SOFA-115', 1), ...repeat('SOFA-116', 1),
+      ...repeat('SOFA-117', 1), ...repeat('SOFA-118', 1),
+    ],
+    subconscious: ['SOFA-104', 'SOFA-105', 'SOFA-107', 'SOFA-108', 'SOFA-109', 'SOFA-110', 'SOFA-111', 'SOFA-113', 'SOFA-113', 'SOFA-118'],
+  },
 }
 
 /** Fallback Subconscious for decks saved without one: the starter's, by the deck's main Domain. */
 export const EXTRA_DECKS: Record<string, string[]> = {
   Music: STARTER_DECKS.music.subconscious!,
   Fate: STARTER_DECKS.fate.subconscious!,
+  Nature: STARTER_DECKS.nature.subconscious!,
 }
 export function extraDeckFor(cards: string[], subconscious?: string[]): string[] {
   if (subconscious?.length) return subconscious

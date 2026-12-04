@@ -9,6 +9,7 @@ import { BackEmblem, CardBack, CardDetails, CardText, CardView, PeekContext } fr
 import { ChoiceBar, ChoiceModal, picksValid } from './ChoicePrompt'
 import { FightChoice, FightReveal } from './FightView'
 import { EssenceCall } from './EssenceCall'
+import { scapeAwake, scapeOf } from '../game/scapes'
 import { useMatch, type MatchMode, type NetStatus } from './useMatch'
 
 const TRAITS = ['brave', 'inoffensive', 'charming', 'defender', 'pacifist', 'fated', 'starless', 'timeless', 'inspiring', 'stealth', 'sneaky', 'dual-striker', 'music']
@@ -82,7 +83,7 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
   const callView = hit && <EssenceCall key={hit.seq} s={s} hit={hit} onDone={() => setShownHit(hit.seq)} />
 
   if (curtain) {
-    const sub = ch ? `${s.players[ch.player].name} must choose` : s.pendingFight ? 'Fight! The defender chooses' : `Turn ${s.turn}`
+    const sub = ch ? `${s.players[ch.player].name} must choose` : s.pendingFight?.sides ? 'Fight! Dare or hold?' : s.pendingFight ? 'Fight! The defender chooses' : `Turn ${s.turn}`
     return (
       <>
         <div className="curtain" onClick={() => { setShownTo(me); setSel(null) }}>
@@ -273,6 +274,7 @@ function hintFor(s: GameState, me: PlayerIdx, mode: MatchMode, botThinking: bool
     return `Waiting for ${s.players[must].name}…`
   }
   if (s.choices.length) return null
+  if (s.pendingFight?.sides) return 'Dare: flip more, or hold?'
   if (s.pendingFight) return 'Choose: sure hit or flip'
   const pl = s.players[me]
   if (s.phase === 'main') {
@@ -322,6 +324,7 @@ function PlayerPlate({ s, p, mine, openPile }: {
         </span>
         <span className="ess-count">{pl.essence} left</span>
       </button>
+      <ScapeTile s={s} p={p} />
       <div className="piles">
         <button type="button" className="pile" disabled={!mine} onClick={() => openPile('memories')} title="Memories (deck)">
           <CardBack size="xs" /><span className="pile-n">{pl.memories.length}</span><span className="pile-l">Memories</span>
@@ -341,6 +344,27 @@ function PlayerPlate({ s, p, mine, openPile }: {
   )
 }
 
+/** The player's home Scape: an always-on perk, and an awakened perk once 3 Values are revealed. */
+function ScapeTile({ s, p }: { s: GameState; p: PlayerIdx }) {
+  const sc = scapeOf(s, p)
+  if (!sc) return null
+  const awake = scapeAwake(s, p)
+  const revealed = s.players[p].essenceStack.filter((e) => e.up).length
+  return (
+    <details className={`scape dom-${sc.domain.toLowerCase()} ${awake ? 'awake' : ''}`} style={sc.image ? { '--scape-img': `url(${sc.image})` } as CSSProperties : undefined}>
+      <summary title={`${sc.name}: ${sc.always} Awakened: ${sc.awakened}`}>
+        <span className="scape-kind">Scape{awake ? ' · awakened' : ''}</span>
+        <span className="scape-name">{sc.name}</span>
+      </summary>
+      <div className="scape-body">
+        <div className="scape-line"><b>Always</b> {sc.always}</div>
+        <div className={`scape-line ${awake ? 'on' : 'off'}`}><b>Awakened</b> {sc.awakened}{!awake && <span className="muted"> ({revealed}/{RULES.scapeAwakenAt} Values revealed)</span>}</div>
+        {sc.flavor && <div className="flavor small">“{sc.flavor}”</div>}
+      </div>
+    </details>
+  )
+}
+
 /** A player's two rows of 3 slots: Stories (Entities) and the Chant (Words). */
 function Field({ s, p, mine, sel, glow, clickStory, clickChant }: {
   s: GameState; p: PlayerIdx; mine: boolean; sel: Sel
@@ -349,6 +373,7 @@ function Field({ s, p, mine, sel, glow, clickStory, clickChant }: {
   clickChant: (uid: string) => void
 }) {
   const pl = s.players[p]
+  const sc = scapeOf(s, p)
   const stories = (
     <div className="row3 stories" aria-label={`${pl.name}'s Stories`}>
       {pl.stories.map((st) => <StoryView key={st.id} s={s} st={st} glow={glow(st, p)} selected={sel?.kind === 'story' && sel.storyId === st.id} onClick={() => clickStory(st, p)} />)}
@@ -366,7 +391,8 @@ function Field({ s, p, mine, sel, glow, clickStory, clickChant }: {
     </div>
   )
   return (
-    <section className={`field ${mine ? 'mine' : 'theirs'} ${s.active === p ? 'active' : ''}`}>
+    <section className={`field ${mine ? 'mine' : 'theirs'} ${s.active === p ? 'active' : ''} ${sc ? `scape-${sc.domain.toLowerCase()}` : ''} ${scapeAwake(s, p) ? 'awake' : ''}`}
+      style={sc?.image ? { '--scape-img': `url(${sc.image})` } as CSSProperties : undefined}>
       {mine ? <>{stories}{chants}</> : <>{chants}{stories}</>}
     </section>
   )

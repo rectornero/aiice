@@ -4,6 +4,7 @@ import {
   bonusDetails, canActivate, flipsFor, hasTrait, newGame, powerBonus, reduce, RULES, top, traitDetails, traitsOf, UNDELETABLE,
   type Action, type CardInst, type FightMode, type GameState, type PlayerIdx,
 } from './engine'
+import { holdDares } from './test-helpers'
 
 let n = 0
 const inst = (cardId: string): CardInst => ({ uid: `t${n++}`, cardId })
@@ -50,7 +51,7 @@ function fight(s: GameState, atk: string, def: string, modes: Pair<FightMode> = 
   s.phase = 'fight'
   s = reduce(s, { t: 'attack', storyId: storyOf(s, atk).id, target: storyOf(s, def).id })
   s = reduce(s, { t: 'chooseMode', player: 0, mode: modes[0] })
-  return reduce(s, { t: 'chooseMode', player: 1, mode: modes[1] })
+  return holdDares(reduce(s, { t: 'chooseMode', player: 1, mode: modes[1] }))
 }
 const logged = (s: GameState, text: string) => s.log.some((l) => l.includes(text))
 
@@ -463,6 +464,7 @@ function pickAction(s: GameState, i: number): Action {
   const ch = s.choices[0]
   if (ch) return { t: 'choose', player: ch.player, picks: ch.options.slice(0, ch.min || (i % 2 ? ch.max : 0)) }
   const f = s.pendingFight
+  if (f?.sides) return { t: 'dare', player: f.darer!, dare: i % 2 === 0 }
   if (f) return { t: 'chooseMode', player: f.modes[f.attacker.player] ? f.defender.player : f.attacker.player, mode: i % 3 ? 'flip' : 'sure' }
   const me = s.active
   const pl = s.players[me]

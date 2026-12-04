@@ -416,3 +416,41 @@ button.essence { display: flex; flex-direction: column; align-items: flex-start;
   background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .75), transparent 55%); }
 .details-img.tilt:hover .card::after { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .details-img.tilt .card { transform: none; } }
+/* Rules v0.4: the Dare */
+.dialog.dare .vs { align-items: flex-start; }
+.dare-side { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; border-radius: 14px; }
+.dare-side.mine { background: rgba(232, 196, 106, .08); box-shadow: inset 0 0 0 1px rgba(232, 196, 106, .4); }
+.dare-side .card.sm { width: clamp(84px, 14vw, 120px); cursor: default; }
+.dare-side .flipped { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 200px; }
+.dare-side .flipped .card.xs { width: 46px; }
+.dare-side .total { font-family: var(--title); font-size: 26px; font-weight: 800; }
+.dare-price { color: #ffb3c4; background: rgba(120, 20, 50, .3); border: 1px solid rgba(255, 120, 150, .35); border-radius: 12px; padding: 8px 12px; }
+.mode-btn.dare-btn { background: linear-gradient(180deg, #c2385e, #7a1736); border-color: #ff9ab0; }
+.dare-tag { font-family: var(--title); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #ff9ab0; }
+.dare-tag.paid { color: var(--heart); }
+/* Scapes (rules v0.4): a tile on the plate, the field's backdrop, a glow when awakened */
+.scape { --sc: #b9a4ff; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--sc) 45%, transparent); overflow: hidden; min-width: 0;
+  background: linear-gradient(90deg, rgba(12, 9, 32, .85), rgba(12, 9, 32, .5)), var(--scape-img, linear-gradient(135deg, color-mix(in srgb, var(--sc) 30%, #1a1338), #1a1338)) center / cover; }
+.scape.dom-music { --sc: #ff8ac6; } .scape.dom-fate { --sc: #b9a4ff; } .scape.dom-nature { --sc: #c4eb6a; }
+.scape summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; padding: 6px 10px; }
+.scape summary::-webkit-details-marker { display: none; }
+.scape-kind { font-family: var(--title); font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--sc); }
+.scape-name { font-family: var(--title); font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scape-body { padding: 0 10px 8px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.scape-line b { font-family: var(--title); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--sc); margin-right: 4px; }
+.scape-line.off { opacity: .6; }
+.scape.awake { border-color: var(--sc); box-shadow: 0 0 0 1px var(--sc), 0 0 22px color-mix(in srgb, var(--sc) 55%, transparent); animation: scape-breathe 2.6s ease-in-out infinite; }
+@keyframes scape-breathe { 50% { box-shadow: 0 0 0 1px var(--sc), 0 0 8px color-mix(in srgb, var(--sc) 35%, transparent); } }
+.field[class*='scape-'] { --sc: #b9a4ff; }
+.field.scape-music { --sc: #ff8ac6; } .field.scape-nature { --sc: #c4eb6a; }
+.field::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: .28;
+  background: var(--scape-img, none) center / cover; -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
+.field.awake { box-shadow: inset 0 0 60px color-mix(in srgb, var(--sc) 22%, transparent); }
+.call-awaken { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 18px; border-radius: 14px; border: 1px solid var(--gold); background: rgba(40, 28, 90, .8); animation: banner-pop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.call-awaken small { font-family: var(--title); letter-spacing: .3em; text-transform: uppercase; font-size: 11px; color: var(--gold); }
+.call-awaken b { font-family: var(--title); font-size: 22px; }
+@media (max-width: 820px) {
+  .plate .scape { order: 5; flex: 1 1 100%; }
+  .scape summary { flex-direction: row; gap: 8px; align-items: baseline; padding: 4px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .scape.awake { animation: none; } }

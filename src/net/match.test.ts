@@ -34,6 +34,7 @@ function candidates(s: GameState, p: PlayerIdx): Action[] {
     const c = s.choices[0]
     return [{ t: 'choose', player: p, picks: c.options.slice(0, Math.max(c.min, Math.min(c.max, 1))) }]
   }
+  if (s.pendingFight?.sides) return [{ t: 'dare', player: p, dare: true }, { t: 'dare', player: p, dare: false }]
   if (s.pendingFight) return [{ t: 'chooseMode', player: p, mode: 'sure' }, { t: 'chooseMode', player: p, mode: 'flip' }]
   const pl = s.players[p]
   const foe = s.players[1 - p]

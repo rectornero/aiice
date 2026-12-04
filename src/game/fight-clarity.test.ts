@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { fightRecap } from '../ui/recap'
 import { bonusParts, ECLIPSE_MARKS, SHIELD_MARKS, SURGE_MARKS, newGame, reduce, RULES, top, type CardInst, type FightMode, type GameState, type PlayerIdx } from './engine'
+import { holdDares } from './test-helpers'
 
 // Named bonuses, the +3 cap, the ☾ Eclipse mark and the fight story (Nero, 2026-10-22).
 
@@ -25,7 +26,7 @@ function table(o: { field: Pair<string[]>; hand?: Pair<string[]>; memories?: Pai
 }
 const uidOf = (s: GameState, p: PlayerIdx) => top(s.players[p].stories[0]).uid
 const attack = (s: GameState) => reduce(s, { t: 'attack', storyId: s.players[0].stories[0].id, target: s.players[1].stories[0].id })
-const modes = (s: GameState, m: Pair<FightMode>) => reduce(reduce(s, { t: 'chooseMode', player: 0, mode: m[0] }), { t: 'chooseMode', player: 1, mode: m[1] })
+const modes = (s: GameState, m: Pair<FightMode>) => holdDares(reduce(reduce(s, { t: 'chooseMode', player: 0, mode: m[0] }), { t: 'chooseMode', player: 1, mode: m[1] }))
 const bonus = (s: GameState, uid: string, delta: number) => reduce(s, { t: 'bonus', uid, delta, oneTurn: false })
 
 afterEach(() => ECLIPSE_MARKS.clear())

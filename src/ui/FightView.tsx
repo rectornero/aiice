@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { cardName } from '../game/cards'
 import {
-  bonusParts, canActivate, canWhisper, card, findStory, fightBonus, flipsFor, hasEclipseMark, hasHeartMark, hasShieldMark, hasSurgeMark, RULES, sureOf, top,
+  bonusParts, canActivate, canWhisper, card, dareNeed, findStory, fightBonus, scoreFight, flipsFor, hasEclipseMark, hasHeartMark, hasShieldMark, hasSurgeMark, RULES, sureOf, top,
   type Action, type BonusPart, type FightResult, type FightSide, type GameState, type PlayerIdx,
 } from '../game/engine'
+import { dareFlips } from '../game/scapes'
 import { CardView, Stars } from './CardView'
 import { fightRecap } from './recap'
 import { loadAutoAdvance } from './settings'
@@ -14,6 +15,7 @@ const partsText = (parts: BonusPart[]) => parts.map((p) => `${signed(p.n)} ${p.l
 /** Sure hit or flip, for the player who must choose now. The other side's choice stays hidden. */
 export function FightChoice({ s, player, act }: { s: GameState; player: PlayerIdx; act: (a: Action) => void }) {
   const f = s.pendingFight!
+  if (f.sides) return <DareChoice s={s} player={player} act={act} />
   const atk = top(findStory(s, f.attacker.storyId)!.story)
   const def = top(findStory(s, f.defender.storyId)!.story)
   const mine = player === f.attacker.player ? atk : def
@@ -46,6 +48,52 @@ export function FightChoice({ s, player, act }: { s: GameState; player: PlayerId
         </div>
         <FightExtras s={s} player={player} act={act} />
         {player === f.attacker.player && <button className="btn ghost" onClick={() => act({ t: 'cancelAttack' })}>Cancel attack</button>}
+      </div>
+    </div>
+  )
+}
+
+/** Rules v0.4, the Dare: the cards are flipped and this player isn't winning. Flip one more, or hold. */
+function DareChoice({ s, player, act }: { s: GameState; player: PlayerIdx; act: (a: Action) => void }) {
+  const { attacker, defender } = scoreFight(s.pendingFight!.sides!)
+  const mine = attacker.player === player ? attacker : defender
+  const need = dareNeed(s, player)
+  const n = dareFlips(s, player)
+  const faceDown = s.players[player].essence
+  const side = (x: FightSide, role: string) => (
+    <div className={`dare-side ${x === mine ? 'mine' : ''}`}>
+      <div className="muted small">{s.players[x.player].name} · {role}</div>
+      <CardView card={card(x.card)} size="sm" />
+      <div>{x.mode === 'sure' ? 'Sure hit' : `Flipped ${x.flipped.length}`}</div>
+      {x.mode === 'flip' && (
+        <div className="flipped">
+          {x.flipped.map((c) => (
+            <div key={c.uid} className={`flipcard ${hasHeartMark(c) ? 'heart' : ''}`} title={cardName(card(c))}>
+              <CardView card={card(c)} size="xs" />
+              <Stars n={card(c).stars} />
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="total"><b>{x.total}</b>{x.parts?.length ? <span className="muted small"> ({partsText(x.parts)})</span> : null}</div>
+    </div>
+  )
+  return (
+    <div className="overlay">
+      <div className="dialog dare">
+        <h2>Dare?</h2>
+        <div className="vs">{side(attacker, 'attacks')}<span>vs</span>{side(defender, 'defends')}</div>
+        <p>
+          {s.players[player].name}, {cardName(card(mine.card))} isn't winning. Flip {n === 1 ? 'one more card' : `${n} more cards`} from your Memories
+          {need <= 2 * n ? <>: {n === 1 ? 'it needs' : 'they need'} <b>{'★'.repeat(need)}</b> to win</> : <>: that alone can't win this (only a ⚡ Surge could)</>}.
+        </p>
+        <p className="dare-price">
+          If it still doesn't win, you open up: {faceDown > 0 ? 'one of your Values is revealed.' : <b>no Value is left face down, so your Heart is reached and you lose.</b>}
+        </p>
+        <div className="row gap wrap center">
+          <button className="btn primary big" onClick={() => act({ t: 'dare', player, dare: true })}>Dare: flip {n === 1 ? 'one more' : `${n} more`}</button>
+          <button className="btn big" onClick={() => act({ t: 'dare', player, dare: false })}>Hold</button>
+        </div>
       </div>
     </div>
   )
@@ -174,7 +222,7 @@ function RevealSide({ s, x, role, upTo, offset, done, won }: {
     <div className={`fside ${done ? (won ? 'won' : 'lost') : ''}`}>
       <div className="muted">{s.players[x.player].name} · {role}</div>
       <CardView card={card(x.card)} size="sm" />
-      <div>{x.mode === 'sure' ? 'Sure hit' : `Flips ${x.flips}${x.surged ? ` ⚡+${x.surged}` : ''}`}</div>
+      <div>{x.mode === 'sure' ? 'Sure hit' : `Flips ${x.flips}${x.surged ? ` ⚡+${x.surged}` : ''}${x.dared ? ` · dared +1` : ''}`}</div>
       {x.mode === 'flip' && (
         <div className="flipped">
           {x.flipped.map((c, i) => (offset + i < upTo ? (

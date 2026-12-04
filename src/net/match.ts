@@ -179,7 +179,7 @@ export function refuse(s: GameState, a: Action, seat: PlayerIdx): string | null 
     if (!s.lastFight) return 'Nothing to clear.'
   } else {
     if (whoMustAct(s) !== seat) return 'Not your turn.'
-    if ((a.t === 'chooseMode' || a.t === 'choose' || a.t === 'whisper') && a.player !== seat) return 'Not your choice.'
+    if ((a.t === 'chooseMode' || a.t === 'choose' || a.t === 'whisper' || a.t === 'dare') && a.player !== seat) return 'Not your choice.'
   }
   try {
     return reduce(s, a) === s ? 'Not allowed right now.' : null

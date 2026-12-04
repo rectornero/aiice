@@ -1,10 +1,15 @@
 import { ECLIPSE_MARKS, HEART_MARKS, SHIELD_MARKS, SURGE_MARKS } from '../game/engine'
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
+import type React from 'react'
 import { ICONS } from '../assets/icons/icons'
 import { cardName, type Card } from '../game/cards'
+import { BRAND } from './brand'
 
 /** Which art cards show: set 1 card art (default) or the game-icons placeholders. */
 export const ArtContext = createContext<'art' | 'icons'>('art')
+
+/** Hovering a card (mouse only) shows it large in the table's inspector. */
+export const PeekContext = createContext<((c: Card | null) => void) | null>(null)
 
 /** Renders card text, turning [B]/[O] into the blue/orange diamonds used on the cards. */
 export function CardText({ text }: { text: string }) {
@@ -107,13 +112,15 @@ interface Props {
 }
 
 export function CardView({ card, size = 'md', selected, dim, onClick, badge, extra, tile }: Props) {
+  const peek = useContext(PeekContext)
   const trigger = triggerOf(card)
   const shiny = card.rarity === 'SR' || card.rarity === 'UR'
   const corner = card.type === 'Word' ? { v: card.echo ?? 1, label: `Echo ${card.echo ?? 1}`, echo: true } : card.type === 'Entity' ? { v: card.chapter, label: `Chapter ${card.chapter}`, echo: false } : null
   const cls = `card c2 ${size} ${tile ? 'tile' : ''} t-${card.type.toLowerCase()} dom-${card.domain.toLowerCase()} ${selected ? 'selected' : ''} ${dim ? 'dim' : ''}`
   const style = { '--frame': TYPE_COLOR[card.type] ?? TYPE_COLOR.Entity, '--dom': DOMAIN_COLOR[card.domain] ?? DOMAIN_COLOR.Music } as CSSProperties
   return (
-    <button className={cls} style={style} onClick={onClick} title={cardName(card)} type="button">
+    <button className={cls} style={style} onClick={onClick} title={cardName(card)} type="button"
+      onMouseEnter={peek ? (e) => { if (!e.buttons) peek(card) } : undefined} onMouseLeave={peek ? () => peek(null) : undefined}>
       <div className="c2-in">
         <Art card={card} />
         {shiny && <div className="c2-sheen" aria-hidden="true" />}
@@ -150,20 +157,47 @@ export function CardView({ card, size = 'md', selected, dim, onClick, badge, ext
   )
 }
 
-export function CardBack({ count, label, onClick }: { count?: number; label?: string; onClick?: () => void }) {
+/** The card back's emblem: an eight-point star in a ring (logo mark). */
+export function BackEmblem() {
   return (
-    <button className="card sm back" onClick={onClick} type="button" disabled={!onClick}>
-      <div className="back-logo">AI·ICE</div>
+    <svg className="back-emblem" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" strokeWidth="1.6" opacity=".8" />
+      <circle cx="50" cy="50" r="22" fill="none" stroke="currentColor" strokeWidth=".8" opacity=".5" />
+      <path d="M50 8 L55 45 L92 50 L55 55 L50 92 L45 55 L8 50 L45 45 Z" fill="currentColor" />
+      <path d="M50 26 L53 47 L74 50 L53 53 L50 74 L47 53 L26 50 L47 47 Z" fill="#fff8e0" transform="rotate(45 50 50)" opacity=".9" />
+    </svg>
+  )
+}
+
+export function CardBack({ count, label, onClick, size = 'sm' }: { count?: number; label?: string; onClick?: () => void; size?: 'xs' | 'sm' | 'md' }) {
+  return (
+    <button className={`card ${size} back cc-back`} onClick={onClick} type="button" disabled={!onClick} title={label}>
+      <BackEmblem />
+      <div className="back-logo">{BRAND.short}</div>
       {label && <div className="back-label">{label}</div>}
       {count !== undefined && <div className="back-count">{count}</div>}
     </button>
   )
 }
 
+/** The big card in the inspector leans toward the pointer, with a light glare. */
+function tilt(e: React.MouseEvent<HTMLDivElement>) {
+  const r = e.currentTarget.getBoundingClientRect()
+  const x = (e.clientX - r.left) / r.width - .5
+  const y = (e.clientY - r.top) / r.height - .5
+  e.currentTarget.style.setProperty('--rx', `${(-y * 10).toFixed(2)}deg`)
+  e.currentTarget.style.setProperty('--ry', `${(x * 12).toFixed(2)}deg`)
+  e.currentTarget.style.setProperty('--gx', `${((x + .5) * 100).toFixed(1)}%`)
+  e.currentTarget.style.setProperty('--gy', `${((y + .5) * 100).toFixed(1)}%`)
+}
+function untilt(e: React.MouseEvent<HTMLDivElement>) {
+  for (const k of ['--rx', '--ry', '--gx', '--gy']) e.currentTarget.style.removeProperty(k)
+}
+
 export function CardDetails({ card }: { card: Card }) {
   return (
     <div className="details">
-      <div className="details-img"><CardView card={card} size="md" /></div>
+      <div className="details-img tilt" onMouseMove={tilt} onMouseLeave={untilt}><CardView card={card} size="md" /></div>
       <h3>{cardName(card)}</h3>
       <div className="muted">
         {card.id} · {card.domain} {card.type}

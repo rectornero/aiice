@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CARD_BY_ID } from '../game/cards'
 import type { EssenceHit, GameState } from '../game/engine'
 import { CardView } from './CardView'
+import { scapeOf } from '../game/scapes'
 import { loadAutoAdvance } from './settings'
 
 const STEP_MS = 900
@@ -23,6 +24,7 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 export function EssenceCall({ s, hit, onDone }: { s: GameState; hit: EssenceHit; onDone: () => void }) {
   const name = s.players[hit.player].name
   const domain = mainDomain(s, hit.player)
+  const scape = scapeOf(s, hit.player)
   const lines = [
     hit.source ? `${hit.source} reaches the Essence!` : `${name}'s Essence is struck!`,
     hit.heart ? `“I Dream the Heart of your ${domain}!”` : '“I Dream your Value!”',
@@ -49,6 +51,9 @@ export function EssenceCall({ s, hit, onDone }: { s: GameState; hit: EssenceHit;
           </div>
         )}
         {step >= last && hit.heart && <div className="call-heart">♥</div>}
+        {step >= last && hit.awakened && scape && (
+          <div className="call-awaken"><small>Scape awakens</small><b>{scape.name}</b><span>{scape.awakened}</span></div>
+        )}
         {step < last
           ? <div className="call-skip">Tap to skip</div>
           : <button type="button" className="btn primary call-continue" autoFocus onClick={(e) => { e.stopPropagation(); done.current() }}>Continue</button>}

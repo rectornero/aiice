@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { botPolicyFor } from './game/bot'
-import { extraDeckFor } from './game/cards'
+import { CARD_BY_ID, extraDeckFor } from './game/cards'
 import { allDecks, validateDeck, type Deck } from './game/decks'
 import type { MatchSetup, SeatKind } from './game/driver'
 import { newGame } from './game/engine'
@@ -8,9 +8,11 @@ import { DeckBuilder } from './ui/DeckBuilder'
 import { Game } from './ui/Game'
 import { Library } from './ui/Library'
 import { Lobby } from './ui/Lobby'
-import { ArtContext } from './ui/CardView'
+import { ArtContext, CardView } from './ui/CardView'
+import { BRAND } from './ui/brand'
 import { loadAutoAdvance, saveAutoAdvance } from './ui/settings'
 import { ICON_CREDITS } from './assets/icons/icons'
+import { demoSetup } from './ui/demo'
 
 type Screen =
   | { kind: 'menu' }
@@ -20,6 +22,9 @@ type Screen =
   | { kind: 'online' }
 
 type Level = 'easy' | 'normal'
+
+/** the fan of cards behind the title */
+const HERO_CARDS = ['SOFA-096', 'SOFA-013', 'SOFA-020', 'SOFA-012', 'SOFA-014'].filter((id) => CARD_BY_ID[id])
 
 type Art = 'art' | 'icons'
 const ART_KEY = 'ai-ice.si.art2'
@@ -33,6 +38,7 @@ function loadArt(): Art {
 
 export function App() {
   const [art, setArt] = useState<Art>(loadArt)
+  useEffect(() => { document.title = BRAND.name }, [])
   const pickArt = (a: Art) => {
     setArt(a)
     try { localStorage.setItem(ART_KEY, a) } catch { /* per-viewer convenience only */ }
@@ -46,7 +52,10 @@ export function App() {
 
 function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
   const [autoAdvance, setAutoAdvance] = useState(loadAutoAdvance)
-  const [screen, setScreen] = useState<Screen>({ kind: 'menu' })
+  const [screen, setScreen] = useState<Screen>(() => {
+    const demo = typeof location !== 'undefined' ? demoSetup(location.search) : null
+    return demo ? { kind: 'game', setup: demo, key: 1 } : { kind: 'menu' }
+  })
   const [names, setNames] = useState<[string, string]>(['Player 1', 'Player 2'])
   const [deckIds, setDeckIds] = useState<[string, string]>(['music', 'fate'])
   const [level, setLevel] = useState<Level>('normal')
@@ -83,8 +92,14 @@ function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
 
   return (
     <div className="menu">
-      <h1>AI·ICE</h1>
-      <p className="muted">Prototype table · rules v2 · set 1 (SOFA) as approved</p>
+      <header className="hero">
+        <div className="hero-fan" aria-hidden="true">
+          {HERO_CARDS.map((id, i) => <div key={id} className="hero-card" style={{ '--i': i - (HERO_CARDS.length - 1) / 2 } as CSSProperties}><CardView card={CARD_BY_ID[id]} size="md" /></div>)}
+        </div>
+        <h1 className="logo"><span>{BRAND.name.split(' ')[0]}</span> {BRAND.name.split(' ').slice(1).join(' ')}</h1>
+        <p className="tagline">Reach their Essence. Dream their Heart.</p>
+        <p className="muted small">{BRAND.sub} · rules v2 · prototype table</p>
+      </header>
 
       <div className="panel">
         <h2>Play</h2>

@@ -17,6 +17,7 @@ import { CARD_BY_ID, cardName, extraDeckFor, type Card } from './cards'
 import {
   activate, afterFight, offerChangeOfValues, computeField, activationBlocked, continueBlocked, destroy, echo, endOfTurn, enter, equipped, forgotten, isFightAbility, resolveChoice, specialStart, storedTraits, whisper, type FieldEntity,
 } from './effects'
+import { dareFlips, scapeAlways, scapeFor, scapeOf, scapeSureBonus } from './scapes'
 
 export type PlayerIdx = 0 | 1
 export type FightMode = 'sure' | 'flip'
@@ -89,6 +90,13 @@ export const RULES = {
   noAttackOnStartTurn: true,
   /** HOUSE RULE: timeless = "when it would be deleted, its owner loses 1 Essence instead" (Kurogane's text). */
   timeless: true,
+  /** v0.4 the Dare (Mechanics thread, 2026-12-04): after the flips, a fighter who flipped and isn't winning may flip
+   *  one more card. If they still don't win the fight, they open up: one of their Values is revealed. */
+  dare: true,
+  /** v0.4 Scapes (rulebook §2): each player has a home Scape with an always-on perk and an awakened perk. */
+  scapes: true,
+  /** Scapes awaken while at least this many of their owner's Values are revealed. */
+  scapeAwakenAt: 3,
 }
 
 /** Stored trait for "can't be deleted" (Hikari Mizuki). */
@@ -190,6 +198,8 @@ export interface PlayerState {
   shieldUntil?: number
   /** last turn this player imagined a Chapter 2+ Entity (Luna Harmonia can join then) */
   bigTurn?: number
+  /** v0.4: the id of this player's home Scape (scapes.ts), face up beside their Memories */
+  scape?: string
 }
 
 export interface FightSide {
@@ -202,6 +212,10 @@ export interface FightSide {
   parts?: BonusPart[]
   /** ⚡ extra cards flipped because of Surge marks */
   surged?: number
+  /** v0.4: cards flipped by this fighter's Dare (Surges included); they are the last ones in flipped */
+  dared?: number
+  /** v0.4: this fighter dared and didn't win, so one of its owner's Values was revealed */
+  paid?: boolean
   flips: number
   flipped: CardInst[]
   total: number
@@ -225,6 +239,12 @@ export interface PendingFight {
   whispered?: [boolean, boolean]
   /** log lines written during the fight window (whispers, abilities) */
   events?: string[]
+  /** v0.4 the Dare: both sides once the cards are flipped, bonuses not yet cancelled ([attacker, defender]) */
+  sides?: [FightSide, FightSide]
+  /** v0.4: the player who must decide to Dare or not now (null: nobody, the fight resolves) */
+  darer?: PlayerIdx | null
+  /** v0.4: players who already had their Dare decision this fight (by player index) */
+  dared?: [boolean, boolean]
 }
 
 export type Phase = 'main' | 'fight'
@@ -258,6 +278,8 @@ export interface EssenceHit {
   heart: boolean
   /** how it got there: a laid-bare Story or Memories that touch (otherwise an attack or an effect) */
   how?: 'bare' | 'touch'
+  /** v0.4: this hit awakened the player's Scape (the 3rd Value revealed) */
+  awakened?: boolean
 }
 
 export interface GameState {
@@ -310,6 +332,8 @@ export type Action =
   | { t: 'whisper'; player: PlayerIdx; uid: string }
   /** rulebook §6b: equip a Relic from Thoughts (or the Reverie, if its text allows) to one of your Stories */
   | { t: 'equip'; uid: string; storyId: string }
+  /** v0.4 the Dare: after the flips, the fighter who isn't winning flips one more card (dare: true) or holds (false) */
+  | { t: 'dare'; player: PlayerIdx; dare: boolean }
 
 // ---------- helpers ----------
 
@@ -415,8 +439,8 @@ export function roleBonus(s: GameState, uid: string, role: 'attacker' | 'defende
 }
 
 /** The Entity's sure hit, before bonuses. */
-export function sureOf(_s: GameState, c: CardInst): number {
-  return card(c).sure + RULES.sureBonus
+export function sureOf(s: GameState, c: CardInst): number {
+  return card(c).sure + RULES.sureBonus + scapeSureBonus(s, ownerOf(s, c.uid))
 }
 
 /** Why the Entity's activated ability can't be used now, or null if it can. */
@@ -665,6 +689,11 @@ export function loseEssence(s: GameState, p: PlayerIdx, n = 1, source?: string, 
       hit.revealed.push(e.c.cardId)
       log(s, `${pl.name} reveals a Value: ${cardName(card(e.c))}.`)
       countEssence(pl)
+      const sc = scapeOf(s, p)
+      if (sc && pl.essenceStack.filter((x) => x.up).length === RULES.scapeAwakenAt) {
+        hit.awakened = true
+        log(s, `${sc.name} awakens for ${pl.name}: ${sc.awakened}`)
+      }
     } else {
       // counts only (no Value cards, or the counts were adjusted by hand)
       pl.essence -= 1
@@ -724,7 +753,11 @@ function clone(s: GameState): GameState {
 
 /** chooseValues (rulebook §8, Nero 2026-10-22): each player picks their 5 Values from their main deck before the deal.
  *  Off (the simulator and tests): the top 5 cards of the shuffled deck become the Values. */
-export function newGame(opts: { seed: number; decks: [string[], string[]]; names: [string, string]; extras?: [string[], string[]]; chooseValues?: boolean }): GameState {
+export function newGame(opts: {
+  seed: number; decks: [string[], string[]]; names: [string, string]; extras?: [string[], string[]]; chooseValues?: boolean
+  /** v0.4: each player's Scape id; by default the Scape of the deck's main Domain */
+  scapes?: [string | undefined, string | undefined]
+}): GameState {
   const s: GameState = {
     rng: opts.seed | 0,
     nextUid: 1,
@@ -756,6 +789,8 @@ export function newGame(opts: { seed: number; decks: [string[], string[]]; names
   }
   for (const p of [0, 1] as PlayerIdx[]) {
     const pl = s.players[p]
+    const scape = RULES.scapes ? opts.scapes?.[p] ?? scapeFor(opts.decks[p]) : undefined
+    if (scape) pl.scape = scape
     pl.memories = opts.decks[p].map((cardId) => ({ uid: `c${s.nextUid++}`, cardId }))
     shuffle(s, pl.memories)
     if (RULES.runningOut) {
@@ -877,6 +912,10 @@ function step(s: GameState, a: Action): boolean {
         log(s, `${pl.name}'s Chant is complete: ${pl.chants.map((x) => card(x).name).join(', ')} are forgotten.`)
         pl.discard.push(...pl.chants)
         pl.chants = []
+        if (scapeAlways(s, me, 'encore')) {
+          log(s, `${scapeOf(s, me)!.name}: ${pl.name}'s Chant completes, they draw 1.`)
+          drawOne(s, me)
+        }
         if (RULES.changeOfValues && RULES.changeTrigger === 'chant') offerChangeOfValues(s, me, c)
       }
       return true
@@ -925,7 +964,34 @@ function step(s: GameState, a: Action): boolean {
       const f = s.pendingFight
       if (!f || f.modes[a.player]) return false
       f.modes[a.player] = a.mode
-      if (f.modes[0] && f.modes[1]) resolveFight(s)
+      if (f.modes[0] && f.modes[1]) flipForFight(s)
+      return true
+    }
+    case 'dare': {
+      const f = s.pendingFight
+      if (!f?.sides || f.darer !== a.player) return false
+      f.dared = a.player === 0 ? [true, !!f.dared?.[1]] : [!!f.dared?.[0], true]
+      const side = f.sides.find((x) => x.player === a.player)!
+      if (a.dare) {
+        const more = flipCards(s, a.player, dareFlips(s, a.player))
+        let n = more.length
+        // ⚡ Surge on a dared card flips one more, like any flip (the same cap for the whole fight)
+        for (let i = 0; i < more.length && (side.surged ?? 0) < MAX_SURGE; i++) {
+          if (!hasSurgeMark(more[i])) continue
+          const extra = flipCards(s, a.player, 1)
+          if (!extra.length) break
+          more.push(...extra)
+          side.surged = (side.surged ?? 0) + 1
+          n++
+        }
+        side.flipped = [...side.flipped, ...more]
+        side.dared = n
+        side.base = side.flipped.reduce((t, x) => t + card(x).stars, 0)
+        side.total = side.base + side.bonus
+        log(s, `${s.players[a.player].name} dares: ${cardName(card(side.card))} flips ${more.map((x) => `${card(x).name} (${'★'.repeat(card(x).stars) || '0★'})`).join(', ')}.`)
+      } else log(s, `${s.players[a.player].name} holds: no Dare.`)
+      f.darer = nextDarer(s)
+      if (f.darer === null) resolveFight(s)
       return true
     }
     case 'clearLastFight':
@@ -1173,12 +1239,24 @@ function cancelReason(x: FightSide, foe: FightSide): string | null {
   }
 }
 
-function resolveFight(s: GameState) {
+/** Both modes are chosen: the cards are flipped. With the Dare on, the fight waits for Dare decisions before it resolves. */
+function flipForFight(s: GameState) {
   const f = s.pendingFight!
   const atkStory = findStory(s, f.attacker.storyId)!.story
   const defStory = findStory(s, f.defender.storyId)!.story
-  const attacker = fightSide(s, f.attacker.player, top(atkStory), f.modes[f.attacker.player]!, 'attacker')
-  const defender = fightSide(s, f.defender.player, top(defStory), f.modes[f.defender.player]!, 'defender')
+  f.sides = [
+    fightSide(s, f.attacker.player, top(atkStory), f.modes[f.attacker.player]!, 'attacker'),
+    fightSide(s, f.defender.player, top(defStory), f.modes[f.defender.player]!, 'defender'),
+  ]
+  f.dared = [false, false]
+  f.darer = nextDarer(s)
+  if (f.darer === null) resolveFight(s)
+}
+
+/** The fight as it stands: both sides with cancelled bonuses applied, and who wins right now. */
+export function scoreFight(sides: [FightSide, FightSide]): { attacker: FightSide; defender: FightSide; outcome: FightResult['outcome'] } {
+  const attacker: FightSide = { ...sides[0], parts: [...(sides[0].parts ?? [])] }
+  const defender: FightSide = { ...sides[1], parts: [...(sides[1].parts ?? [])] }
   for (const [x, foe] of [[attacker, defender], [defender, attacker]] as const) {
     const why = x.bonus > 0 ? cancelReason(x, foe) : null
     if (!why) continue
@@ -1186,10 +1264,46 @@ function resolveFight(s: GameState) {
     x.total -= x.bonus
     x.bonus = 0
   }
-  // HOUSE RULE (rulebook [open]): on a tie nothing happens.
+  // HOUSE RULE (rulebook [open]): on a tie nothing happens. V2.8: a sure hit wins a tie against a flip.
   const sureTie = RULES.sureWinsTies && attacker.total === defender.total && attacker.mode !== defender.mode
   const outcome = attacker.total > defender.total ? 'attacker' : defender.total > attacker.total ? 'defender'
     : sureTie ? (attacker.mode === 'sure' ? 'attacker' : 'defender') : 'tie'
+  return { attacker, defender, outcome }
+}
+
+/** Can this side Dare now? It flipped, it isn't winning, it hasn't had its Dare, and it has a card left to flip. */
+export function canDare(s: GameState, p: PlayerIdx): boolean {
+  const f = s.pendingFight
+  if (!RULES.dare || !f?.sides || f.dared?.[p]) return false
+  const i = f.sides.findIndex((x) => x.player === p)
+  if (i < 0 || f.sides[i].mode !== 'flip') return false
+  const pl = s.players[p]
+  if (!pl.memories.length && !pl.extra?.length) return false
+  const { outcome } = scoreFight(f.sides)
+  return outcome !== (i === 0 ? 'attacker' : 'defender')
+}
+
+/** Who decides the next Dare: the attacker first, then the defender. */
+function nextDarer(s: GameState): PlayerIdx | null {
+  const f = s.pendingFight!
+  for (const x of f.sides!) if (canDare(s, x.player)) return x.player
+  return null
+}
+
+/** What a Dare needs right now: the stars the next card must show to win (Infinity: it can't win with one card). */
+export function dareNeed(s: GameState, p: PlayerIdx): number {
+  const f = s.pendingFight
+  if (!f?.sides) return Infinity
+  const { attacker, defender } = scoreFight(f.sides)
+  const me = attacker.player === p ? attacker : defender
+  const foe = me === attacker ? defender : attacker
+  // a tie never wins for a flip: against a sure hit the sure hit wins it, against a flip nothing happens
+  return foe.total - me.total + 1
+}
+
+function resolveFight(s: GameState) {
+  const f = s.pendingFight!
+  const { attacker, defender, outcome } = scoreFight(f.sides!)
   // read before the fight-only mods are cleared and before the loser leaves
   const drawsOnWin = (x: FightSide) => (hasTrait(s, x.card.uid, 'inspiring') ? 1 : 0) + (modsOf(s, x.card.uid).fightDraw ? 1 : 0)
   const winnerDraws = outcome === 'attacker' ? drawsOnWin(attacker) : outcome === 'defender' ? drawsOnWin(defender) : 0
@@ -1209,6 +1323,13 @@ function resolveFight(s: GameState) {
     log(s, `${cardName(card(attacker.card))}'s Memories touch ${s.players[defender.player].name}: “I Dream your Value!”`)
     loseEssence(s, defender.player, 1, cardName(card(attacker.card)), 'touch')
     if (RULES.changeOfValues && RULES.changeForAttacker && s.winner === null) offerChangeOfValues(s, attacker.player, attacker.card)
+  }
+  // v0.4 the Dare's price: a fighter that dared and didn't win opens up (a cost it pays itself, so shields don't stop it)
+  for (const [x, role] of [[attacker, 'attacker'], [defender, 'defender']] as const) {
+    if (!x.dared || outcome === role || s.winner !== null) continue
+    x.paid = true
+    log(s, `${s.players[x.player].name} dared and didn't win: they open up.`)
+    loseEssence(s, x.player, 1, 'the Dare', undefined, true)
   }
   if (loser && RULES.fightLossCostsEssence && s.winner === null) {
     log(s, `${s.players[loser.player].name} lost the fight: they take a hit.`)

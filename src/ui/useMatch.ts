@@ -55,6 +55,7 @@ export function modeOf(seats: [SeatKind, SeatKind]): MatchMode {
 function fallbackAction(s: GameState, p: PlayerIdx): Action | null {
   const ch = s.choices[0]
   if (ch) return ch.player === p ? { t: 'choose', player: p, picks: ch.options.slice(0, ch.min) } : null
+  if (s.pendingFight?.sides) return { t: 'dare', player: p, dare: false }
   if (s.pendingFight) return { t: 'chooseMode', player: p, mode: 'sure' }
   return s.active === p ? { t: 'endTurn' } : null
 }

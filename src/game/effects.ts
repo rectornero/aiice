@@ -11,6 +11,7 @@ import {
   addNote, card, drawOne, endFight, fighterOf, hasTrait, log, loseEssence, modsOf, other, ownerOf, removeTop, RULES, setValues, shuffle, top, UNDELETABLE,
   type BonusPart, type CardInst, type GameState, type PendingChoice, type PlayerIdx, type Story, type Trait, type TraitInfo,
 } from './engine'
+import { scapeOf, scapeTraits } from './scapes'
 
 /** An imagined Entity while the continuous layers are computed. */
 export interface FieldEntity {
@@ -464,6 +465,11 @@ export function computeField(s: GameState): Map<string, FieldEntity> {
   for (const e of field) {
     const relic = s.players[e.owner].stories.find((st) => top(st).uid === e.c.uid)?.relic
     if (relic) from(card(relic).name, () => EFFECTS[relic.cardId]?.relicGrant?.(e))
+  }
+  // v0.4: traits from each player's home Scape (scapes.ts), before the cards' grants so "+N instead" sees them
+  for (const e of field) {
+    const sc = scapeOf(s, e.owner)
+    if (sc) for (const name of scapeTraits(s, e.owner, e.c.uid)) from(sc.name, () => grantTo(e, name))
   }
   for (const id of GRANT_ORDER) for (const e of field) if (e.k.id === id) from(e.k.name, () => EFFECTS[id].grant!(field, e))
   for (const e of field) from(e.k.name, () => EFFECTS[e.k.id]?.boost?.(field, e))

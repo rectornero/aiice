@@ -5,6 +5,7 @@ import {
   attackTargets, canActivate, canAttack, canAttackPlayer, canContinue, canEquip, canStart, canWhisper, flipsFor, hasTrait, newGame, powerBonus, reduce, RULES, top,
   type CardInst, type FightMode, type GameState, type PlayerIdx,
 } from './engine'
+import { holdDares } from './test-helpers'
 
 // Set 1 (SOFA, approved 2026-10-22): new traits, Whisper Words, Relics, Values chosen at setup, and the new card texts.
 
@@ -47,7 +48,7 @@ function attack(s: GameState, atk: string, def: string) {
   s.phase = 'fight'
   return reduce(s, { t: 'attack', storyId: storyOf(s, atk).id, target: storyOf(s, def).id })
 }
-const modes = (s: GameState, m: Pair<FightMode>) => reduce(reduce(s, { t: 'chooseMode', player: 0, mode: m[0] }), { t: 'chooseMode', player: 1, mode: m[1] })
+const modes = (s: GameState, m: Pair<FightMode>) => holdDares(reduce(reduce(s, { t: 'chooseMode', player: 0, mode: m[0] }), { t: 'chooseMode', player: 1, mode: m[1] }))
 
 describe('starter decks', () => {
   it('are 20 + 10 cards, 5 Heart marks, at most 2 copies', () => {

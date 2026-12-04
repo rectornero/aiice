@@ -32,6 +32,7 @@ export function whoMustAct(s: GameState): PlayerIdx | null {
   if (s.winner !== null) return null
   if (s.choices.length) return s.choices[0].player
   const f = s.pendingFight
+  if (f?.sides) return f.darer ?? null
   if (f) return f.modes[f.attacker.player] ? f.defender.player : f.attacker.player
   return s.active
 }

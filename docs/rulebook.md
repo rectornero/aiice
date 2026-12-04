@@ -3,7 +3,7 @@
 > Built with Nero. **Decided** rules are stated plainly. **[to confirm]** = a proposal or a rule the app already uses that Nero hasn't confirmed. **[open]** = no answer yet.
 > Design principle: keep it simple. Complex card games fail. Randomness comes from the cards (flips and Fate stars): no dice, no extra pieces (one exception: a token marks used "1/game" abilities in paper play).
 > v0.3 (2026-10-22) folds in the Self-iteration rules v2, approved by Nero. See "Changes from v0.2" at the end.
-> v0.4 (2026-12-04, Mechanics thread) adds two rules to make the game more fun: **the Dare** (section 9) and **Scapes** (section 2b). Both are **[to confirm]**: the app plays them, and each can be switched off. See "Changes in v0.4" at the end.
+> v0.4 (2026-12-04, Mechanics thread) adds two rules to make the game more fun: **the Dare** (section 9) and **Scapes** (section 2b). Nero kept both (2026-12-04). See "Changes in v0.4" at the end.
 
 ## 1. Overview
 - A card game for 2 players.
@@ -34,7 +34,7 @@ A fourth card, the **Scape**, is your home. See section 2b.
 
 Fight values grow with Chapter (Nero, 2026-10-22): the baseline is Fate 1 / sure hit 1 for Chapter 1, 2 / 2 for Chapter 2, 3 / 3 for Chapter 3, and strong text costs points (see balance-set1.md). Cards print no traits: an Entity has a trait only while an effect gives it one.
 
-## 2b. Scapes (v0.4) **[to confirm]**
+## 2b. Scapes (v0.4, Nero kept it 2026-12-04)
 Each player has one **Scape**: a landscape card that sits face up beside your Memories from the start. It isn't one of your 30 cards, it can't be attacked, and it never moves. In the app its art is the board behind your side.
 - Every Scape has **two perks** (Nero, 2026-10-22): an **always-on** line, and an **awakened** line that works while **3 or more of your Values are revealed**. The more you've opened up, the more of your inner landscape shows, so it doubles as a comeback for the player who is behind.
 - When your 3rd Value is revealed, call it out: **"<Scape> awakens!"**
@@ -137,7 +137,7 @@ Decided with Nero (2026-10-22), built from Harmonic Drums ("equip a Music Entity
    - **⚡ Surge** (Nero, 2026-10-22): when a card with ⚡ is flipped in a fight, you flip one more card. A chain of Surges adds at most 5 extra flips **[to confirm]** (the app's house rule).
    - **◈ Shield** (Nero, 2026-10-22): when a card with ◈ is flipped in a fight, your Entity can't be told in this fight, even if it loses.
    - A card carries at most one mark: ♥, ☾, ⚡ or ◈.
-3b. **The Dare** (v0.4) **[to confirm]**: once the cards are shown, a fighter who **flipped** and **isn't winning** (behind, or tied) may **Dare**: flip **one more card**. It counts like the other flipped cards: its stars add up, and its mark works (♥, ☾, ⚡, ◈).
+3b. **The Dare** (v0.4, Nero kept it 2026-12-04): once the cards are shown, a fighter who **flipped** and **isn't winning** (behind, or tied) may **Dare**: flip **one more card**. It counts like the other flipped cards: its stars add up, and its mark works (♥, ☾, ⚡, ◈).
    - **The price:** if you Dare and your Entity still **doesn't win** the fight, you **open up**: one of your Values is revealed. You pay it yourself, so cards that stop hits don't stop it. With no Value left face down, a failed Dare reaches your **Heart** and you lose.
    - Holding costs nothing. A sure hit can't Dare (it flipped nothing), and the fighter who is winning can't either.
    - Each fighter Dares at most once per fight. If both could (a tie between two flips), the **attacker decides first**; then, if the Dare put the defender behind, the defender may answer with their own.

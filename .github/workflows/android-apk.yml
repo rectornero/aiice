@@ -9,6 +9,9 @@ on:
       - 'capacitor.config.ts'
       - '.github/workflows/android-apk.yml'
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -31,3 +34,12 @@ jobs:
         with:
           name: contrary-cards-debug-apk
           path: contrary-cards-debug.apk
+      # Rolling pre-release with a stable download link for phones.
+      - name: Publish to the android-latest pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --cleanup-tag -y || true
+          gh release create android-latest contrary-cards-debug.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Contrary Cards Android (debug, latest)" \
+            --notes "Debug APK built from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Sideload it: allow installs from unknown sources."

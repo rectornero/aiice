@@ -1,0 +1,137 @@
+{
+  "model": "gpt-image-2",
+  "size": "1024x1536",
+  "style": "Full-bleed portrait trading card illustration, no text, no letters, no logo, no border, no frame. Mature, painterly anime key-art style with cinematic lighting and rich detail, adult proportions, elegant and grounded rather than cute. Deep dark-green and midnight palette lit by soft lime-gold bioluminescence (accent #C4EB6A). Main subject in the upper two thirds, readable as a silhouette at small size; the bottom fifth is calmer and darker so a name bar can sit over it. Setting: a modern city where nature quietly breaks through. Mood: wonder and discovery, never violence or gore.",
+  "items": [
+    {
+      "id": "SOFA-101",
+      "name": "Moss Lantern, Firefly Keeper",
+      "prompt": "A young woman in a moss-green raincoat holding an old brass lantern full of fireflies, walking down a rainy overgrown alley at night; fireflies trail behind her like a path of stars."
+    },
+    {
+      "id": "SOFA-102",
+      "name": "Briar Fox, Thornbrush Trickster",
+      "prompt": "A sleek russet fox spirit with thorn-vine markings and a sly grin, half hidden in a hedge of blackberry briars on a city rooftop garden, one amber eye catching the moonlight."
+    },
+    {
+      "id": "SOFA-103",
+      "name": "Acorn Sentinel, Seedling Guard",
+      "prompt": "A small but steadfast guardian made of living oak bark and acorn-cap armor, holding a sapling staff like a spear, standing guard at the cracked doorway of an old shrine in a park at dusk."
+    },
+    {
+      "id": "SOFA-104",
+      "name": "Rain Caller, Frog-Song Shaman",
+      "prompt": "A calm shaman in a woven straw cloak with a large wise green frog perched on their shoulder, arms raised as a warm summer rain begins over a flooded city crosswalk; ripples glow in the puddles."
+    },
+    {
+      "id": "SOFA-105",
+      "name": "Fern Listener, Voice Under the Roots",
+      "prompt": "A quiet young man kneeling with one ear pressed to the soil among giant unfurling ferns, faint glowing roots spreading under the ground like memories; a subway grate nearby lets warm light through."
+    },
+    {
+      "id": "SOFA-106",
+      "name": "Thornwood Warden, Elder of the Briar Gate",
+      "prompt": "A towering elder warden whose body is an ancient thorned tree with growth rings visible in a split of the bark, faintly glowing; a tall cloaked figure guarding a wrought-iron gate wrapped in briars, solemn and kind."
+    },
+    {
+      "id": "SOFA-107",
+      "name": "Bloomveil, Dryad of Returning Spring",
+      "prompt": "A graceful dryad with a veil of white cherry and plum blossoms, stepping out of melting snow in a city square; flowers bloom where her bare feet touch the frozen pavement."
+    },
+    {
+      "id": "SOFA-108",
+      "name": "Autumn Stag, Crown of Falling Leaves",
+      "prompt": "A majestic stag whose antlers are branches of red and gold maple, shedding leaves that drift like embers; standing on an overgrown railway bridge at golden hour, serene."
+    },
+    {
+      "id": "SOFA-109",
+      "name": "Marisol Tidegrove, Siren of the Mangroves",
+      "prompt": "An elegant siren with dark skin and long braided hair woven with mangrove roots and pearls, sitting on the tangled roots where a river meets the sea beside a flooded harbor district; teal water glows beneath her."
+    },
+    {
+      "id": "SOFA-110",
+      "name": "Hollowoak, Keeper of Rings",
+      "prompt": "An old hermit with a long white beard living inside a vast hollow oak, reading the glowing growth rings of a cut tree stump like a book; lanterns and jars of seeds on shelves carved into the trunk."
+    },
+    {
+      "id": "SOFA-111",
+      "name": "Ember Moth Queen, Lantern of the Ash Wood",
+      "prompt": "A regal moth queen with wide wings patterned like glowing embers, rising above a burned forest where the first green shoots return; soft warm light pours from her wings."
+    },
+    {
+      "id": "SOFA-112",
+      "name": "Sylvara, Heart of the Old Forest",
+      "prompt": "A serene ancient forest goddess seated on a throne of roots at the heart of a primeval forest that has grown through a forgotten city plaza; her hair is canopy leaves, a heart-shaped light glows in her chest, overwhelming scale and quiet majesty."
+    },
+    {
+      "id": "SOFA-113",
+      "name": "Petal Storm",
+      "prompt": "A spiralling storm of pink and white petals sweeping up a narrow city street, each petal holding a tiny glowing memory image; a lone figure at the center with arms open."
+    },
+    {
+      "id": "SOFA-114",
+      "name": "Turning of Seasons",
+      "prompt": "A single great tree shown across four seasons in one image, divided by a soft spiral: winter snow, spring blossom, summer green, autumn gold, above an empty park bench."
+    },
+    {
+      "id": "SOFA-115",
+      "name": "Overgrowth",
+      "prompt": "Vines, roots and wildflowers bursting through asphalt and climbing a concrete overpass overnight, street lights tangled in ivy, a glowing green dawn behind."
+    },
+    {
+      "id": "SOFA-116",
+      "name": "Song of the World Tree",
+      "prompt": "A colossal world tree rising above a night city, its roots wrapped around skyscrapers, its branches holding constellations; music-like ribbons of light flow up the trunk."
+    },
+    {
+      "id": "SOFA-117",
+      "name": "Rootbound Charm, Seed of Return",
+      "prompt": "Close-up still life of a glowing seed charm on a braided cord, roots curling out of it into cupped hands, soft lime light, dark mossy background."
+    },
+    {
+      "id": "SOFA-118",
+      "name": "Wildheart Antlers, Crown of the Stag",
+      "prompt": "Close-up still life of a shed pair of stag antlers grown with moss and small white flowers, resting on an old wooden table by a window at dawn, a faint golden aura."
+    }
+  ],
+  "extra": [
+    {
+      "id": "scape-music",
+      "size": "1536x1024",
+      "name": "Scape: The Last Encore",
+      "prompt": "Wide landscape: an empty concert hall after the last encore, stage lights still warm, petals and confetti drifting, seats glowing faintly pink (#FF8AC6). No people in focus."
+    },
+    {
+      "id": "scape-fate",
+      "size": "1536x1024",
+      "name": "Scape: Observatory of Falling Stars",
+      "prompt": "Wide landscape: an old observatory on a hill above a city at night, its dome open to a sky of falling stars, violet light (#B9A4FF)."
+    },
+    {
+      "id": "scape-nature",
+      "size": "1536x1024",
+      "name": "Scape: The Rooted Grove",
+      "prompt": "Wide landscape: a sacred grove grown through a ruined city plaza, giant roots, moss, fireflies, lime-gold light (#C4EB6A)."
+    }
+  ],
+  "ui": [
+    {
+      "id": "card-back",
+      "size": "1024x1536",
+      "out": "/mnt/project-files/contrary-cards/ui/card-back.png",
+      "prompt": "Trading card back, portrait, no text: deep night-violet nebula (#1a1145 to #2b2060, touches of blue #4b7fd6), a thin gold double rim inset from the edge, a central gold eight-point compass star inside two thin concentric rings, faint gold constellation lines in the corners. Elegant, mature, perfectly symmetric, centre bright, edges dark."
+    },
+    {
+      "id": "playmat-wide",
+      "size": "1536x1024",
+      "out": "/mnt/project-files/contrary-cards/ui/playmat-wide.png",
+      "prompt": "Table playmat background seen from above like a cloth mat, 16:9, no text, no characters: dark violet starfield and nebula, very low contrast and dark, a faint gold ring and constellation motif in the central horizontal band, darker edges."
+    },
+    {
+      "id": "playmat-tall",
+      "size": "1024x1536",
+      "out": "/mnt/project-files/contrary-cards/ui/playmat-tall.png",
+      "prompt": "Same playmat as a tall 9:16 phone background: dark violet starfield and nebula, very low contrast, faint gold ring and constellation motif in the centre, darker edges, no text, no characters."
+    }
+  ]
+}

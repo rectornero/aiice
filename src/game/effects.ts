@@ -23,6 +23,8 @@ export interface FieldEntity {
   bonus: number
   /** where the continuous bonus comes from (card names), for the UI */
   from?: BonusPart[]
+  /** told Chapters face down under its Story (Nature wave) */
+  told?: number
 }
 
 export interface FightInfo {
@@ -174,6 +176,15 @@ function remember(s: GameState, self: CardInst, owner: PlayerIdx, what: string, 
   }
   ask(s, { player: owner, sourceUid: self.uid, zone: 'memories', options, min: 1, max: 1, effect: 'remember', data: place ? { src: nm(self), place } : { src: nm(self) },
     prompt: `${nm(self)}: remember a ${what} from your Memories.` }, '')
+}
+
+/** Nature wave: "Remember 1 <what> from your Reverie" (the discard pile) into Thoughts. */
+function regrow(s: GameState, self: CardInst, owner: PlayerIdx, what: string, match: (k: Card) => boolean) {
+  const pl = s.players[owner]
+  const options = pl.discard.filter((c) => c.uid !== self.uid && match(card(c))).map((c) => c.uid)
+  log(s, `${nm(self)}: remember a ${what} from the Reverie.`)
+  ask(s, { player: owner, sourceUid: self.uid, zone: 'discard', options, min: 1, max: 1, effect: 'regrow', data: { src: nm(self) },
+    prompt: `${nm(self)}: remember a ${what} from your Reverie.` }, `${pl.name} has no ${what} in their Reverie.`)
 }
 
 // ---------- engine entry points ----------
@@ -410,6 +421,15 @@ const CONTINUATIONS: Record<string, (s: GameState, ch: PendingChoice, picks: str
     log(s, `Storm Dragon Roar: ${nameOf(s, uid)} gets +3 for this fight (draw 1 if it wins).`)
   },
   values: (s, ch, picks) => setValues(s, ch.player, picks),
+  /** Nature wave: take a card from your Reverie back into Thoughts */
+  regrow: (s, ch, picks) => {
+    const pl = s.players[ch.player]
+    const c = pl.discard.find((x) => x.uid === picks[0])
+    if (!c) return log(s, `${ch.data?.src}: nothing remembered.`)
+    pl.discard = pl.discard.filter((x) => x !== c)
+    pl.thoughts.push(c)
+    log(s, `${ch.data?.src}: ${pl.name} remembers ${cardName(card(c))} from their Reverie.`)
+  },
 }
 
 /** V2.4 Change of Values: pick a revealed Value to take back (or none), then the Thoughts card that replaces it face down. */
@@ -432,7 +452,8 @@ export function resolveChoice(s: GameState, ch: PendingChoice, picks: string[]) 
 
 /** Layered view of every imagined Entity: traits (stored + continuous) and continuous bonus. */
 export function computeField(s: GameState): Map<string, FieldEntity> {
-  const field: FieldEntity[] = imagined(s).map(({ c, owner }) => ({ c, k: card(c), owner, traits: storedTraits(s, c.uid), bonus: 0 }))
+  const field: FieldEntity[] = imagined(s).map(({ c, owner }) => ({ c, k: card(c), owner, traits: storedTraits(s, c.uid), bonus: 0,
+    told: s.players[owner].stories.find((st) => top(st).uid === c.uid)?.lost?.length ?? 0 }))
   // Notes which card each continuous bonus comes from: the bonus change across the field during that card's step.
   const from = (label: string, step: () => void) => {
     const before = field.map((e) => e.bonus)
@@ -862,6 +883,97 @@ export const EFFECTS: Record<string, Effect> = {
       destroy(s, top(story).uid, false)
     },
   },
+
+  // ---------- Nature wave (SOFA-101..118): grows from told Chapters, remembers from the Reverie ----------
+  // Moss Lantern — Remember 1 Nature Word with Echo 1.
+  'SOFA-101': { onEnter: (s, self, owner) => remember(s, self, owner, 'Nature Echo 1 Word', wordOf(['Nature'], 1)) },
+  // Briar Fox — Gains stealth until the end of your next turn.
+  'SOFA-102': {
+    onEnter: (s, self) => {
+      log(s, 'Briar Fox: stealth until the end of your next turn.')
+      giveTrait(s, self.uid, 'stealth', { untilTurn: s.turn + 2 })
+    },
+  },
+  // Acorn Sentinel — Gains defender.
+  'SOFA-103': {
+    onEnter: (s, self) => {
+      log(s, 'Acorn Sentinel gains defender.')
+      giveTrait(s, self.uid, 'defender')
+    },
+  },
+  // Rain Caller — [O] {1}: 1 Entity gets +2 this turn.
+  'SOFA-104': {
+    onActivate: (s, self, owner) => ask(s, { player: owner, sourceUid: self.uid, zone: 'field', options: imagined(s).map((e) => e.c.uid), min: 1, max: 1, effect: 'bonus',
+      data: { src: 'Rain Caller', n: 2, oneTurn: true }, prompt: 'Rain Caller: choose 1 Entity. It gets +2 this turn.' }, 'Rain Caller: no Entity to target.'),
+  },
+  // Fern Listener — Remember 1 Entity from your Reverie.
+  'SOFA-105': { onEnter: (s, self, owner) => regrow(s, self, owner, 'Entity', (k) => k.type === 'Entity') },
+  // Thornwood Warden — Gets +1 for each told Chapter under its Story.
+  'SOFA-106': { boost: (_field, self) => { self.bonus += self.told ?? 0 } },
+  // Bloomveil — Remember 1 Entity or Word from your Reverie.
+  'SOFA-107': { onEnter: (s, self, owner) => regrow(s, self, owner, 'Entity or Word', (k) => k.type === 'Entity' || k.type === 'Word') },
+  // Autumn Stag — When told: 1 of your Entities gains timeless.
+  'SOFA-108': { onDeleted: (s, self, owner) => traitTo(s, self, owner, yours(s, owner), 1, false, 'timeless', {}, ['of your Entities', 'of your Entities']) },
+  // Marisol Tidegrove — Your other Nature Entities get +1.
+  'SOFA-109': {
+    boost: (field, self) => {
+      for (const e of field.filter(mine(self))) if (e !== self && e.k.domain === 'Nature') e.bonus += 1
+    },
+  },
+  // Hollowoak — Each of your Entities with a told Chapter under its Story gets +2 this turn.
+  'SOFA-110': {
+    onEnter: (s, _self, owner) => {
+      const grown = s.players[owner].stories.filter((st) => (st.lost?.length ?? 0) > 0).map((st) => top(st))
+      if (!grown.length) return log(s, 'Hollowoak: none of your Stories has a told Chapter yet.')
+      log(s, 'Hollowoak: your Entities with a told Chapter under them get +2 this turn.')
+      for (const c of grown) addBonus(s, c.uid, 2, true, 'Hollowoak')
+    },
+  },
+  // Ember Moth Queen — Gains brave and inspiring.
+  'SOFA-111': {
+    onEnter: (s, self) => {
+      log(s, 'Ember Moth Queen gains brave and inspiring.')
+      giveTrait(s, self.uid, 'brave')
+      giveTrait(s, self.uid, 'inspiring')
+    },
+  },
+  // Sylvara — Remember 1 Entity from your Reverie. While imagined: your Nature Entities get +1 for each told Chapter under their Story.
+  'SOFA-112': {
+    onEnter: (s, self, owner) => regrow(s, self, owner, 'Entity', (k) => k.type === 'Entity'),
+    boost: (field, self) => {
+      for (const e of field.filter(mine(self))) if (e.k.domain === 'Nature') e.bonus += e.told ?? 0
+    },
+  },
+  // Petal Storm — Whisper. 1 of your Entities gets +1 this turn. During a fight: your Entity gets +1, and +1 more for each told Chapter under its Story.
+  'SOFA-113': {
+    onEnter: (s, self, owner) => ask(s, { player: owner, sourceUid: self.uid, zone: 'field', options: yours(s, owner), min: 1, max: 1, effect: 'bonus',
+      data: { src: 'Petal Storm', n: 1, oneTurn: true }, prompt: 'Petal Storm: choose 1 of your Entities. It gets +1 this turn.' }, 'Petal Storm: no Entity to target.'),
+    onWhisper: (s, self, owner) => onFighter(s, self, owner, (uid) => {
+      const told = s.players[owner].stories.find((st) => top(st).uid === uid)?.lost?.length ?? 0
+      addFightBonus(s, uid, 1 + told, 'Petal Storm')
+      log(s, `Petal Storm: ${nameOf(s, uid)} gets +${1 + told} for this fight${told ? ` (${told} told Chapter${told === 1 ? '' : 's'} under it)` : ''}.`)
+    }),
+  },
+  // Turning of Seasons — Remember 1 card from your Reverie. Echo: draw 1.
+  'SOFA-114': {
+    onEnter: (s, self, owner) => regrow(s, self, owner, 'card', () => true),
+    onEcho: (s, _self, owner) => drawOne(s, owner),
+  },
+  // Overgrowth — Your Nature Entities gain defender until your next turn. Echo: 1 of your Entities gets +2 this turn.
+  'SOFA-115': {
+    onEnter: (s, _self, owner) => {
+      log(s, 'Overgrowth: your Nature Entities gain defender until your next turn.')
+      for (const e of imagined(s, owner)) if (card(e.c).domain === 'Nature') giveTrait(s, e.c.uid, 'defender', { untilTurn: s.turn + 1 })
+    },
+    onEcho: (s, self, owner) => ask(s, { player: owner, sourceUid: self.uid, zone: 'field', options: yours(s, owner), min: 1, max: 1, effect: 'bonus',
+      data: { src: 'Overgrowth', n: 2, oneTurn: true }, prompt: 'Overgrowth echoes: choose 1 of your Entities. It gets +2 this turn.' }, ''),
+  },
+  // Song of the World Tree — Remember 1 Nature Entity of Chapter 3 and continue any Story with it.
+  'SOFA-116': { onEnter: (s, self, owner) => remember(s, self, owner, 'Nature Chapter 3 Entity', entityOf(['Nature'], 3), 'any') },
+  // Rootbound Charm — Equip to a Story: its Entity gains defender.
+  'SOFA-117': { relicGrant: (e) => grantTo(e, 'defender') },
+  // Wildheart Antlers — Equip to a Story: its Entity gains brave.
+  'SOFA-118': { relicGrant: (e) => grantTo(e, 'brave') },
 }
 
 /** Clear Skies Knowledge: draw 1, forget 1 card, and 1 Entity gains fated. */

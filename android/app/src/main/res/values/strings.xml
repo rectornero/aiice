@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Contrary Cards</string>
+    <string name="title_activity_main">Contrary Cards</string>
+    <string name="package_name">live.tzero.contrarycards</string>
+    <string name="custom_url_scheme">live.tzero.contrarycards</string>
+</resources>

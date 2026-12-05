@@ -32,8 +32,10 @@ Bonuses still cap at +3 per fighter per fight, which keeps the told-Chapter scal
 
 **Starter deck "Nature"**: 20 main (8 Chapter 1, 6 Chapter 2, Sylvara, 3 Words, 2 Relics; 5 Hearts) + a 10-card Subconscious.
 
-**Art**: GPT Images prompts in `docs/art-prompts/nature-wave.json` (one shared style line + one subject per card, and three
-Scape landscapes). `OPENAI_API_KEY=… node scripts/gen-art.mjs docs/art-prompts/nature-wave.json <outDir>`. Until the art
-lands the cards show placeholder icons.
+**Art** (2026-12-05): painted with GPT Images in ChatGPT from the prompts in `docs/art-prompts/nature-wave.json` (one
+shared style line + one subject per card, the three Scape landscapes, the card back and the playmat). App art is 480x720
+webp in `src/assets/art/sofa1xx.webp`; Scapes `scape-<domain>.webp` (wired in `scapes.ts`); card back and playmats in
+`src/assets/ui/` (not wired yet). 1024x1536 masters: project files `contrary-cards/art/` and `contrary-cards/ui/`.
+The API route also works: `OPENAI_API_KEY=… node scripts/gen-art.mjs docs/art-prompts/nature-wave.json <outDir>`.
 
 **Godot story game**: `story-game/game/cards.json` is refreshed, but the GDScript port has no Nature effects yet.

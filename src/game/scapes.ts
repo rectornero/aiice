@@ -6,6 +6,9 @@
 
 import { CARD_BY_ID, type Domain } from './cards'
 import { RULES, top, type GameState, type PlayerIdx } from './engine'
+import artMusic from '../assets/art/scape-music.webp'
+import artFate from '../assets/art/scape-fate.webp'
+import artNature from '../assets/art/scape-nature.webp'
 
 export type ScapePerk = 'encore' | 'stargaze' | 'rooted'
 
@@ -26,19 +29,19 @@ export interface Scape {
 
 export const SCAPES: Scape[] = [
   {
-    id: 'SCAPE-01', name: 'The Last Encore', title: 'A concert hall after the crowd has gone', domain: 'Music', perk: 'encore',
+    id: 'SCAPE-01', name: 'The Last Encore', title: 'A concert hall after the crowd has gone', domain: 'Music', perk: 'encore', image: artMusic,
     always: 'When your Chant completes, draw 1.',
     awakened: 'Your Entities are brave.',
     flavor: 'The seats are empty. The song isn’t over.',
   },
   {
-    id: 'SCAPE-02', name: 'Observatory of Falling Stars', title: 'Where every wish is counted', domain: 'Fate', perk: 'stargaze',
+    id: 'SCAPE-02', name: 'Observatory of Falling Stars', title: 'Where every wish is counted', domain: 'Fate', perk: 'stargaze', image: artFate,
     always: 'When you Dare, flip 2 cards instead of 1.',
     awakened: 'Your Entities are fated.',
     flavor: 'Look up long enough and the sky looks back.',
   },
   {
-    id: 'SCAPE-03', name: 'The Rooted Grove', title: 'Nothing here is ever lost', domain: 'Nature', perk: 'rooted',
+    id: 'SCAPE-03', name: 'The Rooted Grove', title: 'Nothing here is ever lost', domain: 'Nature', perk: 'rooted', image: artNature,
     always: 'Your Entities with a told Chapter under them are charming.',
     awakened: 'Your sure hits get +1.',
     flavor: 'Every fallen leaf becomes the ground the next one stands on.',

@@ -53,6 +53,24 @@ import a057 from '../assets/art/sofa057.webp'
 import a058 from '../assets/art/sofa058.webp'
 import a059 from '../assets/art/sofa059.webp'
 import a060 from '../assets/art/sofa060.webp'
+import a101 from '../assets/art/sofa101.webp'
+import a102 from '../assets/art/sofa102.webp'
+import a103 from '../assets/art/sofa103.webp'
+import a104 from '../assets/art/sofa104.webp'
+import a105 from '../assets/art/sofa105.webp'
+import a106 from '../assets/art/sofa106.webp'
+import a107 from '../assets/art/sofa107.webp'
+import a108 from '../assets/art/sofa108.webp'
+import a109 from '../assets/art/sofa109.webp'
+import a110 from '../assets/art/sofa110.webp'
+import a111 from '../assets/art/sofa111.webp'
+import a112 from '../assets/art/sofa112.webp'
+import a113 from '../assets/art/sofa113.webp'
+import a114 from '../assets/art/sofa114.webp'
+import a115 from '../assets/art/sofa115.webp'
+import a116 from '../assets/art/sofa116.webp'
+import a117 from '../assets/art/sofa117.webp'
+import a118 from '../assets/art/sofa118.webp'
 
 export type Domain = 'Music' | 'Fate' | 'Nature'
 export type CardType = 'Entity' | 'Word' | 'Relic'
@@ -199,42 +217,42 @@ export const CARDS: Card[] = [
     text: 'Reveal 1 of your Values. Equip to a Story: its Entity gains dual-striker; it is told at the end of your next turn. Playable from your Reverie.', flavor: 'This blade claims blood: your enemies’. Your servants’. Your own.' },
 
   // ---- Nature wave (SOFA-101..118, 2026-12-04): "nothing is deleted". Nature grows from its told Chapters and remembers
-  // cards back from the Reverie. Art: GPT Images (prompts in docs/nature-wave.md); placeholder icons until the art lands. ----
-  { id: 'SOFA-101', heart: true, name: 'Moss Lantern', title: 'Firefly Keeper', type: 'Entity', domain: 'Nature', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'spiral-bloom',
+  // cards back from the Reverie. Art: GPT Images via ChatGPT (prompts in docs/art-prompts/nature-wave.json), 480x720 webp; 1024x1536 masters in project files. ----
+  { id: 'SOFA-101', heart: true, name: 'Moss Lantern', title: 'Firefly Keeper', type: 'Entity', domain: 'Nature', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'spiral-bloom', image: a101,
     text: '[B]: Remember 1 Nature Word with Echo 1.', flavor: 'Follow the little lights. They remember the way home, even when you don’t.' },
-  { id: 'SOFA-102', eclipse: true, name: 'Briar Fox', title: 'Thornbrush Trickster', type: 'Entity', domain: 'Nature', chapter: 1, fate: 2, sure: 1, stars: 2, rarity: 'C', icon: 'hound',
+  { id: 'SOFA-102', eclipse: true, name: 'Briar Fox', title: 'Thornbrush Trickster', type: 'Entity', domain: 'Nature', chapter: 1, fate: 2, sure: 1, stars: 2, rarity: 'C', icon: 'hound', image: a102,
     text: '[B]: Gains stealth until the end of your next turn.', flavor: 'You’ll find me when I want to be found. Not a moment before.' },
-  { id: 'SOFA-103', heart: true, name: 'Acorn Sentinel', title: 'Seedling Guard', type: 'Entity', domain: 'Nature', chapter: 1, fate: 1, sure: 2, stars: 1, rarity: 'C', icon: 'samurai-helmet',
+  { id: 'SOFA-103', heart: true, name: 'Acorn Sentinel', title: 'Seedling Guard', type: 'Entity', domain: 'Nature', chapter: 1, fate: 1, sure: 2, stars: 1, rarity: 'C', icon: 'samurai-helmet', image: a103,
     text: '[B]: Gains defender.', flavor: 'I’m small. So is every oak, at first.' },
-  { id: 'SOFA-104', surge: true, name: 'Rain Caller', title: 'Frog-Song Shaman', type: 'Entity', domain: 'Nature', chapter: 1, fate: 1, sure: 1, stars: 2, uses: 1, rarity: 'C', icon: 'sing',
+  { id: 'SOFA-104', surge: true, name: 'Rain Caller', title: 'Frog-Song Shaman', type: 'Entity', domain: 'Nature', chapter: 1, fate: 1, sure: 1, stars: 2, uses: 1, rarity: 'C', icon: 'sing', image: a104,
     text: '[O]: {1} 1 Entity gets +2 this turn.', flavor: 'Listen. The rain has been trying to tell you something all day.' },
-  { id: 'SOFA-105', heart: true, name: 'Fern Listener', title: 'Voice Under the Roots', type: 'Entity', domain: 'Nature', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'spiral-bloom',
+  { id: 'SOFA-105', heart: true, name: 'Fern Listener', title: 'Voice Under the Roots', type: 'Entity', domain: 'Nature', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'spiral-bloom', image: a105,
     text: '[B]: Remember 1 Entity from your Reverie.', flavor: 'Nothing that grew here is ever really gone. It waits in the soil for someone to ask.' },
-  { id: 'SOFA-106', shield: true, name: 'Thornwood Warden', title: 'Elder of the Briar Gate', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'lion',
+  { id: 'SOFA-106', shield: true, name: 'Thornwood Warden', title: 'Elder of the Briar Gate', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'lion', image: a106,
     text: 'Gets +1 for each told Chapter under its Story.', flavor: 'Every ring in my bark is someone I met in a story. I carry all of them.' },
-  { id: 'SOFA-107', name: 'Bloomveil', title: 'Dryad of Returning Spring', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'spiral-bloom',
+  { id: 'SOFA-107', name: 'Bloomveil', title: 'Dryad of Returning Spring', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'spiral-bloom', image: a107,
     text: '[B]: Remember 1 Entity or Word from your Reverie.', flavor: 'Winter only borrows things. I’m here to collect.' },
-  { id: 'SOFA-108', eclipse: true, name: 'Autumn Stag', title: 'Crown of Falling Leaves', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'lion',
+  { id: 'SOFA-108', eclipse: true, name: 'Autumn Stag', title: 'Crown of Falling Leaves', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'lion', image: a108,
     text: 'When told: 1 of your Entities gains timeless.', flavor: 'Leaves fall so the tree can remember spring.' },
-  { id: 'SOFA-109', name: 'Marisol Tidegrove', title: 'Siren of the Mangroves', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'SR', icon: 'mermaid',
+  { id: 'SOFA-109', name: 'Marisol Tidegrove', title: 'Siren of the Mangroves', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'SR', icon: 'mermaid', image: a109,
     text: 'Your other Nature Entities get +1.', flavor: 'Where the river meets the sea, everything is a little bit of both. Stay a while.' },
-  { id: 'SOFA-110', name: 'Hollowoak', title: 'Keeper of Rings', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 3, stars: 1, rarity: 'SR', icon: 'hourglass',
+  { id: 'SOFA-110', name: 'Hollowoak', title: 'Keeper of Rings', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 3, stars: 1, rarity: 'SR', icon: 'hourglass', image: a110,
     text: '[B]: Each of your Entities with a told Chapter under its Story gets +2 this turn.', flavor: 'Count the rings, child. Each one is a year someone chose to keep growing.' },
-  { id: 'SOFA-111', surge: true, name: 'Ember Moth Queen', title: 'Lantern of the Ash Wood', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 2, rarity: 'SR', icon: 'hummingbird',
+  { id: 'SOFA-111', surge: true, name: 'Ember Moth Queen', title: 'Lantern of the Ash Wood', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 2, rarity: 'SR', icon: 'hummingbird', image: a111,
     text: '[B]: Gains brave and inspiring.', flavor: 'After the fire, the first thing that returns is light.' },
-  { id: 'SOFA-112', name: 'Sylvara', title: 'Heart of the Old Forest', type: 'Entity', domain: 'Nature', chapter: 3, fate: 3, sure: 3, stars: 0, rarity: 'UR', icon: 'spiral-bloom',
+  { id: 'SOFA-112', name: 'Sylvara', title: 'Heart of the Old Forest', type: 'Entity', domain: 'Nature', chapter: 3, fate: 3, sure: 3, stars: 0, rarity: 'UR', icon: 'spiral-bloom', image: a112,
     text: '[B]: Remember 1 Entity from your Reverie. While imagined: your Nature Entities get +1 for each told Chapter under their Story.', flavor: 'You came all this way to understand me. Sit. The forest has been waiting to understand you.' },
-  { id: 'SOFA-113', heart: true, name: 'Petal Storm', type: 'Word', domain: 'Nature', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 1, whisper: true, rarity: 'C', icon: 'spiral-bloom',
+  { id: 'SOFA-113', heart: true, name: 'Petal Storm', type: 'Word', domain: 'Nature', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 1, whisper: true, rarity: 'C', icon: 'spiral-bloom', image: a113,
     text: 'Whisper. 1 of your Entities gets +1 this turn. During a fight: your Entity gets +1, and +1 more for each told Chapter under its Story.', flavor: 'Every petal is a moment you thought you’d forgotten.' },
-  { id: 'SOFA-114', eclipse: true, name: 'Turning of Seasons', type: 'Word', domain: 'Nature', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 2, rarity: 'C', icon: 'falling-star',
+  { id: 'SOFA-114', eclipse: true, name: 'Turning of Seasons', type: 'Word', domain: 'Nature', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 2, rarity: 'C', icon: 'falling-star', image: a114,
     text: 'Remember 1 card from your Reverie. Echo: draw 1.', flavor: 'What the year takes, the year gives back. Just not in the same order.' },
-  { id: 'SOFA-115', name: 'Overgrowth', type: 'Word', domain: 'Nature', chapter: 0, echo: 2, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'spiral-bloom',
+  { id: 'SOFA-115', name: 'Overgrowth', type: 'Word', domain: 'Nature', chapter: 0, echo: 2, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'spiral-bloom', image: a115,
     text: 'Your Nature Entities gain defender until your next turn. Echo: 1 of your Entities gets +2 this turn.', flavor: 'The city tried to pave over it. The city lost.' },
-  { id: 'SOFA-116', name: 'Song of the World Tree', type: 'Word', domain: 'Nature', chapter: 0, echo: 3, fate: 0, sure: 0, stars: 0, rarity: 'UR', icon: 'lyre',
+  { id: 'SOFA-116', name: 'Song of the World Tree', type: 'Word', domain: 'Nature', chapter: 0, echo: 3, fate: 0, sure: 0, stars: 0, rarity: 'UR', icon: 'lyre', image: a116,
     text: 'Remember 1 Nature Entity of Chapter 3 and continue any Story with it.', flavor: 'Its roots hold every memory that ever touched the ground. Tonight, it remembers you.' },
-  { id: 'SOFA-117', name: 'Rootbound Charm', title: 'Seed of Return', type: 'Relic', domain: 'Nature', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'spiral-bloom',
+  { id: 'SOFA-117', name: 'Rootbound Charm', title: 'Seed of Return', type: 'Relic', domain: 'Nature', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'spiral-bloom', image: a117,
     text: 'Equip to a Story: its Entity gains defender.', flavor: 'Plant it where you want to come back to.' },
-  { id: 'SOFA-118', surge: true, name: 'Wildheart Antlers', title: 'Crown of the Stag', type: 'Relic', domain: 'Nature', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'lion',
+  { id: 'SOFA-118', surge: true, name: 'Wildheart Antlers', title: 'Crown of the Stag', type: 'Relic', domain: 'Nature', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'lion', image: a118,
     text: 'Equip to a Story: its Entity gains brave.', flavor: 'The stag sheds them every winter. Whoever finds them inherits one season of its courage.' },
 ]
 

@@ -4,6 +4,7 @@ import type { EssenceHit, GameState } from '../game/engine'
 import { CardView } from './CardView'
 import { scapeOf } from '../game/scapes'
 import { loadAutoAdvance } from './settings'
+import { sound } from '../audio/sound'
 
 const STEP_MS = 900
 /** the Domain most of a player's cards belong to, for the Heart call */
@@ -34,6 +35,15 @@ export function EssenceCall({ s, hit, onDone }: { s: GameState; hit: EssenceHit;
   const done = useRef(onDone)
   done.current = onDone
   const [auto] = useState(loadAutoAdvance)
+  // the call rises, then the Value turns (a bell) or the Heart is reached (the big hit)
+  useEffect(() => {
+    if (step === 0) sound.play('essence')
+    if (step === last) {
+      sound.play(hit.heart ? 'heart' : 'value')
+      if (hit.heart) sound.play('mark_heart', { delay: 0.5 })
+      if (hit.awakened) sound.play('awaken', { delay: 0.9 })
+    }
+  }, [step])
   useEffect(() => {
     // the final step waits for Continue unless auto-advance is on
     if (step >= last && !auto) return

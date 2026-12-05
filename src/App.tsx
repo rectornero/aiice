@@ -1,4 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
+import { sound } from './audio/sound'
+import { SoundControl } from './ui/SoundControl'
 import { botPolicyFor } from './game/bot'
 import { CARD_BY_ID, extraDeckFor } from './game/cards'
 import { allDecks, validateDeck, type Deck } from './game/decks'
@@ -60,6 +62,8 @@ function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
   const [deckIds, setDeckIds] = useState<[string, string]>(['music', 'fate'])
   const [level, setLevel] = useState<Level>('normal')
   const menu = () => setScreen({ kind: 'menu' })
+  // the menu theme everywhere but the table, which picks its own music
+  useEffect(() => { if (screen.kind !== 'game') sound.music('menu') }, [screen.kind])
 
   if (screen.kind === 'game') return <Game key={screen.key} setup={screen.setup} onExit={menu} />
   if (screen.kind === 'library') return <Library onBack={menu} />
@@ -137,6 +141,7 @@ function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
           <input type="checkbox" checked={autoAdvance} onChange={(e) => { setAutoAdvance(e.target.checked); saveAutoAdvance(e.target.checked) }} />
           Auto-continue after calls and fights
         </label>
+        <SoundControl className="below" />
       </div>
 
       <details className="panel rules">
@@ -159,8 +164,9 @@ function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
       </details>
 
       <details className="panel rules">
-        <summary>Art credits</summary>
+        <summary>Art and sound credits</summary>
         <p className="small muted">Card art: AI·ICE set 1 by Nero. Placeholder icons (Art: Placeholder icons): from <a href="https://game-icons.net" target="_blank" rel="noreferrer">game-icons.net</a>, licensed <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>, recoloured.</p>
+        <p className="small muted">Music and sound effects: from Contrary Quest: Starchasers by Nero, synthesised in house (no samples); the card sounds are made by this app's own script (scripts/audio/).</p>
         <p className="small muted">Fonts: Oxanium (The Oxanium Project Authors) and Nunito (The Nunito Project Authors), SIL Open Font License 1.1.</p>
         <ul className="small">
           {Object.entries(ICON_CREDITS).map(([author, icons]) => <li key={author}><b>{author}</b>: {icons.join(', ')}</li>)}

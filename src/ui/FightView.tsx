@@ -8,6 +8,8 @@ import { dareFlips } from '../game/scapes'
 import { CardView, Stars } from './CardView'
 import { fightRecap } from './recap'
 import { loadAutoAdvance } from './settings'
+import { sound } from '../audio/sound'
+import { markCues } from '../audio/cues'
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`)
 const partsText = (parts: BonusPart[]) => parts.map((p) => `${signed(p.n)} ${p.label}`).join(', ')
@@ -60,6 +62,7 @@ function DareChoice({ s, player, act }: { s: GameState; player: PlayerIdx; act: 
   const need = dareNeed(s, player)
   const n = dareFlips(s, player)
   const faceDown = s.players[player].essence
+  useEffect(() => { sound.play('dare') }, [])
   const side = (x: FightSide, role: string) => (
     <div className={`dare-side ${x === mine ? 'mine' : ''}`}>
       <div className="muted small">{s.players[x.player].name} · {role}</div>
@@ -154,6 +157,20 @@ export function FightReveal({ s, r, onClose }: { s: GameState; r: FightResult; o
   }, [shown, last, auto, onClose])
   const done = shown >= last
   const winner = r.outcome === 'tie' ? null : r.outcome === 'attacker' ? r.attacker : r.defender
+  // each card turns with a flick and its marks sound; then the result lands
+  useEffect(() => {
+    if (shown >= 1 && shown <= flips) {
+      const all = [...r.attacker.flipped, ...r.defender.flipped]
+      sound.play('card_flip')
+      markCues(all[shown - 1]).forEach((m, i) => sound.play(m, { delay: 0.12 + i * 0.15 }))
+    } else if (shown >= last) {
+      if (!winner) sound.play('tie')
+      else {
+        sound.play('fight_win')
+        sound.play('told', { delay: 0.35 })
+      }
+    }
+  }, [shown])
   // Memories that touch: the attacker won with a Heart-marked card among its flips
   const touch = RULES.memoriesTouch && r.outcome === 'attacker' && r.attacker.flipped.some(hasHeartMark)
   const heartShown = r.attacker.flipped.some((c, i) => i < shown && hasHeartMark(c))

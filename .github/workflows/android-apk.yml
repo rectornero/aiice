@@ -1,11 +1,15 @@
 name: Android APK
 
-# Builds the debug APK of the play app. Runs only when Android-related files change or by hand.
+# Builds the debug APK of the play app when the app or its Android wrapper changes, or by hand.
 on:
   workflow_dispatch:
   push:
     paths:
       - 'android/**'
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
       - 'capacitor.config.ts'
       - '.github/workflows/android-apk.yml'
 

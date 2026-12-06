@@ -49,7 +49,7 @@ Each player has one **Scape**: a landscape card that sits face up beside your Me
 Names and art are drafts (the art is being painted). Scape traits count toward the +3 bonus cap like any bonus; the Grove's +1 is part of the sure hit itself.
 
 ## 3. Domains
-Music, Fate, Nature (first set). Nature has no cards yet.
+Music, Fate, Nature (first set). Each Domain has two preconstructed decks: a starter and a launch deck (Music: Encore, Fate: Night Fleet, Nature: Evergreen).
 
 ## 4. Zones
 | Zone | What it is |
@@ -181,7 +181,7 @@ The app had to pick these where the rulebook is silent (Self-iteration thread, 2
 4. Stealth lasts until its owner's next turn.
 5. Luna Harmonia can start a new Story on a turn you imagined a Chapter 2+ Entity.
 6. Forgotten Voice: Aria and Sakura Blossom Call put the remembered Entity on top of a Story, ignoring Chapter order.
-7. Axel Ironheart does nothing until Metal Saxophone exists.
+7. Axel Ironheart: "play it" means Metal Saxophone (SOFA-132, launch wave) is equipped to his own Story, replacing a Relic there; then you forget 1 card.
 
 ## Still open
 - Balance check: losing on the 6th hit instead of the 5th makes games a little longer than the simulations assumed.

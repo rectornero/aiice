@@ -134,7 +134,7 @@ export const CARDS: Card[] = [
   { id: 'SOFA-009', name: 'Zephyr Melody', title: 'Whirlwind Guitarist', type: 'Entity', domain: 'Music', chapter: 2, fate: 2, sure: 1, stars: 1, rarity: 'R', icon: 'guitar', image: a009,
     text: '[B]: Forget 1 card. Remember 1 Music Word with Echo 1 and 1 with Echo 2.', flavor: 'Now it’s our time... let’s reach the heavens!' },
   { id: 'SOFA-010', name: 'Pyrothump', title: 'Inferno Drummer', type: 'Entity', domain: 'Music', chapter: 2, fate: 3, sure: 3, stars: 1, rarity: 'R', icon: 'drum', image: a010,
-    text: '[No effect yet: the Figma card only has a placeholder line.]', flavor: 'Hey, you, wassup? Stop standing there, and come rock with us!' },
+    text: 'No ability: its Fate and sure hit are higher instead.', flavor: 'Hey, you, wassup? Stop standing there, and come rock with us!' },
   { id: 'SOFA-011', name: 'Rhythmic Inferno', title: 'Flametongue Bassist', type: 'Entity', domain: 'Music', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'SR', icon: 'guitar-bass-head', image: a011,
     text: 'Your other brave Music Entities get +1.', flavor: 'Woohoo! We’re gonna ball, guys... better be ready!' },
   { id: 'SOFA-012', name: 'Volt Strummer', title: 'Thunderblade Idol', type: 'Entity', domain: 'Music', chapter: 2, fate: 1, sure: 2, stars: 0, rarity: 'SR', icon: 'lightning-saber', image: a012,
@@ -178,7 +178,7 @@ export const CARDS: Card[] = [
   { id: 'SOFA-029', name: 'Noboru Amano', title: 'Fallen Tower Samurai', type: 'Entity', domain: 'Fate', chapter: 2, fate: 1, sure: 1, stars: 0, rarity: 'R', icon: 'samurai-helmet', image: a029,
     text: '[B]: All enemy Entities gain starless; those already starless are read. When read: 1 of your Entities gains fated.', flavor: 'The source of my power... will kill me, one day. Until then, may it serve a good ruler.' },
   { id: 'SOFA-030', name: 'Seiji Tenno', title: 'The Samurai Emperor', type: 'Entity', domain: 'Fate', chapter: 2, fate: 3, sure: 3, stars: 1, rarity: 'R', icon: 'katana', image: a030,
-    text: '[No effect yet: the Figma card only has a placeholder line.]', flavor: 'It’s not about me... it’s about them. People that are waiting for us. LET’S KEEP OUR HOME SAFE!' },
+    text: 'No ability: its Fate and sure hit are higher instead.', flavor: 'It’s not about me... it’s about them. People that are waiting for us. LET’S KEEP OUR HOME SAFE!' },
   { id: 'SOFA-097', name: 'Prima', title: 'Keeper of Fate', type: 'Entity', domain: 'Fate', chapter: 3, fate: 2, sure: 4, stars: 0, rarity: 'UR', icon: 'hourglass', image: a097,
     text: '[B]: Your Entities gain timeless and fated; +2 for each they already have. When read: read all your Entities.', flavor: 'I must keep what’s precious for them... for as long as it’s needed.' },
 
@@ -254,6 +254,66 @@ export const CARDS: Card[] = [
     text: 'Equip to a Story: its Entity gains defender.', flavor: 'Plant it where you want to come back to.' },
   { id: 'SOFA-118', surge: true, name: 'Wildheart Antlers', title: 'Crown of the Stag', type: 'Relic', domain: 'Nature', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'lion', image: a118,
     text: 'Equip to a Story: its Entity gains brave.', flavor: 'The stag sheds them every winter. Whoever finds them inherits one season of its courage.' },
+
+  // ---- Launch wave (SOFA-121..146, 2026-12-06): rounds out each Domain for launch. Fate gets more Entities and a fated
+  // crew (the Night Fleet), Music gets its first Relics (Axel Ironheart's Metal Saxophone among them), Nature gets more
+  // ways back from the Reverie. Only existing traits and marks; no ☾ Eclipse (3 per Domain already). Art: placeholder
+  // icons until the GPT Images pass (prompts in docs/art-prompts/launch-wave-*.json). ----
+  // Fate
+  { id: 'SOFA-121', heart: true, name: 'Familiar Sora', title: 'Starling Courier', type: 'Entity', domain: 'Fate', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'raven',
+    text: '[B]: Draw 1, then forget 1 card.', flavor: 'Every letter finds its way. Some just take the long road through the stars.' },
+  { id: 'SOFA-122', surge: true, name: 'Familiar Kitsu', title: 'Nine-Tail Fortune Fox', type: 'Entity', domain: 'Fate', chapter: 1, fate: 2, sure: 1, stars: 2, rarity: 'C', icon: 'hound',
+    text: '[B]: Gains fated.', flavor: 'Luck is just a tail you haven’t seen yet. I have nine.' },
+  { id: 'SOFA-123', heart: true, name: 'Familiar Hoshi', title: 'Comet-Shell Tortoise', type: 'Entity', domain: 'Fate', chapter: 1, fate: 1, sure: 2, stars: 1, rarity: 'C', icon: 'stars-stack',
+    text: '[B]: Gains charming.', flavor: 'Slow, yes. But I carry a piece of the sky on my back.' },
+  { id: 'SOFA-124', shield: true, name: 'Tsukiko Hoshimura', title: 'Star-Chart Reader', type: 'Entity', domain: 'Fate', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'polar-star',
+    text: '[B]: Look at the top 3 cards of your Memories. Put any of them on the bottom.', flavor: 'The chart doesn’t tell you where to go. It tells you where you’ve been looking.' },
+  { id: 'SOFA-125', name: 'Ren Kagami', title: 'Mirror Duelist', type: 'Entity', domain: 'Fate', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'katana',
+    text: '[B]: Gains fated and inspiring.', flavor: 'Show me your best. I’ll show you yours, a little clearer.' },
+  { id: 'SOFA-126', name: 'Akane Hoshizora', title: 'Captain of the Night Fleet', type: 'Entity', domain: 'Fate', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'SR', icon: 'falling-star',
+    text: 'Your other fated Entities get +1.', flavor: 'Crew, eyes up! Tonight the stars are on our side, and so am I.' },
+  { id: 'SOFA-127', name: 'Yumi Kanade', title: 'Shrine Oracle', type: 'Entity', domain: 'Fate', chapter: 2, fate: 2, sure: 2, stars: 2, rarity: 'SR', icon: 'wizard-face',
+    text: '[B]: Remember 1 Fate Word or Fate Relic.', flavor: 'Ring the bell twice. The first is for the gods. The second is for whoever you miss.' },
+  { id: 'SOFA-128', name: 'Amaterasu Hoshino', title: 'Empress of the Star Road', type: 'Entity', domain: 'Fate', chapter: 3, fate: 3, sure: 3, stars: 0, rarity: 'UR', icon: 'polar-star',
+    text: '[B]: Up to 2 enemy Entities gain starless. While imagined: your fated Entities get +1.', flavor: 'I walked the whole road of stars to find you. Tell me what you were wishing for.' },
+  { id: 'SOFA-129', shield: true, name: 'Wish Upon the Road', type: 'Word', domain: 'Fate', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 1, whisper: true, rarity: 'C', icon: 'falling-star',
+    text: 'Whisper. 1 of your Entities gains fated. During a fight: your Entity flips 1 more card.', flavor: 'Don’t say it out loud. Stars are shy.' },
+  { id: 'SOFA-130', name: 'Constellation Map', type: 'Word', domain: 'Fate', chapter: 0, echo: 2, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'stars-stack',
+    text: 'Look at the top 3 cards of your Memories. Put any of them on the bottom, then draw 1.', flavor: 'Connect the dots, and every scattered night becomes a story.' },
+  { id: 'SOFA-131', surge: true, name: 'Familiar Moku', title: 'Smoke Owl Scout', type: 'Entity', domain: 'Fate', chapter: 1, fate: 1, sure: 1, stars: 2, rarity: 'C', icon: 'raven',
+    text: '[B]: Gains sneaky until the end of your next turn.', flavor: 'Hoo goes there? Me. You just didn’t notice.' },
+  // Music
+  { id: 'SOFA-132', surge: true, name: 'Metal Saxophone', title: 'Mjölnir’s Roar', type: 'Relic', domain: 'Music', chapter: 0, fate: 0, sure: 0, stars: 0, rarity: 'SR', icon: 'musical-notes',
+    text: 'Equip to a Story: its Entity gains brave. If it’s a Music Entity, it also gets +1.', flavor: 'Forged for a god of thunder. Tuned for a noble heart.' },
+  { id: 'SOFA-133', shield: true, name: 'Harmonic Drums', title: 'Heartbeat of the Stage', type: 'Relic', domain: 'Music', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'drum',
+    text: 'Equip to a Story: its Entity gains brave.', flavor: 'Boom. Boom. That’s not the drum. That’s you.' },
+  { id: 'SOFA-134', name: 'Encore Spotlight', title: 'Light of the Last Song', type: 'Relic', domain: 'Music', chapter: 0, fate: 0, sure: 0, stars: 2, rarity: 'C', icon: 'old-microphone',
+    text: 'Equip to a Story: its Entity gains charming.', flavor: 'When the light finds you, sing like it’s the last song. Then sing another.' },
+  { id: 'SOFA-135', heart: true, name: 'Pocket Piper', title: 'Street-Corner Flautist', type: 'Entity', domain: 'Music', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'musical-notes',
+    text: '[B]: Remember 1 Music Relic.', flavor: 'Toss a coin if you like. I’m mostly playing so the city remembers it can dance.' },
+  { id: 'SOFA-136', shield: true, name: 'Tempo Twins', title: 'Metronome Dancers', type: 'Entity', domain: 'Music', chapter: 1, fate: 1, sure: 2, stars: 1, rarity: 'C', icon: 'sing',
+    text: '[B]: If you imagine another Music Entity, gains brave.', flavor: '“Left!” “Right!” “...We were supposed to both go left.”' },
+  { id: 'SOFA-137', name: 'Encore Conductor', title: 'Baton of the Night Stage', type: 'Entity', domain: 'Music', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'musical-score',
+    text: 'When a Word lands in your Chant: 1 of your Music Entities gets +1 this turn.', flavor: 'One more time, from the top. Louder. With feeling. With each other.' },
+  { id: 'SOFA-138', heart: true, name: 'Ballad of the Long Road', type: 'Word', domain: 'Music', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'lyre',
+    text: 'Your Music Entities gain inspiring this turn. Echo: draw 1.', flavor: 'Every town we played left a verse behind. This song is all of them.' },
+  // Nature
+  { id: 'SOFA-139', shield: true, name: 'Bramble Hedgehog', title: 'Quill of the Mossway', type: 'Entity', domain: 'Nature', chapter: 1, fate: 1, sure: 2, stars: 1, rarity: 'C', icon: 'spiral-bloom',
+    text: 'When told: remember 1 Nature Word with Echo 1.', flavor: 'Prickly outside. Soft inside. Like most people on the Mossway.' },
+  { id: 'SOFA-140', surge: true, name: 'Puddle Sprite', title: 'Rain-Barrel Wisp', type: 'Entity', domain: 'Nature', chapter: 1, fate: 2, sure: 1, stars: 2, rarity: 'C', icon: 'spiral-bloom',
+    text: '[B]: Remember 1 Nature Relic.', flavor: 'Every puddle is a little sky. I live in all of them.' },
+  { id: 'SOFA-141', heart: true, name: 'Old Willow Ferryman', title: 'Keeper of the Quiet Ford', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'hourglass',
+    text: '[B]: Remember 1 Word from your Reverie.', flavor: 'The river carries away what you drop. I wait downstream and fish it back out.' },
+  { id: 'SOFA-142', shield: true, name: 'Sporecap Elder', title: 'Voice of the Mycelium', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'spiral-bloom',
+    text: 'Your Entities with a told Chapter under their Story gain defender.', flavor: 'Under every forest is one long conversation. I just pass the messages along.' },
+  { id: 'SOFA-143', name: 'Wisteria', title: 'Duchess of the Canopy', type: 'Entity', domain: 'Nature', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'SR', icon: 'spiral-bloom',
+    text: '[B]: 1 of your Entities gains timeless.', flavor: 'I bloom on the same wall every spring. The wall changes. I don’t.' },
+  { id: 'SOFA-144', heart: true, name: 'Return to Soil', type: 'Word', domain: 'Nature', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'spiral-bloom',
+    text: 'Draw 1. Echo: remember 1 Entity from your Reverie.', flavor: 'Nothing ends here. It just goes quiet for a while.' },
+  { id: 'SOFA-145', name: 'Spring Comes Back', type: 'Word', domain: 'Nature', chapter: 0, echo: 3, fate: 0, sure: 0, stars: 0, rarity: 'R', icon: 'spiral-bloom',
+    text: 'Your Nature Entities get +2 this turn.', flavor: 'It always does. That’s the whole secret.' },
+  { id: 'SOFA-146', name: 'Wayfinder’s Lantern', title: 'Light of the Mossway', type: 'Relic', domain: 'Nature', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'spiral-bloom',
+    text: 'Equip to a Story: its Entity gains inspiring.', flavor: 'Hang it by the door. Whoever got lost will see it and come home.' },
 ]
 
 export const CARD_BY_ID: Record<string, Card> = Object.fromEntries(CARDS.map((c) => [c.id, c]))
@@ -306,6 +366,52 @@ export const STARTER_DECKS: Record<string, { name: string; cards: string[]; subc
       ...repeat('SOFA-117', 1), ...repeat('SOFA-118', 1),
     ],
     subconscious: ['SOFA-104', 'SOFA-105', 'SOFA-107', 'SOFA-108', 'SOFA-109', 'SOFA-110', 'SOFA-111', 'SOFA-113', 'SOFA-113', 'SOFA-118'],
+  },
+  // ---- Launch decks (2026-12-06): a second preconstructed deck per Domain, with its own plan, built from the launch wave ----
+  'music-encore': {
+    name: 'Music: Encore',
+    // Relics and brave: Pocket Piper finds a Relic, Axel Ironheart plays his Metal Saxophone, Rhythmic Inferno and Pyroblast pay off brave.
+    cards: [
+      // Chapter 1 (8)
+      ...repeat('SOFA-001', 2), ...repeat('SOFA-135', 2), ...repeat('SOFA-136', 2), ...repeat('SOFA-002', 1), ...repeat('SOFA-005', 1),
+      // Chapter 2 (6) and 3 (1)
+      ...repeat('SOFA-015', 2), ...repeat('SOFA-011', 1), ...repeat('SOFA-137', 1), ...repeat('SOFA-010', 1), ...repeat('SOFA-019', 1),
+      ...repeat('SOFA-096', 1),
+      // Relics (3) and Words (2)
+      ...repeat('SOFA-132', 2), ...repeat('SOFA-133', 1),
+      ...repeat('SOFA-138', 1), ...repeat('SOFA-041', 1),
+    ],
+    subconscious: ['SOFA-003', 'SOFA-005', 'SOFA-007', 'SOFA-012', 'SOFA-016', 'SOFA-133', 'SOFA-134', 'SOFA-134', 'SOFA-042', 'SOFA-044'],
+  },
+  'fate-night-fleet': {
+    name: 'Fate: Night Fleet',
+    // fated: Familiars hand out fated, Akane and Amaterasu reward it, Tsukiko and Constellation Map set up the flips.
+    cards: [
+      // Chapter 1 (8)
+      ...repeat('SOFA-121', 2), ...repeat('SOFA-122', 2), ...repeat('SOFA-123', 1), ...repeat('SOFA-025', 1), ...repeat('SOFA-023', 1), ...repeat('SOFA-131', 1),
+      // Chapter 2 (6) and 3 (1)
+      ...repeat('SOFA-126', 2), ...repeat('SOFA-125', 1), ...repeat('SOFA-124', 1), ...repeat('SOFA-028', 1), ...repeat('SOFA-026', 1),
+      ...repeat('SOFA-128', 1),
+      // Words (3) and Relics (2)
+      ...repeat('SOFA-129', 2), ...repeat('SOFA-130', 1),
+      ...repeat('SOFA-056', 2),
+    ],
+    subconscious: ['SOFA-123', 'SOFA-131', 'SOFA-124', 'SOFA-127', 'SOFA-127', 'SOFA-030', 'SOFA-048', 'SOFA-049', 'SOFA-058', 'SOFA-059'],
+  },
+  'nature-evergreen': {
+    name: 'Nature: Evergreen',
+    // the Reverie as a second hand: Fern Listener, Old Willow Ferryman and Bloomveil bring cards back; Sporecap and Wisteria keep Stories standing.
+    cards: [
+      // Chapter 1 (8)
+      ...repeat('SOFA-139', 2), ...repeat('SOFA-140', 2), ...repeat('SOFA-105', 2), ...repeat('SOFA-101', 1), ...repeat('SOFA-102', 1),
+      // Chapter 2 (6) and 3 (1)
+      ...repeat('SOFA-141', 2), ...repeat('SOFA-107', 1), ...repeat('SOFA-143', 1), ...repeat('SOFA-142', 1), ...repeat('SOFA-106', 1),
+      ...repeat('SOFA-112', 1),
+      // Words (3) and Relics (2)
+      ...repeat('SOFA-114', 1), ...repeat('SOFA-115', 1), ...repeat('SOFA-145', 1),
+      ...repeat('SOFA-146', 1), ...repeat('SOFA-117', 1),
+    ],
+    subconscious: ['SOFA-144', 'SOFA-144', 'SOFA-101', 'SOFA-102', 'SOFA-108', 'SOFA-109', 'SOFA-110', 'SOFA-113', 'SOFA-116', 'SOFA-146'],
   },
 }
 

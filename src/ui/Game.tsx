@@ -9,6 +9,9 @@ import { BackEmblem, CardBack, CardDetails, CardText, CardView, PeekContext } fr
 import { ChoiceBar, ChoiceModal, picksValid } from './ChoicePrompt'
 import { FightChoice, FightReveal } from './FightView'
 import { EssenceCall } from './EssenceCall'
+import { SoundControl } from './SoundControl'
+import { sound } from '../audio/sound'
+import { tableCues, tableMusic } from '../audio/cues'
 import { scapeAwake, scapeOf } from '../game/scapes'
 import { useMatch, type MatchMode, type NetStatus } from './useMatch'
 
@@ -51,6 +54,13 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight })
   }, [s.log.length])
+  // sounds for what just changed on the table, and the music for where the game stands
+  const prevState = useRef(s)
+  useEffect(() => {
+    tableCues(prevState.current, s, localSeat).forEach((c, i) => sound.play(c, { delay: i * 0.08 }))
+    prevState.current = s
+    sound.music(tableMusic(s))
+  }, [s, localSeat])
   // Any change of state starts a fresh selection for the current choice.
   useEffect(() => {
     setPicks([])
@@ -81,6 +91,12 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
   const revealView = reveal && <FightReveal key={JSON.stringify(reveal)} s={s} r={reveal} onClose={dismissReveal} />
   const hit = s.lastHit && s.lastHit.seq > shownHit && !reveal ? s.lastHit : null
   const callView = hit && <EssenceCall key={hit.seq} s={s} hit={hit} onDone={() => setShownHit(hit.seq)} />
+  // the last word: a fanfare for the winner's side, a falling horn for the loser's
+  const finale = s.winner !== null && !reveal && !hit
+  const won = localSeat === null || s.winner === localSeat
+  useEffect(() => {
+    if (finale) sound.play(won ? 'victory' : 'defeat')
+  }, [finale, won])
 
   if (curtain) {
     const sub = ch ? `${s.players[ch.player].name} must choose` : s.pendingFight?.sides ? 'Fight! Dare or hold?' : s.pendingFight ? 'Fight! The defender chooses' : `Turn ${s.turn}`
@@ -178,6 +194,7 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
           </div>
           <div className="mid-actions">
             {mode !== 'online' && <button className="btn icon" disabled={!canUndo} onClick={() => { undo(); setSel(null) }} title="Undo your last action" aria-label="Undo">↶</button>}
+            <SoundControl />
             <button className="btn icon" onClick={leave} title="Leave the table" aria-label="Leave">⏻</button>
             {myMove && s.phase === 'main' && <button className="btn fight-btn" onClick={() => act({ t: 'toFight' })} title="Go to the Fight step (F)">⚔<span> Fight</span></button>}
             {myMove && <button className="btn end-turn" title="End your turn (E)" onClick={() => { act({ t: 'endTurn' }); setSel(null) }}>End turn</button>}
@@ -233,7 +250,7 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
       )}
       {revealView}
       {callView}
-      {s.winner !== null && !reveal && !hit && (
+      {finale && s.winner !== null && (
         <div className={`overlay finale ${localSeat === null || s.winner === localSeat ? 'won' : 'lost'}`}>
           <div className="dialog center">
             <div className="finale-heart" aria-hidden="true">♥</div>

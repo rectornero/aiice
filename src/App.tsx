@@ -15,6 +15,7 @@ import { BRAND } from './ui/brand'
 import { loadAutoAdvance, saveAutoAdvance } from './ui/settings'
 import { ICON_CREDITS } from './assets/icons/icons'
 import { demoSetup } from './ui/demo'
+import { useBackHandler } from './ui/backButton'
 
 type Screen =
   | { kind: 'menu' }
@@ -62,6 +63,8 @@ function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
   const [deckIds, setDeckIds] = useState<[string, string]>(['music', 'fate'])
   const [level, setLevel] = useState<Level>('normal')
   const menu = () => setScreen({ kind: 'menu' })
+  // Back on the library, deck builder or lobby returns to the menu (the table handles its own Back)
+  useBackHandler(menu, screen.kind !== 'menu' && screen.kind !== 'game')
   // the menu theme everywhere but the table, which picks its own music
   useEffect(() => { if (screen.kind !== 'game') sound.music('menu') }, [screen.kind])
 
@@ -102,7 +105,7 @@ function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
         </div>
         <h1 className="logo"><span>{BRAND.name.split(' ')[0]}</span> {BRAND.name.split(' ').slice(1).join(' ')}</h1>
         <p className="tagline">Reach their Essence. Dream their Heart.</p>
-        <p className="muted small">{BRAND.sub} · rules v2 · prototype table</p>
+        <p className="muted small">{BRAND.sub} · rules v2</p>
       </header>
 
       <div className="panel">
@@ -172,6 +175,7 @@ function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
           {Object.entries(ICON_CREDITS).map(([author, icons]) => <li key={author}><b>{author}</b>: {icons.join(', ')}</li>)}
         </ul>
       </details>
+      <p className="small muted"><a href="privacy.html">Privacy policy</a>: no accounts, ads or tracking.</p>
     </div>
   )
 }

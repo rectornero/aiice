@@ -41,3 +41,25 @@ Build a debug APK (needs JDK 21 and the Android SDK, platform 36, with `ANDROID_
 npm run android:apk
 # -> android/app/build/outputs/apk/debug/app-debug.apk
 ```
+
+### Store release (Google Play)
+
+GitHub Actions (`.github/workflows/android-apk.yml`) builds the debug APK on every app change and, when the
+Play upload key is in the repo secrets, also the signed `contrary-cards.aab` (for Play) and `contrary-cards.apk`.
+All land on the rolling `android-latest` pre-release. Secrets:
+
+| Secret | What |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | the upload keystore (`.jks`), base64 |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore password |
+| `ANDROID_KEY_ALIAS` | key alias |
+| `ANDROID_KEY_PASSWORD` | key password |
+
+Make a key with `keytool -genkeypair -v -keystore upload.jks -keyalg RSA -keysize 4096 -validity 10000 -alias upload`.
+The debug and release builds are signed differently, so uninstall one before installing the other.
+
+Store material lives in `store/android/` (listing text and Play Console answers in `LISTING.md`, icon, feature
+graphic). Regenerate: `python3 scripts/android/make-icons.py` (launcher icons and splash from the card back),
+`node scripts/android/feature-graphic.cjs`, and `node scripts/android/store-shots.cjs` against
+`npx vite preview --outDir dist-android --port 4173`. The privacy policy is `public/privacy.html`.
+In the app, the Android back button returns to the menu (and asks before leaving a game).

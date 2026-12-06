@@ -7,8 +7,9 @@ android {
         applicationId "live.tzero.contrarycards"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // CI passes the build number and version; local builds stay at 1 / 1.0.
+        versionCode((System.getenv("CC_VERSION_CODE") ?: "1") as int)
+        versionName(System.getenv("CC_VERSION_NAME") ?: "1.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +17,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release signing (Play upload key). CI writes the keystore from GitHub secrets;
+    // without them the release build is left unsigned and only the debug APK is useful.
+    def ks = System.getenv("CC_KEYSTORE_FILE")
+    signingConfigs {
+        if (ks && file(ks).exists()) {
+            release {
+                storeFile file(ks)
+                storePassword System.getenv("CC_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("CC_KEY_ALIAS")
+                keyPassword System.getenv("CC_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (ks && file(ks).exists()) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

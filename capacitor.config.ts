@@ -7,7 +7,11 @@ const config: CapacitorConfig = {
   webDir: 'dist-android',
   android: { backgroundColor: '#140f24' },
   // Native HTTP for fetch: online play calls https://ai-ice.netlify.app/api/relay without needing CORS.
-  plugins: { CapacitorHttp: { enabled: true } },
+  plugins: {
+    CapacitorHttp: { enabled: true },
+    // light status and navigation bar icons on the night-violet bars
+    SystemBars: { style: 'DARK' },
+  },
 }
 
 export default config

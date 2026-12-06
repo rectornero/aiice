@@ -466,3 +466,19 @@ button.essence { display: flex; flex-direction: column; align-items: flex-start;
 @media (max-width: 820px) {
   .game.table { background: url('./assets/ui/playmat-tall.webp') center top / cover no-repeat; }
 }
+
+/* Sound button and its volume pop-over (SoundControl.tsx) */
+.sound-ctl { position: relative; display: inline-block; }
+.sound-ctl .btn.icon.muted-on { color: var(--muted, #9a92c4); }
+.sound-ctl .btn.icon.muted-on::after { content: ''; position: absolute; width: 22px; height: 2px; background: currentColor; transform: rotate(-45deg); border-radius: 1px; }
+.sound-pop {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 8px); z-index: 60; width: 230px; padding: 12px 14px;
+  display: grid; gap: 10px; text-align: left;
+  background: linear-gradient(180deg, #221a4a, #150f33); border: 1px solid var(--gold); border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .55), 0 0 0 3px rgba(232, 196, 106, .1);
+}
+.sound-row { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 8px; font-size: 14px; }
+.sound-row:first-child { grid-template-columns: auto 1fr; }
+.sound-row input[type='range'] { width: 100%; accent-color: var(--gold); }
+.sound-row input[type='checkbox'] { accent-color: var(--gold); }
+.sound-ctl.below .sound-pop { bottom: auto; top: calc(100% + 8px); }

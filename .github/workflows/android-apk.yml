@@ -1,0 +1,84 @@
+name: Android APK
+
+# Builds the debug APK of the play app when the app or its Android wrapper changes, or by hand.
+# When the Play upload key is in the repo secrets (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+# ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD) it also builds the signed release bundle (.aab) for Google Play.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android/**'
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      # ubuntu-latest ships the Android SDK (ANDROID_HOME is set); Gradle fetches any missing platform.
+      - run: npm ci
+      - run: npm run android:sync
+      - name: Version from package.json and the run number
+        run: |
+          echo "CC_VERSION_NAME=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+          echo "CC_VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+      - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk contrary-cards-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contrary-cards-debug-apk
+          path: contrary-cards-debug.apk
+      - name: Write the upload keystore from secrets
+        id: key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KS" ]; then echo "No upload key in secrets: skipping the signed bundle."; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "CC_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - name: Build the signed release bundle (.aab) and APK
+        if: steps.key.outputs.ok == 'true'
+        env:
+          CC_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CC_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          CC_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd android && ./gradlew bundleRelease assembleRelease --no-daemon
+          cd .. && cp android/app/build/outputs/bundle/release/app-release.aab contrary-cards.aab
+          cp android/app/build/outputs/apk/release/app-release.apk contrary-cards.apk
+          rm -f "$CC_KEYSTORE_FILE"
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.ok == 'true'
+        with:
+          name: contrary-cards-release
+          path: |
+            contrary-cards.aab
+            contrary-cards.apk
+      # Rolling pre-release with a stable download link for phones.
+      - name: Publish to the android-latest pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --cleanup-tag -y || true
+          files="contrary-cards-debug.apk"
+          [ -f contrary-cards.apk ] && files="$files contrary-cards.apk contrary-cards.aab"
+          gh release create android-latest $files --prerelease --target "$GITHUB_SHA" \
+            --title "Contrary Cards Android (latest)" \
+            --notes "Built from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}, version ${CC_VERSION_NAME} (${CC_VERSION_CODE}). contrary-cards.aab goes to Google Play; the APKs sideload (allow installs from unknown sources)."

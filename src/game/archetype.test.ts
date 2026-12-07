@@ -91,7 +91,7 @@ describe('Fate: Star Gamblers and the Moonless Court', () => {
     expect(situationalFlips(s, on(s, 'SOFA-157'), 'defender')).toBe(1)
     expect(situationalFlips(s, on(s, 'SOFA-157'), 'attacker')).toBe(2)
     expect(situationalFlips(s, on(s, 'SOFA-160'), 'defender')).toBe(0)
-    expect(flipsFor(s, { uid: on(s, 'SOFA-157'), cardId: 'SOFA-157' })).toBe(2) // printed Fate only
+    expect(flipsFor(s, { uid: on(s, 'SOFA-157'), cardId: 'SOFA-157' })).toBe(1) // printed Fate only (1 since the 2026-12-07 balance)
   })
   it('Shade Vesper and Lady Nocturne get +1 each against a starless foe', () => {
     const t = table({ field: [['SOFA-163', 'SOFA-165'], ['SOFA-001']] })

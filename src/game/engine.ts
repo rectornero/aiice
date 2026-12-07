@@ -98,6 +98,10 @@ export const RULES = {
   scapes: true,
   /** Scapes awaken while at least this many of their owner's Values are revealed. */
   scapeAwakenAt: 3,
+  /** Tested 2026-12-07, off: barely moved the balance. A fighter flips at most this many cards before Surges and Dares (0 = no cap). */
+  flipCap: 0,
+  /** Tested 2026-12-07, off: extra flips (fated, Rook Fortuna, Lucky Mika, Words) above the printed Fate count toward the bonus cap. */
+  extraFlipsInCap: false,
 }
 
 /** Stored trait for "can't be deleted" (Hikari Mizuki). */
@@ -1189,7 +1193,9 @@ function fightSide(s: GameState, player: PlayerIdx, c: CardInst, mode: FightMode
     const base = sureOf(s, c)
     return { player, card: c, mode, base, bonus, parts, flips: 0, flipped: [], total: base + bonus }
   }
-  const flips = flipsFor(s, c) + situationalFlips(s, c.uid, role) + (role === 'defender' ? RULES.defenseExtraFlips : 0)
+  let flips = flipsFor(s, c) + situationalFlips(s, c.uid, role) + (role === 'defender' ? RULES.defenseExtraFlips : 0)
+  if (RULES.flipCap) flips = Math.min(flips, RULES.flipCap)
+  if (RULES.extraFlipsInCap && RULES.bonusCap) flips = Math.min(flips, card(c).fate + Math.max(0, RULES.bonusCap - Math.max(0, bonus)))
   const flipped = flipCards(s, player, flips)
   // ⚡ Surge: each Surge card flipped makes you flip one more
   let surged = 0

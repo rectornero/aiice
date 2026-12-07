@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { STARTER_DECKS } from './cards'
-import { DECK_RULES, allDecks, chapterCurve, deckCode, deleteDeck, newDeckId, parseDeckCode, saveDeck, savedDecks, sortCardIds, validateDeck } from './decks'
+import { DECK_RULES, allDecks, chapterCurve, deckCode, deckStars, deleteDeck, newDeckId, parseDeckCode, saveDeck, savedDecks, sortCardIds, validateDeck } from './decks'
 
 function memoryStorage() {
   const m = new Map<string, string>()
@@ -141,5 +141,19 @@ describe('Subconscious (V2.7)', () => {
     expect(validateDeck(starter.cards, ['SOFA-004']).problems.join()).toMatch(/needs exactly 10/)
     expect(validateDeck(starter.cards, Array(10).fill('SOFA-001')).problems.join()).toMatch(/across the deck and its Subconscious/)
     expect(validateDeck(starter.cards, []).warnings.join()).toMatch(/No Subconscious yet/)
+  })
+})
+
+describe('star budget (Nero, 2026-12-07)', () => {
+  it('every stock deck is legal and fits 20 stars', () => {
+    for (const [id, d] of Object.entries(STARTER_DECKS)) {
+      expect(deckStars(d.cards), id).toBeLessThanOrEqual(DECK_RULES.maxStars)
+      expect(validateDeck(d.cards, d.subconscious).problems, id).toEqual([])
+    }
+  })
+  it('rejects a pile of 2-star cards', () => {
+    const pile = ['SOFA-021', 'SOFA-022', 'SOFA-025', 'SOFA-127', 'SOFA-131', 'SOFA-158', 'SOFA-047', 'SOFA-048', 'SOFA-059', 'SOFA-003'].flatMap((x) => rep(x, 2))
+    expect(deckStars(pile)).toBe(40)
+    expect(validateDeck(pile).problems.join()).toMatch(/40 stars; the budget is 20/)
   })
 })

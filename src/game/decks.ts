@@ -31,6 +31,9 @@ export const DECK_RULES = {
   playableTypes: ['Entity', 'Word', 'Relic'] as readonly Card['type'][],
   /** warn when the deck has fewer Chapter 1 Entities than this (they start Stories) */
   minChapter1: 6,
+  /** Star budget (Nero, 2026-12-07, from the balance simulations): the main deck holds at most this many stars, 1 a card
+   *  on average. Stars only score when flipped, so without it a pile of 2-star commons wins most games. The Subconscious is free. */
+  maxStars: 20,
 } as const
 
 const STORAGE_KEY = 'ai-ice.decks.v1'
@@ -136,10 +139,15 @@ export interface DeckCheck {
   warnings: string[]
 }
 
+/** Stars in a main deck (the star budget, DECK_RULES.maxStars). */
+export function deckStars(cards: string[]): number {
+  return cards.reduce((n, id) => n + (CARD_BY_ID[id]?.stars ?? 0), 0)
+}
+
 export function validateDeck(cards: string[], subconscious?: string[]): DeckCheck {
   const problems: string[] = []
   const warnings: string[] = []
-  const { size, maxCopies, playableTypes, minChapter1, subconsciousSize } = DECK_RULES
+  const { size, maxCopies, playableTypes, minChapter1, subconsciousSize, maxStars } = DECK_RULES
   const sub = subconscious ?? []
   if (subconscious !== undefined) {
     if (!sub.length) warnings.push(`No Subconscious yet: games use a placeholder of ${subconsciousSize} cards from the deck's Domain.`)
@@ -162,6 +170,9 @@ export function validateDeck(cards: string[], subconscious?: string[]): DeckChec
     if (n > maxCopies) problems.push(`${c.name}: ${n} copies (max ${maxCopies}).`)
     if (!playableTypes.includes(c.type)) problems.push(`${c.name} is a ${c.type}; only Entities, Words and Relics can be played.`)
   }
+
+  const stars = deckStars(cards)
+  if (stars > maxStars) problems.push(`The deck has ${stars} stars; the budget is ${maxStars} (swap a 2-star card for a 1- or 0-star one).`)
 
   const curve = chapterCurve(cards)
   const ch1 = curve[1] ?? 0

@@ -172,6 +172,7 @@ Still **[open]**, used only by draft cards: ethereal, dual-guarder, doomed, sure
 - Starter decks: **20 cards**, 14 Entities and 6 Words.
 - **Deck building** (Nero, 2026-10-22): **30 cards**, at most **2 copies** of any card: a **20-card main deck** plus a **10-card Subconscious**. Which cards go in the Subconscious is a deck-building choice, fixed before the game (Nero, 2026-10-22). Your 5 Values are chosen from the main deck at setup. Domains per deck: leaning **1** **[to confirm]**. The card pool will grow, so it doesn't limit these rules.
 - **5 Heart-marked cards** per deck (Nero, 2026-10-22).
+- **Star budget** (Nero, 2026-12-07): the 20-card main deck holds at most **20 stars** in all (1 a card on average). Stars only score when a card is flipped, so they are the price of a card: a 2-star card has to be paid for with a 0-star one. The Subconscious has no budget. Why: in 20,000+ simulated games a deck of 2-star commons won 94% of its games. Balance report: `docs/balance-2026-12.md`.
 
 ## App house rules for set 1 **[to confirm]**
 The app had to pick these where the rulebook is silent (Self-iteration thread, 2026-10-22):

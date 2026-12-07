@@ -87,7 +87,7 @@ Stonecrown) and fight-only extra flips (Lucky Mika, Rook Fortuna) live in `situa
 `src/game/archetype.test.ts`.
 
 ## Art (30 pictures)
-The new cards show their placeholder icon until painted. Prompts in `docs/art-prompts/archetype-wave.json`, with the
+Painted so far: SOFA-147..155 (Music duets and choir, 2026-12-07). The rest show their placeholder icon until painted. Prompts in `docs/art-prompts/archetype-wave.json`, with the
 Starchasers style line (pixel-art anime, violet-plum night, gold trims, star ports and sky gardens). Same pipeline as the
 Nature wave: 1024x1536 masters, 480x720 webp in `src/assets/art/sofa1xx.webp`, then add `image:` in `cards.ts`.
 

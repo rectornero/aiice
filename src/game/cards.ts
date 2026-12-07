@@ -71,6 +71,15 @@ import a115 from '../assets/art/sofa115.webp'
 import a116 from '../assets/art/sofa116.webp'
 import a117 from '../assets/art/sofa117.webp'
 import a118 from '../assets/art/sofa118.webp'
+import a147 from '../assets/art/sofa147.webp'
+import a148 from '../assets/art/sofa148.webp'
+import a149 from '../assets/art/sofa149.webp'
+import a150 from '../assets/art/sofa150.webp'
+import a151 from '../assets/art/sofa151.webp'
+import a152 from '../assets/art/sofa152.webp'
+import a153 from '../assets/art/sofa153.webp'
+import a154 from '../assets/art/sofa154.webp'
+import a155 from '../assets/art/sofa155.webp'
 
 export type Domain = 'Music' | 'Fate' | 'Nature'
 export type CardType = 'Entity' | 'Word' | 'Relic'
@@ -316,24 +325,24 @@ export const CARDS: Card[] = [
     text: 'Equip to a Story: its Entity gains inspiring.', flavor: 'Hang it by the door. Whoever got lost will see it and come home.' },
   // ---- Archetype wave (SOFA-147..176, 2026-12-07): two new deck plans per Domain ----
   // Music: Starport Duets
-  { id: 'SOFA-147', heart: true, name: 'Lumi & Lark', title: 'Harbor Duet Singers', type: 'Entity', domain: 'Music', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'sing',
+  { id: 'SOFA-147', heart: true, name: 'Lumi & Lark', title: 'Harbor Duet Singers', type: 'Entity', domain: 'Music', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'sing', image: a147,
     text: 'Gets +1 while you imagine another Music Entity.', flavor: '“You take the high part.” “I always take the high part.” “That’s why it works.”' },
-  { id: 'SOFA-148', shield: true, name: 'Cobalt Cellist', title: 'Dockside Accompanist', type: 'Entity', domain: 'Music', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'violin',
+  { id: 'SOFA-148', shield: true, name: 'Cobalt Cellist', title: 'Dockside Accompanist', type: 'Entity', domain: 'Music', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'violin', image: a148,
     text: '[B]: Remember 1 Music Entity of Chapter 1.', flavor: 'Nobody comes to the pier for the cello. Everybody stays because of it.' },
-  { id: 'SOFA-149', name: 'Vela Duo', title: 'Twin Starlight Dancers', type: 'Entity', domain: 'Music', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'musical-notes',
+  { id: 'SOFA-149', name: 'Vela Duo', title: 'Twin Starlight Dancers', type: 'Entity', domain: 'Music', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'musical-notes', image: a149,
     text: 'Your Music Entities get +1 while you imagine 2 or more of them.', flavor: 'One step is a dance. Two steps are a promise.' },
-  { id: 'SOFA-150', surge: true, name: 'Orion Brass', title: 'Bandleader of Pier Nine', type: 'Entity', domain: 'Music', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'SR', icon: 'old-microphone',
+  { id: 'SOFA-150', surge: true, name: 'Orion Brass', title: 'Bandleader of Pier Nine', type: 'Entity', domain: 'Music', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'SR', icon: 'old-microphone', image: a150,
     text: 'Your other Music Entities gain brave.', flavor: 'Horns up! If they can’t hear us on the next planet, we’re not done.' },
-  { id: 'SOFA-151', heart: true, whisper: true, name: 'Second Voice', type: 'Word', domain: 'Music', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'musical-score',
+  { id: 'SOFA-151', heart: true, whisper: true, name: 'Second Voice', type: 'Word', domain: 'Music', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'musical-score', image: a151,
     text: '1 of your Entities gets +1 this turn. During a fight: your Entity gets +1, or +2 if you imagine another Music Entity.', flavor: 'A song gets braver the moment someone joins in.' },
   // Music: Choir of the Long Night
-  { id: 'SOFA-152', heart: true, name: 'Choir Novice', title: 'Candle-Bearer of the Nave', type: 'Entity', domain: 'Music', chapter: 1, fate: 2, sure: 2, stars: 2, rarity: 'C', icon: 'sing',
+  { id: 'SOFA-152', heart: true, name: 'Choir Novice', title: 'Candle-Bearer of the Nave', type: 'Entity', domain: 'Music', chapter: 1, fate: 2, sure: 2, stars: 2, rarity: 'C', icon: 'sing', image: a152,
     text: 'When a Word lands in your Chant: gets +1 this turn.', flavor: 'I only know the first verse. I sing it like it’s the whole hymn.' },
-  { id: 'SOFA-153', surge: true, name: 'Hymn Keeper', title: 'Archivist of Starsongs', type: 'Entity', domain: 'Music', chapter: 1, fate: 1, sure: 2, stars: 1, rarity: 'C', icon: 'lyre',
+  { id: 'SOFA-153', surge: true, name: 'Hymn Keeper', title: 'Archivist of Starsongs', type: 'Entity', domain: 'Music', chapter: 1, fate: 1, sure: 2, stars: 1, rarity: 'C', icon: 'lyre', image: a153,
     text: '[B]: Remember 1 Word from your Reverie.', flavor: 'No song is ever lost. Some are just shelved in the wrong century.' },
-  { id: 'SOFA-154', shield: true, name: 'Cantor Selene', title: 'Voice of the Orbit Chapel', type: 'Entity', domain: 'Music', chapter: 2, fate: 2, sure: 3, stars: 1, rarity: 'R', icon: 'moon',
+  { id: 'SOFA-154', shield: true, name: 'Cantor Selene', title: 'Voice of the Orbit Chapel', type: 'Entity', domain: 'Music', chapter: 2, fate: 2, sure: 3, stars: 1, rarity: 'R', icon: 'moon', image: a154,
     text: '[B]: If your Chant holds 2 or more Words, draw 1.', flavor: 'The chapel turns once a night. By dawn, every window has heard the song.' },
-  { id: 'SOFA-155', name: 'Requiem of Falling Stars', type: 'Word', domain: 'Music', chapter: 0, echo: 2, fate: 0, sure: 0, stars: 1, rarity: 'R', icon: 'falling-star',
+  { id: 'SOFA-155', name: 'Requiem of Falling Stars', type: 'Word', domain: 'Music', chapter: 0, echo: 2, fate: 0, sure: 0, stars: 1, rarity: 'R', icon: 'falling-star', image: a155,
     text: 'Your Music Entities get +1 this turn. Echo: 1 of them gains brave this turn.', flavor: 'Not a song for the end. A song for everything that shone before it.' },
   { id: 'SOFA-156', name: 'Aria for the Last Ship', type: 'Word', domain: 'Music', chapter: 0, echo: 3, fate: 0, sure: 0, stars: 0, rarity: 'UR', icon: 'harp',
     text: 'Draw 2. Your Music Entities get +1 this turn.', flavor: 'The port went quiet when the last ship left. So we sang it home.' },

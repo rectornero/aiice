@@ -18,7 +18,7 @@ export const DRAFT = {
   runLength: 3,
   /** Star budget (Nero, 2026-12-07, balance thread): a main deck holds at most 20 Fate stars. Offers only show cards
    *  that still fit, keeping 1 star back for each Chapter 1 Entity you still need. */
-  maxStars: 20,
+  maxStars: DECK_RULES.maxStars,
 }
 
 export const starsOf = (ids: string[]) => ids.reduce((n, id) => n + (CARD_BY_ID[id]?.stars ?? 0), 0)

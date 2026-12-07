@@ -52,9 +52,10 @@ deck from holding only 2-star cards. **Nero picked a star budget: a main deck ho
 | SOFA-153 Hymn Keeper | sure 1 | sure 2 | Choir. |
 | SOFA-154 Cantor Selene | sure 2 | sure 3 | Choir. |
 | SOFA-137 Encore Conductor | sure 2 | sure 3 | Choir. |
-| SOFA-162 Gloam Page | sure 1 | sure 2 | Moonless. |
+| SOFA-162 Gloam Page | 1 / 1 | 2 / 2 | Moonless. |
 | SOFA-163 Shade Vesper | sure 1 | sure 2 | Moonless. |
-| SOFA-164 Duke Umbra | Fate 2 | Fate 3 | Moonless. |
+| SOFA-164 Duke Umbra | 2 / 2 | 3 / 3 | Moonless. |
+| SOFA-165 Lady Nocturne | sure 2 | sure 3 | Moonless (after the Scape change). |
 | SOFA-105 Fern Listener | sure 1 | sure 2 | Evergreen and Nature. |
 | SOFA-139 Bramble Hedgehog | Fate 1 | Fate 2 | Evergreen. |
 | SOFA-141 Old Willow Ferryman | 2 / 2 | 3 / 3 | Evergreen. |
@@ -80,13 +81,30 @@ No card text changed. Most changes are on launch and archetype wave cards that a
 
 Every deck keeps 5 ♥ cards and at most 2 copies across the main deck and the Subconscious.
 
+## Scapes, for Dream Draft (Nero's pick, 2026-12-07)
+
+The game modes thread (PR 26) found Fate-led decks winning 58% in Dream Draft. Measured on top of the changes above
+(3,200 bot-drafted games): Fate 59%, Music 41%, Nature 38%. The star budget in draft offers and a weaker Hikari Mizuki
+each moved it only 1 to 3 points. The Scapes were the lever:
+
+- **Observatory of Falling Stars**, always: "When your Dare wins its fight, draw 1." (was: a Dare flips 2 cards).
+  Awakened stays "Your Entities are fated".
+- **The Rooted Grove**, awakened: "Your sure hits get +1 and your Entities are charming." (was: sure hits +1).
+- A Grove with sure hits +2 fixed draft too but pushed the Nature stock decks to 64 to 66%, so it was dropped.
+
+Dream Draft now: Fate 56%, Nature 50%, Music 36% (6,400 drafted decks). Music is now the weak Domain in draft; the
+game modes thread also saw the bot playing Music's text-heavy cards poorly. Tested, not applied (it would change a
+third Scape): The Last Encore awakened also giving charming brings draft to Fate 54 / Music 43 / Nature 47.
+
+The Moonless Court leaned on the old 2-card Dare (32% after the change), so it was re-tuned: Gloam Page Fate 2, Duke
+Umbra sure 3, Lady Nocturne sure 3; main deck: Familiar Raiden → Familiar Kuro, Crimson Vengeance → Prima, 1 Veil of the New Moon → Seiji Tenno, Kurogane → Ren Kagami; Subconscious: Kuro → Raiden.
+
+Stock decks after the Scape change (26,400 games): every deck between 43% and 58%; Nature 54%, Music 48%, Fate 48%.
+
 ## Checked and left alone
 
-- **Observatory of Falling Stars** (the Fate Scape's 2-card Dare): worth about 6 to 7 points for Fate before the budget
-  (Rules thread and a second balance run). With the budget and the card changes, Fate decks average 52%, so the Scape
-  stays as it is. If Fate climbs again, the candidate is "always: when your Dare wins its fight, draw 1; awakened: your
-  Dares flip 2 cards" (but it drops the Moonless Court hard).
 - Flip caps (`RULES.flipCap`, `RULES.extraFlipsInCap`, off): no effect worth a new rule.
+- Hikari Mizuki's "+2 when already fated": lowering it moved draft by 2 to 3 points.
 
 ## Limits
 

@@ -1,0 +1,157 @@
+{
+  "model": "gpt-image-2",
+  "size": "1024x1536",
+  "style": "Full-bleed portrait trading card illustration, no text, no letters, no logo, no border, no frame. High-resolution pixel-art anime in the look of Contrary Quest: Starchasers: bold dark outlines, clean cel shading, violet-plum starry night palette (#1a1145 to #3a1e4a) with gold trims and highlights (#E8B85A), star, crescent and compass motifs, space-voyager costumes. Settings are star ports, sky gardens, orbit chapels and small planets, never a modern city. Mature and elegant rather than cute, adult proportions for people. Main subject in the upper two thirds, readable as a silhouette at small size; the bottom fifth is calmer and darker so a name bar can sit over it. Mood: wonder and discovery, never violence or gore.",
+  "items": [
+    {
+      "id": "SOFA-147",
+      "name": "Lumi & Lark, Harbor Duet Singers",
+      "prompt": "Two young women singing a duet back to back on the pier of a floating star harbor, one in a gold-trimmed captain's coat, one in a violet sailor cape, musical notes rising like sparks toward moored starships."
+    },
+    {
+      "id": "SOFA-148",
+      "name": "Cobalt Cellist, Dockside Accompanist",
+      "prompt": "A calm man in a cobalt-blue dock worker's jacket playing a cello on a crate at a starport quay, cargo lanterns glowing, small ships drifting overhead."
+    },
+    {
+      "id": "SOFA-149",
+      "name": "Vela Duo, Twin Starlight Dancers",
+      "prompt": "Twin dancers mid-spin in mirrored poses on a glass stage floating above the clouds, their flowing gold-and-violet costumes leaving trails of starlight."
+    },
+    {
+      "id": "SOFA-150",
+      "name": "Orion Brass, Bandleader of Pier Nine",
+      "prompt": "A charismatic bandleader raising a gleaming brass horn on a starport pier, a marching band of voyagers behind him, gold notes bursting like fireworks over the docks."
+    },
+    {
+      "id": "SOFA-151",
+      "name": "Second Voice",
+      "prompt": "Two glowing ribbons of song, one violet and one gold, spiralling together into a single bright star above a quiet harbor at night."
+    },
+    {
+      "id": "SOFA-152",
+      "name": "Choir Novice, Candle-Bearer of the Nave",
+      "prompt": "A young choir singer in white and gold robes holding a candle in a vaulted chapel whose windows look out on drifting planets, singing with eyes closed."
+    },
+    {
+      "id": "SOFA-153",
+      "name": "Hymn Keeper, Archivist of Starsongs",
+      "prompt": "An old archivist on a rolling ladder in a towering library of glowing music scrolls, pulling one down as its notes float out like fireflies."
+    },
+    {
+      "id": "SOFA-154",
+      "name": "Cantor Selene, Voice of the Orbit Chapel",
+      "prompt": "A serene cantor in crescent-moon vestments singing at the centre of a rotating ring-shaped chapel in orbit, stained-glass windows full of stars."
+    },
+    {
+      "id": "SOFA-155",
+      "name": "Requiem of Falling Stars",
+      "prompt": "A sky full of slow falling stars over a silent choir standing on a hill, each star leaving a golden staff line across the violet night."
+    },
+    {
+      "id": "SOFA-156",
+      "name": "Aria for the Last Ship",
+      "prompt": "A lone singer on the end of an empty starport pier, arms open, as a great sailing starship turns back toward the harbor guided by her glowing song."
+    },
+    {
+      "id": "SOFA-157",
+      "name": "Lucky Mika, Comet-Tail Chancer",
+      "prompt": "A grinning young woman with a comet-tail ponytail flipping a glowing star coin, riding the tail of a comet with her goggles pushed up."
+    },
+    {
+      "id": "SOFA-158",
+      "name": "Tarot Moth, Fortune Wing",
+      "prompt": "A large luminous moth whose wings are painted like fortune cards with star and crescent symbols, resting on a brass astrolabe."
+    },
+    {
+      "id": "SOFA-159",
+      "name": "Wager Knight, Rider of the Red Comet",
+      "prompt": "A gallant knight in red-and-gold armor riding a winged comet steed, lance raised in salute rather than attack, a trail of red stardust behind."
+    },
+    {
+      "id": "SOFA-160",
+      "name": "Rook Fortuna, Keeper of the Wishing Wheel",
+      "prompt": "A mysterious keeper in a long coat beside a giant spinning wheel of constellations in a star-port plaza, wishes floating up as golden sparks."
+    },
+    {
+      "id": "SOFA-161",
+      "name": "All or Nothing",
+      "prompt": "A single hand opening to release a whole handful of tiny shining stars that scatter across the night like a thrown deck of cards."
+    },
+    {
+      "id": "SOFA-162",
+      "name": "Gloam Page, Herald of the Moonless Court",
+      "prompt": "A young page in dark violet livery holding an unlit lantern and a sealed invitation, standing at the gate of a palace under a moonless sky."
+    },
+    {
+      "id": "SOFA-163",
+      "name": "Shade Vesper, Lamp-Snuffer",
+      "prompt": "A slender figure in a hooded cloak gently snuffing out street lamps along a starport promenade with a long brass snuffer, a calm smile in the dark."
+    },
+    {
+      "id": "SOFA-164",
+      "name": "Duke Umbra, Keeper of Unlit Stars",
+      "prompt": "A dignified duke in a dark velvet coat holding a glass orb that contains a dim, sleeping star, a gallery of other dark stars on shelves behind him."
+    },
+    {
+      "id": "SOFA-165",
+      "name": "Lady Nocturne, Regent of the Moonless Court",
+      "prompt": "An elegant regent on a throne of black crystal and gold in a hall open to a moonless starry sky, courtiers in shadow bowing around her."
+    },
+    {
+      "id": "SOFA-166",
+      "name": "Veil of the New Moon",
+      "prompt": "A vast translucent violet veil drawn across the sky by unseen hands, hiding the moon while the stars behind it shimmer softly."
+    },
+    {
+      "id": "SOFA-167",
+      "name": "Seedling Scamp, Sprout of the Sky Garden",
+      "prompt": "A tiny mischievous sprout spirit with a leaf hood running along a floating sky-garden terrace, seeds bouncing behind it like little stars."
+    },
+    {
+      "id": "SOFA-168",
+      "name": "Clover Mite, Lucky Leaf Runner",
+      "prompt": "A small beetle-like critter carrying a four-leaf clover like a sail, racing with a crowd of tiny companions across a mossy asteroid garden."
+    },
+    {
+      "id": "SOFA-169",
+      "name": "Pollen Chorus, Bee-Wing Choir",
+      "prompt": "A choir of small bee-winged sprites hovering in a semicircle above glowing flowers in a sky garden, golden pollen drifting like notes."
+    },
+    {
+      "id": "SOFA-170",
+      "name": "Mother Bloom, Keeper of the Seed Vault",
+      "prompt": "A kind tall woman with a gown of petals standing in a domed seed vault on a small planet, rows of glowing seed jars around her."
+    },
+    {
+      "id": "SOFA-171",
+      "name": "Scatter the Seeds",
+      "prompt": "A handful of glowing seeds thrown into the wind over a terraced sky garden, each seed trailing light and sprouting as it lands."
+    },
+    {
+      "id": "SOFA-172",
+      "name": "Pebble Golem, Moss-Back Guard",
+      "prompt": "A squat friendly stone golem with moss and tiny flowers on its back, sitting across a garden path on a small planet, a firefly resting on its nose."
+    },
+    {
+      "id": "SOFA-173",
+      "name": "Barkskin Monk, Ward of the Old Ring",
+      "prompt": "A calm monk whose skin has bark-like patterns, meditating inside the ring of an ancient hollow tree stump, starlight falling through the branches."
+    },
+    {
+      "id": "SOFA-174",
+      "name": "Granite Ent, Wall of the Quiet Vale",
+      "prompt": "A towering ent made of granite and old roots standing guard at the mouth of a quiet valley, sleeping cottages glowing softly behind it."
+    },
+    {
+      "id": "SOFA-175",
+      "name": "Ironbark Shield, Ward of the Grove",
+      "prompt": "An ornate shield carved from dark ironbark wood with gold leaf inlays of roots and stars, hanging on a living tree in a moonlit grove."
+    },
+    {
+      "id": "SOFA-176",
+      "name": "Gaia Stonecrown, Mountain That Remembers",
+      "prompt": "An immense ancient giantess whose body is a mountain crowned with forests and a ring of standing stones, her face calm, a whole small planet's sky behind her."
+    }
+  ]
+}

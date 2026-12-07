@@ -518,7 +518,7 @@ function onFighter(s: GameState, self: CardInst, owner: PlayerIdx, f: (uid: stri
 }
 
 /** Layer 2 order: Aqua Serenade and Camelia grant brave before Pyroblast reads it; fated (Aqua Serenade) before Hikari reads it. */
-const GRANT_ORDER = ['SOFA-008', 'SOFA-096', 'SOFA-019', 'SOFA-028', 'SOFA-142']
+const GRANT_ORDER = ['SOFA-008', 'SOFA-096', 'SOFA-150', 'SOFA-019', 'SOFA-028', 'SOFA-142']
 
 export const EFFECTS: Record<string, Effect> = {
   // ---------- Music Entities ----------
@@ -1111,6 +1111,189 @@ export const EFFECTS: Record<string, Effect> = {
   },
   // Wayfinder's Lantern — Equip to a Story: its Entity gains inspiring.
   'SOFA-146': { relicGrant: (e) => grantTo(e, 'inspiring') },
+
+  // ---------- Archetype wave (SOFA-147..176) ----------
+  // Lumi & Lark — Gets +1 while you imagine another Music Entity.
+  'SOFA-147': {
+    boost: (field, self) => {
+      if (field.some((e) => e !== self && mine(self)(e) && isMusic(e))) self.bonus += 1
+    },
+  },
+  // Cobalt Cellist — Remember 1 Music Entity of Chapter 1.
+  'SOFA-148': { onEnter: (s, self, owner) => remember(s, self, owner, 'Music Chapter 1 Entity', entityOf(['Music'], 1)) },
+  // Vela Duo — Your Music Entities get +1 while you imagine 2 or more of them.
+  'SOFA-149': {
+    boost: (field, self) => {
+      const music = field.filter((e) => mine(self)(e) && isMusic(e))
+      if (music.length >= 2) for (const e of music) e.bonus += 1
+    },
+  },
+  // Orion Brass — Your other Music Entities gain brave. (layer 2, in GRANT_ORDER)
+  'SOFA-150': {
+    grant: (field, self) => {
+      for (const e of field.filter(mine(self))) if (e !== self && isMusic(e)) grantTo(e, 'brave')
+    },
+  },
+  // Second Voice — Whisper. 1 of your Entities gets +1 this turn. During a fight: your Entity gets +1, or +2 if you imagine another Music Entity.
+  'SOFA-151': {
+    onEnter: (s, self, owner) => ask(s, { player: owner, sourceUid: self.uid, zone: 'field', options: yours(s, owner), min: 1, max: 1, effect: 'bonus',
+      data: { src: 'Second Voice', n: 1, oneTurn: true }, prompt: 'Second Voice: choose 1 of your Entities. It gets +1 this turn.' }, 'Second Voice: no Entity to target.'),
+    onWhisper: (s, self, owner) => onFighter(s, self, owner, (uid) => {
+      const duet = imagined(s, owner).some((e) => e.c.uid !== uid && isMusicNow(s, e.c))
+      addFightBonus(s, uid, duet ? 2 : 1, 'Second Voice')
+      log(s, `Second Voice: ${nameOf(s, uid)} gets +${duet ? 2 : 1} for this fight${duet ? ' (another Music Entity sings along)' : ''}.`)
+    }),
+  },
+  // Choir Novice — When a Word lands in your Chant: gets +1 this turn.
+  'SOFA-152': {
+    onChantLanded: (s, self) => {
+      addBonus(s, self.uid, 1, true, 'Choir Novice')
+      log(s, 'Choir Novice: a Word landed in the Chant, +1 this turn.')
+    },
+  },
+  // Hymn Keeper — Remember 1 Word from your Reverie.
+  'SOFA-153': { onEnter: (s, self, owner) => regrow(s, self, owner, 'Word', (k) => k.type === 'Word') },
+  // Cantor Selene — If your Chant holds 2 or more Words, draw 1.
+  'SOFA-154': {
+    onEnter: (s, _self, owner) => {
+      const n = s.players[owner].chants.length
+      if (n < 2) return log(s, `Cantor Selene: the Chant holds ${n} Word${n === 1 ? '' : 's'}, no draw.`)
+      log(s, `Cantor Selene: the Chant holds ${n} Words, ${s.players[owner].name} draws 1.`)
+      drawOne(s, owner)
+    },
+  },
+  // Requiem of Falling Stars — Your Music Entities get +1 this turn. Echo: 1 of them gains brave this turn.
+  'SOFA-155': {
+    onEnter: (s, _self, owner) => {
+      log(s, 'Requiem of Falling Stars: your Music Entities get +1 this turn.')
+      for (const e of imagined(s, owner)) if (isMusicNow(s, e.c)) addBonus(s, e.c.uid, 1, true, 'Requiem of Falling Stars')
+    },
+    onEcho: (s, self, owner) => traitTo(s, self, owner, imagined(s, owner).filter((e) => isMusicNow(s, e.c)).map((e) => e.c.uid), 1, false, 'brave', { oneTurn: true },
+      ['of your Music Entities', 'of your Music Entities']),
+  },
+  // Aria for the Last Ship — Draw 2. Your Music Entities get +1 this turn.
+  'SOFA-156': {
+    onEnter: (s, _self, owner) => {
+      log(s, `Aria for the Last Ship: ${s.players[owner].name} draws 2; your Music Entities get +1 this turn.`)
+      drawOne(s, owner)
+      drawOne(s, owner)
+      for (const e of imagined(s, owner)) if (isMusicNow(s, e.c)) addBonus(s, e.c.uid, 1, true, 'Aria for the Last Ship')
+    },
+  },
+  // Lucky Mika — In a fight: flips 1 more card. (situationalFlips)
+  // Tarot Moth — Look at the top 3 cards of your Memories. Put any of them on the bottom.
+  'SOFA-158': { onEnter: (s, self, owner) => stargaze(s, self, owner, false) },
+  // Wager Knight — Gains brave. When told: draw 1.
+  'SOFA-159': {
+    onEnter: (s, self) => selfGains(s, self, 'brave'),
+    onDeleted: (s, _self, owner) => {
+      log(s, `Wager Knight is told: ${s.players[owner].name} draws 1.`)
+      drawOne(s, owner)
+    },
+  },
+  // Rook Fortuna — Your attacking Entities flip 1 more card. (situationalFlips)
+  // All or Nothing — Whisper. 1 of your Entities gains brave this turn. During a fight: your Entity flips 2 more cards.
+  'SOFA-161': {
+    onEnter: (s, self, owner) => traitTo(s, self, owner, yours(s, owner), 1, false, 'brave', { oneTurn: true }, ['of your Entities', 'of your Entities']),
+    onWhisper: (s, self, owner) => onFighter(s, self, owner, (uid) => {
+      const m = (s.mods[uid] = modsOf(s, uid))
+      m.fightFlips = (m.fightFlips ?? 0) + 2
+      log(s, `All or Nothing: ${nameOf(s, uid)} flips 2 more cards if it flips.`)
+    }),
+  },
+  // Gloam Page — 1 enemy Entity gains starless.
+  'SOFA-162': { onEnter: (s, self, owner) => traitTo(s, self, owner, yours(s, other(owner)), 1, false, 'starless', {}, ["opponent's Entity", "opponent's Entities"]) },
+  // Shade Vesper — Gets +1 when fighting a starless Entity. (situationalParts)
+  // Duke Umbra — When told: up to 2 enemy Entities gain starless.
+  'SOFA-164': { onDeleted: (s, self, owner) => traitTo(s, self, owner, yours(s, other(owner)), 2, true, 'starless', {}, ["opponent's Entity", "opponent's Entities"]) },
+  // Lady Nocturne — Your Entities get +1 when fighting a starless Entity. (situationalParts)
+  // Veil of the New Moon — 1 enemy Entity gains starless. Echo: draw 1.
+  'SOFA-166': {
+    onEnter: (s, self, owner) => traitTo(s, self, owner, yours(s, other(owner)), 1, false, 'starless', {}, ["opponent's Entity", "opponent's Entities"]),
+    onEcho: (s, _self, owner) => drawOne(s, owner),
+  },
+  // Seedling Scamp — Remember 1 Nature Entity of Chapter 1.
+  'SOFA-167': { onEnter: (s, self, owner) => remember(s, self, owner, 'Nature Chapter 1 Entity', entityOf(['Nature'], 1)) },
+  // Clover Mite — Gets +1 while you imagine 2 or more Chapter 1 Entities.
+  'SOFA-168': {
+    boost: (field, self) => {
+      if (field.filter((e) => mine(self)(e) && e.k.chapter === 1).length >= 2) self.bonus += 1
+    },
+  },
+  // Pollen Chorus — Your other Chapter 1 Nature Entities gain brave this turn.
+  'SOFA-169': {
+    onEnter: (s, self, owner) => {
+      log(s, 'Pollen Chorus: your other Chapter 1 Nature Entities gain brave this turn.')
+      for (const e of imagined(s, owner)) {
+        const k = card(e.c)
+        if (e.c.uid !== self.uid && k.chapter === 1 && k.domain === 'Nature') giveTrait(s, e.c.uid, 'brave', { oneTurn: true })
+      }
+    },
+  },
+  // Mother Bloom — Your Chapter 1 Entities get +1.
+  'SOFA-170': {
+    boost: (field, self) => {
+      for (const e of field.filter(mine(self))) if (e.k.chapter === 1) e.bonus += 1
+    },
+  },
+  // Scatter the Seeds — Remember 1 Nature Entity of Chapter 1. Echo: draw 1.
+  'SOFA-171': {
+    onEnter: (s, self, owner) => remember(s, self, owner, 'Nature Chapter 1 Entity', entityOf(['Nature'], 1)),
+    onEcho: (s, _self, owner) => drawOne(s, owner),
+  },
+  // Pebble Golem — Gains defender.
+  'SOFA-172': { onEnter: (s, self) => selfGains(s, self, 'defender') },
+  // Barkskin Monk — When told: 1 of your Entities gains defender.
+  'SOFA-173': { onDeleted: (s, self, owner) => traitTo(s, self, owner, yours(s, owner), 1, false, 'defender', {}, ['of your Entities', 'of your Entities']) },
+  // Granite Ent — Gains defender. Your other defending Entities get +1. (situationalParts)
+  'SOFA-174': { onEnter: (s, self) => selfGains(s, self, 'defender') },
+  // Ironbark Shield — Equip to a Story: its Entity gains defender. It gets +1 while defending. (situationalParts)
+  'SOFA-175': { relicGrant: (e) => grantTo(e, 'defender') },
+  // Gaia Stonecrown — Your defender Entities get +2 while defending. (situationalParts)
+}
+
+// ---------- fight-only bonuses that depend on the role or the foe (archetype wave) ----------
+
+/** The Entity fighting against `uid` in the pending fight, or null. */
+function foeIn(s: GameState, uid: string): CardInst | null {
+  const f = s.pendingFight
+  if (!f) return null
+  const a = fighterOf(s, f.attacker.player)
+  const d = fighterOf(s, f.defender.player)
+  if (uid === a && d) return imagined(s).find((e) => e.c.uid === d)?.c ?? null
+  if (uid === d && a) return imagined(s).find((e) => e.c.uid === a)?.c ?? null
+  return null
+}
+
+/** Bonuses that count only in a fight, by role or by foe: Shade Vesper, Lady Nocturne, Granite Ent, Ironbark Shield, Gaia Stonecrown. */
+export function situationalParts(s: GameState, uid: string, role: 'attacker' | 'defender'): BonusPart[] {
+  const me = imagined(s).find((e) => e.c.uid === uid)
+  if (!me) return []
+  const parts: BonusPart[] = []
+  const add = (n: number, label: string) => parts.push({ n, label })
+  const foe = foeIn(s, uid)
+  const foeStarless = !!foe && hasTrait(s, foe.uid, 'starless')
+  const allies = imagined(s, me.owner)
+  if (foeStarless) {
+    if (me.c.cardId === 'SOFA-163') add(1, 'Shade Vesper (vs starless)')
+    for (const e of allies) if (e.c.cardId === 'SOFA-165') add(1, 'Lady Nocturne (vs starless)')
+  }
+  if (role === 'defender') {
+    for (const e of allies) if (e.c.cardId === 'SOFA-174' && e.c.uid !== uid) add(1, 'Granite Ent (defending)')
+    const relic = s.players[me.owner].stories.find((st) => top(st).uid === uid)?.relic
+    if (relic?.cardId === 'SOFA-175') add(1, 'Ironbark Shield (defending)')
+    if (hasTrait(s, uid, 'defender')) for (const e of allies) if (e.c.cardId === 'SOFA-176') add(2, 'Gaia Stonecrown (defending)')
+  }
+  return parts
+}
+
+/** Extra flips that count only in a fight: Lucky Mika (always), Rook Fortuna (your attackers). */
+export function situationalFlips(s: GameState, uid: string, role: 'attacker' | 'defender'): number {
+  const me = imagined(s).find((e) => e.c.uid === uid)
+  if (!me) return 0
+  let n = me.c.cardId === 'SOFA-157' ? 1 : 0
+  if (role === 'attacker') n += imagined(s, me.owner).filter((e) => e.c.cardId === 'SOFA-160').length
+  return n
 }
 
 /** "[B]: Gains <traits>." on the Entity itself. */

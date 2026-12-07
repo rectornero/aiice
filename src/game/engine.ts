@@ -16,6 +16,7 @@
 import { CARD_BY_ID, cardName, extraDeckFor, type Card } from './cards'
 import {
   activate, afterFight, offerChangeOfValues, computeField, activationBlocked, continueBlocked, destroy, echo, endOfTurn, enter, equipped, forgotten, isFightAbility, resolveChoice, specialStart, storedTraits, whisper, type FieldEntity,
+  situationalFlips, situationalParts,
 } from './effects'
 import { dareFlips, scapeAlways, scapeFor, scapeOf, scapeSureBonus } from './scapes'
 
@@ -418,6 +419,7 @@ export function bonusParts(s: GameState, uid: string, role?: 'attacker' | 'defen
     if (role === 'attacker' && hasTrait(s, uid, 'brave')) add(1, 'brave')
     if (role === 'attacker' && hasTrait(s, uid, 'inoffensive')) add(-1, 'inoffensive')
   }
+  if (role) for (const p of situationalParts(s, uid, role)) add(p.n, p.label)
   const out = parts.filter((p) => p.n)
   const sum = out.reduce((t, p) => t + p.n, 0)
   if (role && RULES.bonusCap && sum > RULES.bonusCap) out.push({ n: RULES.bonusCap - sum, label: `cap (max +${RULES.bonusCap})` })
@@ -433,9 +435,11 @@ export const capBonus = (n: number) => (RULES.bonusCap ? Math.min(n, RULES.bonus
 
 /** V2: what traits add in a fight: brave +1 when attacking, charming +1 when defending. Set 1: inoffensive −1 when attacking. */
 export function roleBonus(s: GameState, uid: string, role: 'attacker' | 'defender'): number {
-  if (!RULES.braveCharming) return 0
-  if (role === 'defender') return hasTrait(s, uid, 'charming') ? 1 : 0
-  return (hasTrait(s, uid, 'brave') ? 1 : 0) - (hasTrait(s, uid, 'inoffensive') ? 1 : 0)
+  // archetype wave: fight-only bonuses by role or foe (Lady Nocturne, Granite Ent, ...)
+  const situational = situationalParts(s, uid, role).reduce((t, p) => t + p.n, 0)
+  if (!RULES.braveCharming) return situational
+  if (role === 'defender') return situational + (hasTrait(s, uid, 'charming') ? 1 : 0)
+  return situational + (hasTrait(s, uid, 'brave') ? 1 : 0) - (hasTrait(s, uid, 'inoffensive') ? 1 : 0)
 }
 
 /** The Entity's sure hit, before bonuses. */
@@ -1185,7 +1189,7 @@ function fightSide(s: GameState, player: PlayerIdx, c: CardInst, mode: FightMode
     const base = sureOf(s, c)
     return { player, card: c, mode, base, bonus, parts, flips: 0, flipped: [], total: base + bonus }
   }
-  const flips = flipsFor(s, c) + (role === 'defender' ? RULES.defenseExtraFlips : 0)
+  const flips = flipsFor(s, c) + situationalFlips(s, c.uid, role) + (role === 'defender' ? RULES.defenseExtraFlips : 0)
   const flipped = flipCards(s, player, flips)
   // ⚡ Surge: each Surge card flipped makes you flip one more
   let surged = 0

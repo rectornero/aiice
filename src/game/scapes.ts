@@ -29,14 +29,14 @@ export interface Scape {
 
 /** Scape numbers, switchable for the simulator (src/game/balance.test.ts SCAPE_JSON). Balance pass 2026-12-07 (Nero's pick):
  *  the Observatory's Dare flips 1 card (was 2) and a Dare that wins draws 1; the Rooted Grove's awakened side adds charming.
- *  Dream Draft went from Fate 59% / Music 41% / Nature 38% to 55 / 40 / 46 with the stock decks still even. */
-export const SCAPE_TUNING = { stargazeDare: 1, stargazeDraw: true, stargazeFated: true, groveSure: 1, groveAwakenCharming: true, encoreAwakenCharming: false }
+ *  Then "Buff Music" (Nero): the Last Encore's awakened side adds charming. Dream Draft: Fate 59 / Music 41 / Nature 38 -> 54 / 43 / 47. */
+export const SCAPE_TUNING = { stargazeDare: 1, stargazeDraw: true, stargazeFated: true, groveSure: 1, groveAwakenCharming: true, encoreAwakenCharming: true }
 
 export const SCAPES: Scape[] = [
   {
     id: 'SCAPE-01', name: 'The Last Encore', title: 'A concert hall after the crowd has gone', domain: 'Music', perk: 'encore', image: artMusic,
     always: 'When your Chant completes, draw 1.',
-    awakened: 'Your Entities are brave.',
+    awakened: 'Your Entities are brave and charming.',
     flavor: 'The seats are empty. The song isn’t over.',
   },
   {

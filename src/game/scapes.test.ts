@@ -63,7 +63,7 @@ describe('Scapes', () => {
     expect(s.log.some((l) => l.includes('The Last Encore awakens'))).toBe(true)
   })
 
-  it('The Last Encore: a completed Chant draws 1; awakened, your Entities are brave', () => {
+  it('The Last Encore: a completed Chant draws 1; awakened, your Entities are brave and charming', () => {
     let s = table(MUSIC, { field: [['SOFA-024']], hand: ['SOFA-045'], memories: ['SOFA-007', 'SOFA-007'], chants: ['SOFA-041', 'SOFA-044'] })
     const word = s.players[0].thoughts[0].uid
     s = reduce(s, { t: 'chant', uid: word })
@@ -75,6 +75,7 @@ describe('Scapes', () => {
     s = reveal(s, 3)
     expect(hasTrait(s, raven, 'brave')).toBe(true)
     expect(fightBonus(s, raven, 'attacker')).toBe(1)
+    expect(fightBonus(s, raven, 'defender')).toBe(1) // charming (Buff Music, 2026-12-07)
   })
 
   it('Observatory of Falling Stars: a Dare that wins draws 1; awakened, your Entities are fated', () => {

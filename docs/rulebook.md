@@ -42,7 +42,7 @@ Each player has one **Scape**: a landscape card that sits face up beside your Me
 
 | Scape | Domain | Always | Awakened (3+ Values revealed) |
 |---|---|---|---|
-| **The Last Encore** | Music | When your Chant completes, draw 1. | Your Entities are **brave**. |
+| **The Last Encore** | Music | When your Chant completes, draw 1. | Your Entities are **brave** and **charming**. |
 | **Observatory of Falling Stars** | Fate | When your **Dare** (section 9) wins its fight, draw 1. | Your Entities are **fated**. |
 | **The Rooted Grove** | Nature | Your Entities with a told Chapter under them are **charming**. | Your sure hits get **+1** and your Entities are **charming**. |
 

@@ -92,14 +92,17 @@ each moved it only 1 to 3 points. The Scapes were the lever:
 - **The Rooted Grove**, awakened: "Your sure hits get +1 and your Entities are charming." (was: sure hits +1).
 - A Grove with sure hits +2 fixed draft too but pushed the Nature stock decks to 64 to 66%, so it was dropped.
 
-Dream Draft now: Fate 56%, Nature 50%, Music 36% (6,400 drafted decks). Music is now the weak Domain in draft; the
-game modes thread also saw the bot playing Music's text-heavy cards poorly. Tested, not applied (it would change a
-third Scape): The Last Encore awakened also giving charming brings draft to Fate 54 / Music 43 / Nature 47.
+With those two, Dream Draft was Fate 56%, Nature 50%, Music 36%, so Nero asked to buff Music:
+
+- **The Last Encore**, awakened: "Your Entities are brave and charming." (was: brave).
+
+Dream Draft now: **Fate 54%, Nature 47%, Music 43%** (6,400 drafted decks). The game modes thread also saw the bot
+playing Music's text-heavy cards poorly, so Music may do better with people.
 
 The Moonless Court leaned on the old 2-card Dare (32% after the change), so it was re-tuned: Gloam Page Fate 2, Duke
 Umbra sure 3, Lady Nocturne sure 3; main deck: Familiar Raiden → Familiar Kuro, Crimson Vengeance → Prima, 1 Veil of the New Moon → Seiji Tenno, Kurogane → Ren Kagami; Subconscious: Kuro → Raiden.
 
-Stock decks after the Scape change (26,400 games): every deck between 43% and 58%; Nature 54%, Music 48%, Fate 48%.
+Stock decks after all three Scape changes (19,800 games): every deck between 44% and 58%; Nature 53%, Music 51%, Fate 47%.
 
 ## Checked and left alone
 

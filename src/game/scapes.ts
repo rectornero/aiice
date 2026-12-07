@@ -87,7 +87,7 @@ export function scapeAwakened(s: GameState, p: PlayerIdx, perk: ScapePerk): bool
 export function scapeTraits(s: GameState, p: PlayerIdx, uid: string): string[] {
   const out: string[] = []
   if (scapeAwakened(s, p, 'encore')) out.push('brave')
-  if (scapeAwakened(s, p, 'stargaze')) out.push('fated')
+  if (SCAPE_TUNING.observatoryAwake === 'fated' && scapeAwakened(s, p, 'stargaze')) out.push('fated')
   if (scapeAlways(s, p, 'rooted') && s.players[p].stories.some((st) => top(st).uid === uid && (st.lost?.length ?? 0) > 0)) out.push('charming')
   return out
 }
@@ -95,5 +95,13 @@ export function scapeTraits(s: GameState, p: PlayerIdx, uid: string): string[] {
 /** +N to the player's sure hits from their Scape. */
 export const scapeSureBonus = (s: GameState, p: PlayerIdx | null) => (p !== null && scapeAwakened(s, p, 'rooted') ? 1 : 0)
 
+/** Balance candidates for the Observatory's always-on perk: 'dare2' = a Dare flips 2 cards (v0.4),
+ *  'draw' = when your Dare wins its fight, draw 1. */
+export const SCAPE_TUNING = { observatory: 'dare2' as 'dare2' | 'draw' | 'none', observatoryAwake: 'fated' as 'fated' | 'dare2' | 'none' }
+
 /** How many cards one Dare flips for the player. */
-export const dareFlips = (s: GameState, p: PlayerIdx) => (scapeAlways(s, p, 'stargaze') ? 2 : 1)
+export const dareFlips = (s: GameState, p: PlayerIdx) =>
+  (SCAPE_TUNING.observatory === 'dare2' && scapeAlways(s, p, 'stargaze')) || (SCAPE_TUNING.observatoryAwake === 'dare2' && scapeAwakened(s, p, 'stargaze')) ? 2 : 1
+
+/** Cards the player draws when their Dare wins a fight. */
+export const dareWinDraws = (s: GameState, p: PlayerIdx) => (SCAPE_TUNING.observatory === 'draw' && scapeAlways(s, p, 'stargaze') ? 1 : 0)

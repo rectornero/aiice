@@ -18,7 +18,7 @@ import {
   activate, afterFight, offerChangeOfValues, computeField, activationBlocked, continueBlocked, destroy, echo, endOfTurn, enter, equipped, forgotten, isFightAbility, resolveChoice, specialStart, storedTraits, whisper, type FieldEntity,
   situationalFlips, situationalParts,
 } from './effects'
-import { dareFlips, scapeAlways, scapeFor, scapeOf, scapeSureBonus } from './scapes'
+import { dareFlips, dareWinDraws, scapeAlways, scapeFor, scapeOf, scapeSureBonus } from './scapes'
 
 export type PlayerIdx = 0 | 1
 export type FightMode = 'sure' | 'flip'
@@ -98,6 +98,10 @@ export const RULES = {
   scapes: true,
   /** Scapes awaken while at least this many of their owner's Values are revealed. */
   scapeAwakenAt: 3,
+  /** balance candidate (0 = off): an Entity flips at most this many cards in a fight, before ⚡ Surges and the Dare. */
+  flipCap: 0,
+  /** balance candidate (-1 = off): an Entity flips at most this many cards more than its printed Fate (fated, effects), before ⚡ Surges. */
+  extraFlipCap: -1,
 }
 
 /** Stored trait for "can't be deleted" (Hikari Mizuki). */
@@ -517,6 +521,12 @@ export function ownerOf(s: GameState, uid: string): PlayerIdx | null {
 function topCard(s: GameState, uid: string): CardInst | null {
   for (const p of s.players) for (const st of p.stories) if (top(st).uid === uid) return top(st)
   return null
+}
+
+/** Balance candidates flipCap and extraFlipCap applied to a fight's flip count. */
+export function capFlips(c: CardInst, n: number) {
+  if (RULES.extraFlipCap >= 0) n = Math.min(n, card(c).fate + RULES.extraFlipCap)
+  return RULES.flipCap ? Math.min(RULES.flipCap, n) : n
 }
 
 export function flipsFor(s: GameState, c: CardInst) {
@@ -1189,7 +1199,8 @@ function fightSide(s: GameState, player: PlayerIdx, c: CardInst, mode: FightMode
     const base = sureOf(s, c)
     return { player, card: c, mode, base, bonus, parts, flips: 0, flipped: [], total: base + bonus }
   }
-  const flips = flipsFor(s, c) + situationalFlips(s, c.uid, role) + (role === 'defender' ? RULES.defenseExtraFlips : 0)
+  const raw = flipsFor(s, c) + situationalFlips(s, c.uid, role) + (role === 'defender' ? RULES.defenseExtraFlips : 0)
+  const flips = capFlips(c, raw)
   const flipped = flipCards(s, player, flips)
   // ⚡ Surge: each Surge card flipped makes you flip one more
   let surged = 0
@@ -1310,7 +1321,8 @@ function resolveFight(s: GameState) {
   const { attacker, defender, outcome } = scoreFight(f.sides!)
   // read before the fight-only mods are cleared and before the loser leaves
   const drawsOnWin = (x: FightSide) => (hasTrait(s, x.card.uid, 'inspiring') ? 1 : 0) + (modsOf(s, x.card.uid).fightDraw ? 1 : 0)
-  const winnerDraws = outcome === 'attacker' ? drawsOnWin(attacker) : outcome === 'defender' ? drawsOnWin(defender) : 0
+  const dareDraw = (x: FightSide) => (x.dared ? dareWinDraws(s, x.player) : 0)
+  const winnerDraws = outcome === 'attacker' ? drawsOnWin(attacker) + dareDraw(attacker) : outcome === 'defender' ? drawsOnWin(defender) + dareDraw(defender) : 0
   const before = f.events ?? []
   endFight(s)
   const capture: string[] = []

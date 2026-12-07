@@ -41,12 +41,20 @@ export interface GameRecord {
   defenseModes: [number, number]
   /** times each card entered the field (started or continued a Story) */
   played: Record<string, number>
+  /** the same, per deck index (which deck played it) */
+  playedBy: [Record<string, number>, Record<string, number>]
+  /** Values each deck still had face down at the end */
+  valuesLeft: [number, number]
+  /** Dares taken, per deck index */
+  dares: [number, number]
 }
 
 /** Plays one game; deck i sits in seat (i + swap) % 2. Throws if a bot returns an illegal action or loops. */
 export function playGame(opts: {
   seed: number
   decks: [string[], string[]]
+  /** each deck's Subconscious (default: the starter's of its main Domain) */
+  extras?: [string[] | undefined, string[] | undefined]
   levels: [BotLevel, BotLevel]
   swap?: boolean
   maxTurns?: number
@@ -56,9 +64,13 @@ export function playGame(opts: {
   const decks: [string[], string[]] = [opts.decks[deckAt(0)], opts.decks[deckAt(1)]]
   const bots = [botPolicyFor(opts.levels[deckAt(0)]), botPolicyFor(opts.levels[deckAt(1)])]
   const maxTurns = opts.maxTurns ?? MAX_TURNS
-  let s = newGame({ seed: opts.seed, decks, names: ['Bot A', 'Bot B'] })
+  const ex = opts.extras ? [opts.extras[deckAt(0)], opts.extras[deckAt(1)]] : undefined
+  const extras = ex?.[0]?.length && ex[1]?.length ? ([ex[0], ex[1]] as [string[], string[]]) : undefined
+  let s = newGame({ seed: opts.seed, decks, extras, names: ['Bot A', 'Bot B'] })
   const first = s.active
   const played: Record<string, number> = {}
+  const playedBy: [Record<string, number>, Record<string, number>] = [{}, {}]
+  const dares: [number, number] = [0, 0]
   let onField = new Set<string>()
   let actions = 0
   let laidBare = 0
@@ -80,13 +92,19 @@ export function playGame(opts: {
     if (next.lastHit && next.lastHit.seq !== s.lastHit?.seq && next.lastHit.how === 'touch') touches++
     if (a.t === 'chant' && s.players[s.active].chants.length > 0 && next.players[s.active].chants.length === 0) chants++
     if (s.players.some((pl, i) => next.players[i].essence > pl.essence && next.players[i].lost < pl.lost)) changes++
+    if (a.t === 'dare' && a.dare) dares[deckAt(a.player)]++
     if (a.t === 'chooseMode' && s.pendingFight?.defender.player === a.player) dmodes[a.mode === 'flip' ? 0 : 1]++
     if (a.t === 'chooseMode' && s.pendingFight?.attacker.player === a.player) modes[a.mode === 'flip' ? 0 : 1]++
     const now = new Set<string>()
-    for (const pl of next.players) for (const st of pl.stories) for (const c of st.cards) {
-      now.add(c.uid)
-      if (!onField.has(c.uid)) played[c.cardId] = (played[c.cardId] ?? 0) + 1
-    }
+    next.players.forEach((pl, seat) => {
+      for (const st of pl.stories) for (const c of st.cards) {
+        now.add(c.uid)
+        if (onField.has(c.uid)) continue
+        played[c.cardId] = (played[c.cardId] ?? 0) + 1
+        const by = playedBy[deckAt(seat as PlayerIdx)]
+        by[c.cardId] = (by[c.cardId] ?? 0) + 1
+      }
+    })
     onField = now
     s = next
   }
@@ -110,6 +128,9 @@ export function playGame(opts: {
     attackModes: [modes[0], modes[1]],
     defenseModes: [dmodes[0], dmodes[1]],
     played,
+    playedBy,
+    valuesLeft: [s.players[deckAt(0) === 0 ? 0 : 1].essence, s.players[deckAt(0) === 0 ? 1 : 0].essence],
+    dares,
   }
 }
 
@@ -150,7 +171,7 @@ export interface SimStats {
 }
 
 /** Plays `games` bot-vs-bot games. Seats alternate every game so both decks sit in both seats. */
-export function simulate(opts: { games: number; seed: number; decks: [string[], string[]]; levels?: [BotLevel, BotLevel]; maxTurns?: number }): SimStats {
+export function simulate(opts: { games: number; seed: number; decks: [string[], string[]]; extras?: [string[] | undefined, string[] | undefined]; levels?: [BotLevel, BotLevel]; maxTurns?: number }): SimStats {
   const st: SimStats = { games: opts.games, wins: [0, 0], winsBySeat: [0, 0], draws: 0, avgTurns: 0, avgWinnerEssence: 0, firstPlayerWinRate: 0, heartRate: 0, phase2Rate: 0, essenceDrawsPerGame: 0, subconsciousPlayerRate: 0, avgSubconsciousTurn: 0, essenceDrawGameRate: 0, sharedHeartRate: 0, laidBarePerGame: 0, touchesPerGame: 0, changesPerGame: 0, chantsPerGame: 0, attackFlipRate: 0, defenseFlipRate: 0, played: {} }
   let turns = 0
   let essence = 0
@@ -170,7 +191,7 @@ export function simulate(opts: { games: number; seed: number; decks: [string[], 
   const dm = [0, 0]
   for (let g = 0; g < opts.games; g++) {
     const seed = (Math.imul(opts.seed ^ 0x5bd1e995, 31) + Math.imul(g + 1, 0x9e3779b1)) | 0
-    const r = playGame({ seed, decks: opts.decks, levels: opts.levels ?? ['normal', 'normal'], swap: g % 2 === 1, maxTurns: opts.maxTurns })
+    const r = playGame({ seed, decks: opts.decks, extras: opts.extras, levels: opts.levels ?? ['normal', 'normal'], swap: g % 2 === 1, maxTurns: opts.maxTurns })
     turns += r.turns
     bare += r.laidBare
     touch += r.touches

@@ -6,8 +6,9 @@
 import { CARD_BY_ID, type Card } from './cards'
 import { whoMustAct, type BotPolicy } from './driver'
 import { dareFlips } from './scapes'
+import { situationalFlips } from './effects'
 import {
-  attackTargets, canActivate, canAttackPlayer, canEquip, canWhisper, dareNeed, RULES, canSwapEssence, canAttack, canChant, canContinue, canStart, flipsFor, capBonus, fightBonus, hasHeartMark, powerBonus, reduce, sureOf, traitsOf, UNDELETABLE,
+  attackTargets, capFlips, canActivate, canAttackPlayer, canEquip, canWhisper, dareNeed, RULES, canSwapEssence, canAttack, canChant, canContinue, canStart, flipsFor, capBonus, fightBonus, hasHeartMark, powerBonus, reduce, sureOf, traitsOf, UNDELETABLE,
   type Action, type CardInst, type FightMode, type GameState, type PendingChoice, type PlayerIdx, type Story,
 } from './engine'
 
@@ -72,7 +73,9 @@ function flipDist(s: GameState, p: PlayerIdx, flips: number, bonus: number): Dis
 
 function sideDist(s: GameState, p: PlayerIdx, c: CardInst, mode: FightMode, role: 'attacker' | 'defender'): Dist {
   const bonus = fightBonus(s, c.uid, role)
-  return mode === 'sure' ? [[sureOf(s, c) + bonus, 1]] : flipDist(s, p, flipsFor(s, c) + (role === 'defender' ? RULES.defenseExtraFlips : 0), bonus)
+  if (mode === 'sure') return [[sureOf(s, c) + bonus, 1]]
+  const flips = flipsFor(s, c) + situationalFlips(s, c.uid, role) + (role === 'defender' ? RULES.defenseExtraFlips : 0)
+  return flipDist(s, p, capFlips(c, flips), bonus)
 }
 
 /** Probabilities that the attacker wins / loses. A tie changes nothing, except that a sure hit wins it against a flip (V2.8). */

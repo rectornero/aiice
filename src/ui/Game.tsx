@@ -14,6 +14,7 @@ import { sound } from '../audio/sound'
 import { tableCues, tableMusic } from '../audio/cues'
 import { scapeAwake, scapeOf } from '../game/scapes'
 import { useMatch, type MatchMode, type NetStatus } from './useMatch'
+import { useBackHandler } from './backButton'
 
 const TRAITS = ['brave', 'inoffensive', 'charming', 'defender', 'pacifist', 'fated', 'starless', 'timeless', 'inspiring', 'stealth', 'sneaky', 'dual-striker', 'music']
 
@@ -87,6 +88,12 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
     if (mode === 'online') setup.net?.leave()
     onExit()
   }
+  // Android back button / browser Back: close an open pile first, then ask before leaving a game in play
+  useBackHandler(() => {
+    if (modal) return setModal(null)
+    if (sel) return setSel(null)
+    if (s.winner !== null || askLeave()) leave()
+  })
 
   const revealView = reveal && <FightReveal key={JSON.stringify(reveal)} s={s} r={reveal} onClose={dismissReveal} />
   const hit = s.lastHit && s.lastHit.seq > shownHit && !reveal ? s.lastHit : null
@@ -692,3 +699,10 @@ function PileModal({ s, me, kind, player, act, close }: {
   )
 }
 
+function askLeave(): boolean {
+  try {
+    return window.confirm('Leave this game? It ends here.')
+  } catch {
+    return true
+  }
+}

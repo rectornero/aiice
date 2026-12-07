@@ -45,7 +45,7 @@ export interface RelayOptions {
 
 /** Polls the relay function (src/net/relayServer.ts) for the room's messages; sends are POSTed in order. */
 export function netlifyTransport(code: string, id: string, opts: RelayOptions = {}): Transport {
-  const base = opts.base ?? '/api/relay'
+  const base = opts.base ?? (import.meta.env.VITE_RELAY_URL || '/api/relay')
   const http = opts.fetch ?? ((...a: Parameters<typeof fetch>) => fetch(...a))
   const pollMs = opts.pollMs ?? 1000
   const msgs = listeners<[NetMsg]>()

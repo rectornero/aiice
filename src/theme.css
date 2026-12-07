@@ -482,3 +482,15 @@ button.essence { display: flex; flex-direction: column; align-items: flex-start;
 .sound-row input[type='range'] { width: 100%; accent-color: var(--gold); }
 .sound-row input[type='checkbox'] { accent-color: var(--gold); }
 .sound-ctl.below .sound-pop { bottom: auto; top: calc(100% + 8px); }
+
+/* ── Touch: no grey tap flash, no double-tap zoom delay, no pull-to-refresh on the table ── */
+html { -webkit-tap-highlight-color: transparent; }
+button, .card, .hand, .board, select, label { touch-action: manipulation; }
+/* Android app only: no text selection or long-press callouts on the game (inputs keep them) */
+html.native { overscroll-behavior: none; }
+html.native body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html.native input, html.native textarea { -webkit-user-select: text; user-select: text; }
+html.native .lobby-code { -webkit-user-select: all; user-select: all; }
+html.native img { -webkit-user-drag: none; }
+/* menu name fields: wide enough to read the name on a phone */
+.menu .panel .row > input:not([type]) { flex: 1 1 9em; min-width: 9em; }

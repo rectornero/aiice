@@ -27,3 +27,39 @@ Progress is posted to the [Artache](https://artache.netlify.app) Updates feed un
 - Claude Code sessions post meaningful results themselves (rules in `CLAUDE.md`), through the `artache` MCP connector.
 - Production deploys post a `release` automatically via `netlify/functions/deploy-succeeded.mts`. Set `ARTACHE_TOKEN` in the Netlify site's environment variables to turn it on; without it the function does nothing.
 - From a terminal or CI: `ARTACHE_TOKEN=art_… node scripts/artache.mjs post "Title" --body "..." --kind release --url https://...` (also `work <key> --status published`, `recent`, and `--dry-run`).
+
+## Android app (APK)
+
+The `android/` folder wraps the same web app with Capacitor 8 (app id `live.tzero.contrarycards`).
+`npm run build:android` builds it into `dist-android/` with `VITE_RELAY_URL` from `.env.android`, so online
+rooms use the live relay at ai-ice.netlify.app (through Capacitor's native HTTP, no CORS needed). Play vs the bot
+works offline.
+
+Build a debug APK (needs JDK 21 and the Android SDK, platform 36, with `ANDROID_HOME` set):
+
+```
+npm run android:apk
+# -> android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+### Store release (Google Play)
+
+GitHub Actions (`.github/workflows/android-apk.yml`) builds the debug APK on every app change and, when the
+Play upload key is in the repo secrets, also the signed `contrary-cards.aab` (for Play) and `contrary-cards.apk`.
+All land on the rolling `android-latest` pre-release. Secrets:
+
+| Secret | What |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | the upload keystore (`.jks`), base64 |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore password |
+| `ANDROID_KEY_ALIAS` | key alias |
+| `ANDROID_KEY_PASSWORD` | key password |
+
+Make a key with `keytool -genkeypair -v -keystore upload.jks -keyalg RSA -keysize 4096 -validity 10000 -alias upload`.
+The debug and release builds are signed differently, so uninstall one before installing the other.
+
+Store material lives in `store/android/` (listing text and Play Console answers in `LISTING.md`, icon, feature
+graphic). Regenerate: `python3 scripts/android/make-icons.py` (launcher icons and splash from the card back),
+`node scripts/android/feature-graphic.cjs`, and `node scripts/android/store-shots.cjs` against
+`npx vite preview --outDir dist-android --port 4173`. The privacy policy is `public/privacy.html`.
+In the app, the Android back button returns to the menu (and asks before leaving a game).

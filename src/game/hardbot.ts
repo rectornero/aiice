@@ -9,7 +9,7 @@ import { canWhisper, reduce, type Action, type GameState, type PlayerIdx } from 
 export interface HardBotOptions {
   /** imagined games per candidate action */
   rollouts: number
-  /** how many of the normal bot's ranked candidates are compared */
+  /** how many candidate moves are compared (the normal bot's ranked ideas first) */
   candidates: number
   /** each imagined game is played until this many turns after the decision's turn (0 = to the end of this turn),
    *  then scored (see score) */
@@ -20,14 +20,19 @@ export interface HardBotOptions {
   /** also compare moves the normal bot doesn't rank (any legal play, ending the turn, every Whisper in a fight),
    *  up to `candidates` in all */
   wide: boolean
+  /** also try out card-effect choices that pick one target (up to `candidates` options), not just the normal pick */
+  choices: boolean
   /** extra score for the normal bot's own first pick, so near-ties keep its (cheaper, steadier) choice */
   prior: number
   /** table only: stop imagining after this many milliseconds (at least 3 worlds), so slow phones don't freeze */
   budgetMs?: number
 }
 
-// measured against the normal bot: 8 / 5 / 8 won 60% (86 of 144), 12 / 6 / 12 won 72% (43 of 60)
-export const HARD_DEFAULTS: HardBotOptions = { rollouts: 12, candidates: 6, horizon: 12, prior: 0.03, score: 'values', wide: false }
+// Measured in src/game/botlab.test.ts against the tuned normal bot, every pairing of the 19 starter, launch, archetype
+// and Rival Road decks, both seats (docs/bot.md). To the end of this turn, board-scored: 60-61% at about 27 ms a move.
+// One turn deeper: 61% at 65 ms. More worlds or moves: no gain. Values-only scoring: 55%. PR 26's first setting
+// (12 worlds, 6 ideas, 12 turns ahead, Values-only): 49% at 460 ms a move.
+export const HARD_DEFAULTS: HardBotOptions = { rollouts: 6, candidates: 8, horizon: 0, prior: 0.03, score: 'position', wide: true, choices: true }
 
 const normal = botPolicyFor('normal')
 const foeOf = (p: PlayerIdx): PlayerIdx => (p === 0 ? 1 : 0)
@@ -146,9 +151,17 @@ export function hardPolicy(opts: Partial<HardBotOptions> = {}): BotPolicy {
   const o = { ...HARD_DEFAULTS, ...opts }
   return (s, p) => {
     if (whoMustAct(s) !== p) return null
-    // setup and card-effect choices: the normal bot's pick (rolling out a 5-of-20 Value choice isn't worth it)
-    if (s.choices.length) return normal(s, p)
-    const cands = candidateActions(s, p, o.candidates, o.wide)
+    // setup and card-effect choices: the normal bot's pick (rolling out a 5-of-20 Value choice isn't worth it);
+    // with `choices`, a one-target choice tries each target (the normal pick first)
+    const ch = s.choices[0]
+    let cands: Action[]
+    if (ch) {
+      if (!o.choices || ch.min !== 1 || ch.max !== 1 || ch.effect === 'values' || ch.options.length < 2) return normal(s, p)
+      const first = normal(s, p)
+      cands = [first, ...ch.options.map((uid): Action => ({ t: 'choose', player: p, picks: [uid] }))]
+        .filter((a, i, all): a is Action => !!a && all.findIndex((b) => b && key(b) === key(a)) === i && reduce(s, a) !== s)
+        .slice(0, o.candidates)
+    } else cands = candidateActions(s, p, o.candidates, o.wide)
     if (cands.length <= 1) return cands[0] ?? normal(s, p)
     const r = mulberry(stateSeed(s, p))
     // the same imagined worlds for every candidate, so they're compared fairly; world by world, so a time budget

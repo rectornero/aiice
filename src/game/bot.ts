@@ -95,8 +95,8 @@ function starsDist(n: number[], k: number): Map<number, number> {
   return out.size ? out : new Map([[0, 1]])
 }
 
-/** ⚡ Surge chains stop after this many extra cards (engine MAX_SURGE). */
-const MAX_SURGE = 5
+/** ⚡ Surge chains stop after this many extra cards (the engine's cap; none when each card flips once). */
+const maxSurge = () => (RULES.flipEachCardOnce ? Infinity : 5)
 
 /** Exact distribution of flipping `flips` cards from the player's Memories (drawn without replacement, order unknown).
  *  With Surges counted: each ⚡ card flipped flips one more, so the flip ends at the `flips`-th card without a Surge.
@@ -117,18 +117,19 @@ function flipDist(s: GameState, p: PlayerIdx, flips: number, bonus: number): Dis
     }
   }
   if (!nS || flips <= 0 || nP < flips) {
-    // no Surge to count (or every plain card gets flipped anyway: then flip the plain ones plus up to MAX_SURGE Surges)
+    // no Surge to count (or every plain card gets flipped anyway: then flip the plain ones plus the Surges the cap allows)
     if (!nS || flips <= 0) add(starsDist([plain[0] + surge[0], plain[1] + surge[1], plain[2] + surge[2]], flips), 1)
-    else add(starsDist(plain, nP), 1, starsDist(surge, Math.min(nS, flips - nP + MAX_SURGE)))
+    else add(starsDist(plain, nP), 1, starsDist(surge, Math.min(nS, flips - nP + maxSurge())))
     return out.size ? [...out] : [[bonus, 1]]
   }
   // P(S = j Surges before the flips-th plain card) = C(j + k - 1, j) C(N - j - k, nS - j) / C(N, nS)
   const N = nS + nP
   const denom = binom(N, nS)
   let left = 1
-  for (let j = 0; j <= Math.min(nS, MAX_SURGE); j++) {
+  const cap = Math.min(nS, maxSurge())
+  for (let j = 0; j <= cap; j++) {
     let pj = (binom(j + flips - 1, j) * binom(N - j - flips, nS - j)) / denom
-    if (j === Math.min(nS, MAX_SURGE)) pj = left // the cap takes the rest
+    if (j === cap) pj = left // the cap (or the last Surge) takes the rest
     left -= pj
     if (pj <= 1e-9) continue
     add(starsDist(plain, flips), pj, j ? starsDist(surge, j) : undefined)

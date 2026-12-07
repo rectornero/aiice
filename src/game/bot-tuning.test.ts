@@ -7,7 +7,7 @@ import { hasSurgeMark, newGame, type CardInst } from './engine'
 const music = STARTER_DECKS.music
 const fate = STARTER_DECKS.fate
 
-/** Monte Carlo of the engine's flip: flip n, each ⚡ Surge flips one more (at most 5 more). */
+/** Monte Carlo of the engine's flip: flip n, each ⚡ Surge flips one more (each card at most once). */
 function simulateFlip(pile: CardInst[], n: number, runs: number) {
   let x = 12345
   const r = () => ((x = (x * 48271) % 2147483647) / 2147483647)
@@ -18,7 +18,7 @@ function simulateFlip(pile: CardInst[], n: number, runs: number) {
     const flipped = a.slice(0, n)
     let next = n
     let surged = 0
-    for (let j = 0; j < flipped.length && surged < 5; j++) {
+    for (let j = 0; j < flipped.length; j++) {
       if (!hasSurgeMark(flipped[j]) || next >= a.length) continue
       flipped.push(a[next++])
       surged++

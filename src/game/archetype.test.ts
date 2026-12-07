@@ -38,17 +38,19 @@ function fight(s: GameState, attacker: string, defender: string) {
   return s
 }
 
+// the Moonless Court trades two Words for Seiji Tenno and Prima (balance pass 2026-12-07)
+const CURVES: Record<string, number[]> = { 'fate-moonless': [8, 7, 2] }
 const WAVE_DECKS = ['music-duets', 'music-choir', 'fate-gamblers', 'fate-moonless', 'nature-sprouts', 'nature-rootwall']
 
 describe('Archetype wave decks', () => {
   for (const id of WAVE_DECKS) {
-    it(`${id} is 20 + 10 cards of one Domain, 5 Hearts, curve 8/6/1`, () => {
+    it(`${id} is 20 + 10 cards of one Domain, 5 Hearts, curve ${(CURVES[id] ?? [8, 6, 1]).join('/')}`, () => {
       const d = STARTER_DECKS[id]
       expect(validateDeck(d.cards, d.subconscious)).toMatchObject({ ok: true, problems: [] })
       expect(d.cards.filter((c) => CARD_BY_ID[c].heart)).toHaveLength(5)
       expect(new Set([...d.cards, ...d.subconscious!].map((c) => CARD_BY_ID[c].domain)).size).toBe(1)
       const ch = (k: number) => d.cards.filter((c) => CARD_BY_ID[c].type === 'Entity' && CARD_BY_ID[c].chapter === k).length
-      expect([ch(1), ch(2), ch(3)]).toEqual([8, 6, 1])
+      expect([ch(1), ch(2), ch(3)]).toEqual(CURVES[id] ?? [8, 6, 1])
     })
   }
   it('adds no Eclipse cards: every Domain still has 3', () => {

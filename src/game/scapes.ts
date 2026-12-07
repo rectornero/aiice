@@ -27,6 +27,11 @@ export interface Scape {
   image?: string
 }
 
+/** Scape numbers, switchable for the simulator (src/game/balance.test.ts SCAPE_JSON). Balance pass 2026-12-07 (Nero's pick):
+ *  the Observatory's Dare flips 1 card (was 2) and a Dare that wins draws 1; the Rooted Grove's awakened side adds charming.
+ *  Dream Draft went from Fate 59% / Music 41% / Nature 38% to 55 / 40 / 46 with the stock decks still even. */
+export const SCAPE_TUNING = { stargazeDare: 1, stargazeDraw: true, stargazeFated: true, groveSure: 1, groveAwakenCharming: true, encoreAwakenCharming: false }
+
 export const SCAPES: Scape[] = [
   {
     id: 'SCAPE-01', name: 'The Last Encore', title: 'A concert hall after the crowd has gone', domain: 'Music', perk: 'encore', image: artMusic,
@@ -36,14 +41,14 @@ export const SCAPES: Scape[] = [
   },
   {
     id: 'SCAPE-02', name: 'Observatory of Falling Stars', title: 'Where every wish is counted', domain: 'Fate', perk: 'stargaze', image: artFate,
-    always: 'When you Dare, flip 2 cards instead of 1.',
+    always: 'When your Dare wins its fight, draw 1.',
     awakened: 'Your Entities are fated.',
     flavor: 'Look up long enough and the sky looks back.',
   },
   {
     id: 'SCAPE-03', name: 'The Rooted Grove', title: 'Nothing here is ever lost', domain: 'Nature', perk: 'rooted', image: artNature,
     always: 'Your Entities with a told Chapter under them are charming.',
-    awakened: 'Your sure hits get +1.',
+    awakened: 'Your sure hits get +1 and your Entities are charming.',
     flavor: 'Every fallen leaf becomes the ground the next one stands on.',
   },
 ]
@@ -87,13 +92,15 @@ export function scapeAwakened(s: GameState, p: PlayerIdx, perk: ScapePerk): bool
 export function scapeTraits(s: GameState, p: PlayerIdx, uid: string): string[] {
   const out: string[] = []
   if (scapeAwakened(s, p, 'encore')) out.push('brave')
-  if (scapeAwakened(s, p, 'stargaze')) out.push('fated')
+  if (SCAPE_TUNING.encoreAwakenCharming && scapeAwakened(s, p, 'encore')) out.push('charming')
+  if (SCAPE_TUNING.stargazeFated && scapeAwakened(s, p, 'stargaze')) out.push('fated')
+  if (SCAPE_TUNING.groveAwakenCharming && scapeAwakened(s, p, 'rooted')) out.push('charming')
   if (scapeAlways(s, p, 'rooted') && s.players[p].stories.some((st) => top(st).uid === uid && (st.lost?.length ?? 0) > 0)) out.push('charming')
   return out
 }
 
 /** +N to the player's sure hits from their Scape. */
-export const scapeSureBonus = (s: GameState, p: PlayerIdx | null) => (p !== null && scapeAwakened(s, p, 'rooted') ? 1 : 0)
+export const scapeSureBonus = (s: GameState, p: PlayerIdx | null) => (p !== null && scapeAwakened(s, p, 'rooted') ? SCAPE_TUNING.groveSure : 0)
 
 /** How many cards one Dare flips for the player. */
-export const dareFlips = (s: GameState, p: PlayerIdx) => (scapeAlways(s, p, 'stargaze') ? 2 : 1)
+export const dareFlips = (s: GameState, p: PlayerIdx) => (scapeAlways(s, p, 'stargaze') ? SCAPE_TUNING.stargazeDare : 1)

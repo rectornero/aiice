@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CARD_BY_ID, STARTER_DECKS } from './cards'
 import { playGame } from './sim'
 import { RULES } from './engine'
+import { SCAPE_TUNING } from './scapes'
 
 // Round robin of the stock decks, bot vs bot (normal):
 //   BALANCE=1 GAMES=200 SHARD=0/4 OUT=tmp/rr-0.json npx vitest run src/game/balance.test.ts
@@ -12,6 +13,7 @@ const env = proc?.env ?? {}
 describe.skipIf(!env.BALANCE)('round robin', () => {
   it('plays every pair of decks', async () => {
     Object.assign(RULES, JSON.parse(env.RULES_JSON ?? '{}'))
+    Object.assign(SCAPE_TUNING, JSON.parse(env.SCAPE_JSON ?? '{}'))
     // CARD_PATCH='{"SOFA-160":{"stars":1}}' changes card numbers; DECK_PATCH='{"fate-gamblers":{"cards":[...]}}' swaps deck lists
     for (const [id, patch] of Object.entries(JSON.parse(env.CARD_PATCH ?? '{}'))) Object.assign(CARD_BY_ID[id], patch)
     for (const [id, patch] of Object.entries(JSON.parse(env.DECK_PATCH ?? '{}'))) Object.assign(STARTER_DECKS[id], patch)

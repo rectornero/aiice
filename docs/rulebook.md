@@ -43,8 +43,8 @@ Each player has one **Scape**: a landscape card that sits face up beside your Me
 | Scape | Domain | Always | Awakened (3+ Values revealed) |
 |---|---|---|---|
 | **The Last Encore** | Music | When your Chant completes, draw 1. | Your Entities are **brave**. |
-| **Observatory of Falling Stars** | Fate | When you **Dare** (section 9), flip 2 cards instead of 1. | Your Entities are **fated**. |
-| **The Rooted Grove** | Nature | Your Entities with a told Chapter under them are **charming**. | Your sure hits get **+1**. |
+| **Observatory of Falling Stars** | Fate | When your **Dare** (section 9) wins its fight, draw 1. | Your Entities are **fated**. |
+| **The Rooted Grove** | Nature | Your Entities with a told Chapter under them are **charming**. | Your sure hits get **+1** and your Entities are **charming**. |
 
 Names and art are drafts (the art is being painted). Scape traits count toward the +3 bonus cap like any bonus; the Grove's +1 is part of the sure hit itself.
 

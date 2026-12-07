@@ -18,7 +18,7 @@ import {
   activate, afterFight, offerChangeOfValues, computeField, activationBlocked, continueBlocked, destroy, echo, endOfTurn, enter, equipped, forgotten, isFightAbility, resolveChoice, specialStart, storedTraits, whisper, type FieldEntity,
   situationalFlips, situationalParts,
 } from './effects'
-import { dareFlips, scapeAlways, scapeFor, scapeOf, scapeSureBonus } from './scapes'
+import { dareFlips, SCAPE_TUNING, scapeAlways, scapeFor, scapeOf, scapeSureBonus } from './scapes'
 
 export type PlayerIdx = 0 | 1
 export type FightMode = 'sure' | 'flip'
@@ -1340,6 +1340,12 @@ function resolveFight(s: GameState) {
     x.paid = true
     log(s, `${s.players[x.player].name} dared and didn't win: they open up.`)
     loseEssence(s, x.player, 1, 'the Dare', undefined, true)
+  }
+  // Observatory of Falling Stars (balance candidate): a Dare that wins its fight draws 1
+  if (SCAPE_TUNING.stargazeDraw) for (const [x, role] of [[attacker, 'attacker'], [defender, 'defender']] as const) {
+    if (!x.dared || outcome !== role || s.winner !== null || !scapeAlways(s, x.player, 'stargaze')) continue
+    log(s, `${s.players[x.player].name}'s Dare paid off: the Observatory draws 1.`)
+    drawOne(s, x.player)
   }
   if (loser && RULES.fightLossCostsEssence && s.winner === null) {
     log(s, `${s.players[loser.player].name} lost the fight: they take a hit.`)

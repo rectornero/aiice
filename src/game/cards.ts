@@ -349,13 +349,13 @@ export const CARDS: Card[] = [
   { id: 'SOFA-161', surge: true, whisper: true, name: 'All or Nothing', type: 'Word', domain: 'Fate', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'polar-star',
     text: '1 of your Entities gains brave this turn. During a fight: your Entity flips 2 more cards.', flavor: 'Every star in the sky, on one throw.' },
   // Fate: The Moonless Court
-  { id: 'SOFA-162', heart: true, name: 'Gloam Page', title: 'Herald of the Moonless Court', type: 'Entity', domain: 'Fate', chapter: 1, fate: 1, sure: 2, stars: 1, rarity: 'C', icon: 'raven',
+  { id: 'SOFA-162', heart: true, name: 'Gloam Page', title: 'Herald of the Moonless Court', type: 'Entity', domain: 'Fate', chapter: 1, fate: 2, sure: 2, stars: 1, rarity: 'C', icon: 'raven',
     text: '[B]: 1 enemy Entity gains starless.', flavor: 'Her Grace requests the pleasure of your shadow.' },
   { id: 'SOFA-163', shield: true, name: 'Shade Vesper', title: 'Lamp-Snuffer', type: 'Entity', domain: 'Fate', chapter: 1, fate: 2, sure: 2, stars: 1, rarity: 'C', icon: 'devil-mask',
     text: 'Gets +1 when fighting a starless Entity.', flavor: 'Lights out. Now we can finally talk honestly.' },
-  { id: 'SOFA-164', heart: true, name: 'Duke Umbra', title: 'Keeper of Unlit Stars', type: 'Entity', domain: 'Fate', chapter: 2, fate: 3, sure: 2, stars: 1, rarity: 'R', icon: 'wizard-face',
+  { id: 'SOFA-164', heart: true, name: 'Duke Umbra', title: 'Keeper of Unlit Stars', type: 'Entity', domain: 'Fate', chapter: 2, fate: 3, sure: 3, stars: 1, rarity: 'R', icon: 'wizard-face',
     text: 'When told: up to 2 enemy Entities gain starless.', flavor: 'Even a dark star is still a star. I keep them, so nobody forgets.' },
-  { id: 'SOFA-165', name: 'Lady Nocturne', title: 'Regent of the Moonless Court', type: 'Entity', domain: 'Fate', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'SR', icon: 'moon',
+  { id: 'SOFA-165', name: 'Lady Nocturne', title: 'Regent of the Moonless Court', type: 'Entity', domain: 'Fate', chapter: 2, fate: 2, sure: 3, stars: 1, rarity: 'SR', icon: 'moon',
     text: 'Your Entities get +1 when fighting a starless Entity.', flavor: 'Without the moon, you see who people really are. That is why my court never sleeps.' },
   { id: 'SOFA-166', name: 'Veil of the New Moon', type: 'Word', domain: 'Fate', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'moon',
     text: '1 enemy Entity gains starless. Echo: draw 1.', flavor: 'For one night, the sky keeps its secrets.' },
@@ -518,12 +518,12 @@ export const STARTER_DECKS: Record<string, { name: string; cards: string[]; subc
     name: 'Fate: The Moonless Court',
     // starless: Gloam Page, Raiden, Kuro, Noboru and Veil of the New Moon dim the foes; Shade Vesper and Lady Nocturne beat dimmed foes.
     cards: [
-      ...repeat('SOFA-162', 2), ...repeat('SOFA-163', 2), ...repeat('SOFA-024', 1), ...repeat('SOFA-022', 1), ...repeat('SOFA-023', 1),
-      ...repeat('SOFA-165', 2), ...repeat('SOFA-164', 2), ...repeat('SOFA-029', 1), ...repeat('SOFA-027', 1),
+      ...repeat('SOFA-162', 2), ...repeat('SOFA-163', 2), ...repeat('SOFA-022', 2), ...repeat('SOFA-023', 1),
+      ...repeat('SOFA-165', 2), ...repeat('SOFA-164', 2), ...repeat('SOFA-029', 1),
       ...repeat('SOFA-128', 1),
-      ...repeat('SOFA-166', 2), ...repeat('SOFA-047', 1), ...repeat('SOFA-049', 1), ...repeat('SOFA-058', 1), ...repeat('SOFA-131', 1),
+      ...repeat('SOFA-166', 1), ...repeat('SOFA-049', 1), ...repeat('SOFA-058', 1), ...repeat('SOFA-131', 1), ...repeat('SOFA-097', 1), ...repeat('SOFA-030', 1), ...repeat('SOFA-125', 1),
     ],
-    subconscious: ['SOFA-022', 'SOFA-023', 'SOFA-121', 'SOFA-131', 'SOFA-128', 'SOFA-028', 'SOFA-029', 'SOFA-057', 'SOFA-130', 'SOFA-056'],
+    subconscious: ['SOFA-024', 'SOFA-023', 'SOFA-121', 'SOFA-131', 'SOFA-128', 'SOFA-028', 'SOFA-029', 'SOFA-057', 'SOFA-130', 'SOFA-056'],
   },
   'nature-sprouts': {
     name: 'Nature: Sprout Swarm',

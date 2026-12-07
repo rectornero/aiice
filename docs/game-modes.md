@@ -16,12 +16,14 @@ Nothing is bought, nothing is timed, and every rival and card can be reached by 
 
 - **Mixed bots** (`src/game/modes/opponents.ts`): `skill` mixes the easy and normal bots per decision (0 = easy,
   1 = normal). This gives the road its in-between steps; the easy bot alone loses about 95% of games to the normal bot.
-- **Hard bot** (`src/game/hardbot.ts`): takes the normal bot's best 5 ideas and tries each in 8 quick imagined games
-  (normal vs normal, up to 8 turns ahead, then scored by Values left). It plays fair: before imagining, it reshuffles
+- **Hard bot** (`src/game/hardbot.ts`): takes the normal bot's best 6 ideas and tries each in 12 quick imagined games
+  (normal vs normal, up to 12 turns ahead, then scored by Values left). It plays fair: before imagining, it reshuffles
   everything it can't see (the rival's Thoughts, face-down Values and Memories, both decks' order, a fight mode the
   attacker has chosen but not shown). The same imagined worlds are used for every idea, so they are compared fairly.
   At the table it stops thinking after about 0.9 s per decision (`HARD_TABLE_BUDGET_MS`), so phones don't freeze.
-  Result: **wins 60% against the normal bot** (86 of 144 games, starter decks, all pairings, both seats).
+  Result: **wins 72% against the normal bot** (43 of 60 games, starter decks, all pairings, both seats); the lighter
+  first setting (5 ideas, 8 games, 8 turns) won 60% (86 of 144). The "Make the bot play smarter" thread is measuring
+  it at scale and will tune it in a PR stacked on this one.
 
 ## Rival Road order (measured)
 
@@ -36,10 +38,11 @@ player who knows the rules (`src/game/modes/ladder.sim.test.ts`). Rival win rate
 | 4 | Daichi, runner with antlers | Nature brave and Relics | skill 0.8 | 30% |
 | 5 | Kaede, the brave drummer | Music brave | normal | 38% |
 | 6 | Tsubasa, lord of the starless court | Fate starless | normal | 62% |
-| 7 | Sei, the unreachable stranger | Music and Nature | hard | SEI_RESULT |
-| 8 | Mira, all heart | Music, tuned by hill-climbing | hard | MIRA2_RESULT |
+| 7 | Sei, the unreachable stranger | Music and Nature | hard | 63% (60 games) |
+| 8 | Mira, all heart | Music, tuned by hill-climbing | hard | 62% (60 games) |
 
-Every rival deck keeps to the **20★ star budget** (Nero, 2026-12-07); the tests check it. Mira's final deck was found
+Every rival deck keeps to the **20★ star budget** (Nero, 2026-12-07); the tests check it. The last three rivals land close together against a normal-bot player (62–63%); the hard bot makes Sei and Mira
+play sharper, not luckier. Mira's final deck was found
 by hill-climbing from the Music starter (3 runs of 70 tries, each try 180 games against the three starters, accepted
 only if it also won on fresh seeds): 59% against the starters before the budget, about 46% once trimmed to 20★
 (the Music starter: 42%). Climbing again inside the budget found nothing better, so the hard bot carries the final

@@ -19,7 +19,8 @@ export interface HardBotOptions {
   budgetMs?: number
 }
 
-export const HARD_DEFAULTS: HardBotOptions = { rollouts: 8, candidates: 5, horizon: 8, prior: 0.03 }
+// measured against the normal bot: 8 / 5 / 8 won 60% (86 of 144), 12 / 6 / 12 won 72% (43 of 60)
+export const HARD_DEFAULTS: HardBotOptions = { rollouts: 12, candidates: 6, horizon: 12, prior: 0.03 }
 
 const normal = botPolicyFor('normal')
 const foeOf = (p: PlayerIdx): PlayerIdx => (p === 0 ? 1 : 0)

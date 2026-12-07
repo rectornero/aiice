@@ -30,7 +30,7 @@ export interface Scape {
 /** Scape numbers, switchable for the simulator (src/game/balance.test.ts SCAPE_JSON). Balance pass 2026-12-07 (Nero's pick):
  *  the Observatory's Dare flips 1 card (was 2) and a Dare that wins draws 1; the Rooted Grove's awakened side adds charming.
  *  Then "Buff Music" (Nero): the Last Encore's awakened side adds charming. Dream Draft: Fate 59 / Music 41 / Nature 38 -> 54 / 43 / 47. */
-export const SCAPE_TUNING = { stargazeDare: 1, stargazeDraw: true, stargazeFated: true, groveSure: 1, groveAwakenCharming: true, encoreAwakenCharming: true }
+export const SCAPE_TUNING = { stargazeDraw: true, stargazeFated: true, groveSure: 1, groveAwakenCharming: true, encoreAwakenCharming: true }
 
 export const SCAPES: Scape[] = [
   {
@@ -103,4 +103,4 @@ export function scapeTraits(s: GameState, p: PlayerIdx, uid: string): string[] {
 export const scapeSureBonus = (s: GameState, p: PlayerIdx | null) => (p !== null && scapeAwakened(s, p, 'rooted') ? SCAPE_TUNING.groveSure : 0)
 
 /** How many cards one Dare flips for the player. */
-export const dareFlips = (s: GameState, p: PlayerIdx) => (scapeAlways(s, p, 'stargaze') ? SCAPE_TUNING.stargazeDare : 1)
+export const dareFlips = (s: GameState, p: PlayerIdx) => (scapeAlways(s, p, 'stargaze') ? RULES.observatoryDareFlips : 1)

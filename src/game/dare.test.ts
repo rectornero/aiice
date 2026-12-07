@@ -98,6 +98,43 @@ describe('the Dare', () => {
     expect(s.players[0].essence).toBe(4)
   })
 
+  it('any fighter who falls behind may answer with its own Dare, once (Rules thread, 2026-12-07)', () => {
+    // the attacker leads 2 vs 0, so only the defender is asked; its Dare puts it ahead, and then the attacker may answer
+    let s = fight(table([[TWO, ONE], [ZERO, TWO]]), ['flip', 'flip'])
+    expect(s.pendingFight?.darer).toBe(1)
+    s = dare(s, 1) // 2 vs 2... a flip-vs-flip tie: the attacker isn't winning any more
+    expect(s.pendingFight?.darer).toBe(0)
+    s = dare(s, 0) // 3 vs 2
+    expect(s.pendingFight).toBeNull()
+    expect(s.lastFight?.outcome).toBe('attacker')
+    expect(s.lastFight?.defender.paid).toBe(true)
+  })
+
+  it('a fight never flips the same card twice: with no unflipped card left, there is no Dare', () => {
+    let s = fight(table([[ZERO], []]), ['flip', 'sure'])
+    expect(canDare(s, 0)).toBe(false) // its only card is already on the table
+    expect(s.pendingFight).toBeNull()
+    expect(s.lastFight?.outcome).toBe('defender')
+    // a thin Memories still tops up from the Subconscious
+    s = table([[ZERO], []])
+    s.players[0].extra = [inst(TWO)]
+    s = fight(s, ['flip', 'sure'])
+    expect(canDare(s, 0)).toBe(true)
+    s = dare(s, 0)
+    expect(s.lastFight?.attacker.flipped.map((c) => c.cardId)).toEqual([ZERO, TWO])
+    expect(s.lastFight?.outcome).toBe('attacker')
+  })
+
+  it('an Entity with no card to flip takes its sure hit', () => {
+    let s = table([[TWO, TWO], []])
+    s.mods[s.players[0].stories[0].cards[0].uid] = { bonus: 0, turnBonus: 0, traits: [{ name: 'starless' }] }
+    s = fight(s, ['flip', 'sure'])
+    expect(s.pendingFight).toBeNull() // it flipped nothing, so it can't Dare either
+    expect(s.lastFight?.attacker.mode).toBe('sure')
+    expect(s.lastFight?.attacker.flipped).toHaveLength(0)
+    expect(s.log.some((l) => l.includes('takes its sure hit'))).toBe(true)
+  })
+
   it('a dared card counts like any flip: a ♥ on it touches the Essence', () => {
     let s = fight(table([[ZERO, HEART], [ZERO]]), ['flip', 'flip'])
     s = dare(s, 0) // 1 vs 0, with a ♥

@@ -1,0 +1,164 @@
+{
+  "model": "gpt-image-2",
+  "size": "1024x1536",
+  "note": "Starchasers-style version of the launch wave prompts (replaces the modern-city settings of launch-wave-*.json). Cards still show placeholder icons.",
+  "style": "Full-bleed portrait trading card illustration, no text, no letters, no logo, no border, no frame. High-resolution pixel-art anime in the look of Contrary Quest: Starchasers: bold dark outlines, clean cel shading, violet-plum starry night palette (#1a1145 to #3a1e4a) with gold trims and highlights (#E8B85A), star, crescent and compass motifs, space-voyager costumes. Settings are star ports, sky gardens, orbit shrines and small planets, never a modern city. Mature and elegant rather than cute, adult proportions for people. Main subject in the upper two thirds, readable as a silhouette at small size; the bottom fifth is calmer and darker so a name bar can sit over it. Mood: wonder and discovery, never violence, blood or gore.",
+  "items": [
+    {
+      "id": "SOFA-121",
+      "name": "Familiar Sora, Starling Courier",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A small glossy starling familiar carrying a sealed letter that glows like a star, flying low over the moonlit domes of a star port along a trail of faint constellation lines."
+    },
+    {
+      "id": "SOFA-122",
+      "name": "Familiar Kitsu, Nine-Tail Fortune Fox",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). An elegant white fox spirit with nine flowing tails tipped in violet starfire, sitting on a brass orbit-shrine gate, a fortune slip held in its mouth."
+    },
+    {
+      "id": "SOFA-123",
+      "name": "Familiar Hoshi, Comet-Shell Tortoise",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A calm old tortoise whose shell is a dome of night sky with a small comet tracing across it, resting on mossy shrine steps of a small planet beneath lanterns."
+    },
+    {
+      "id": "SOFA-124",
+      "name": "Tsukiko Hoshimura, Star-Chart Reader",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A thoughtful young woman in a gold-trimmed astronomer's coat unrolling a glowing star chart on an observatory table of an orbit station, brass instruments around her, the sky reflected in her glasses."
+    },
+    {
+      "id": "SOFA-125",
+      "name": "Ren Kagami, Mirror Duelist",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A poised young duelist in a dark voyager coat facing a tall standing mirror in which a brighter starlit version of himself raises a hand, a quiet dojo deck aboard a sky ship."
+    },
+    {
+      "id": "SOFA-126",
+      "name": "Akane Hoshizora, Captain of the Night Fleet",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A confident red-haired woman captain in a long navy coat with star insignia, standing at the prow of a sky-sailing ship above a glittering star port, pointing toward a bright constellation."
+    },
+    {
+      "id": "SOFA-127",
+      "name": "Yumi Kanade, Shrine Oracle",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A serene shrine maiden in voyager robes ringing a bronze bell at an orbit shrine, ribbons of violet light rising from the bell toward the stars."
+    },
+    {
+      "id": "SOFA-128",
+      "name": "Amaterasu Hoshino, Empress of the Star Road",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A regal empress in flowing white and violet robes walking down a glowing road of stars that rises above sleeping star ports, a crown of small orbiting stars around her head."
+    },
+    {
+      "id": "SOFA-129",
+      "name": "Wish Upon the Road",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). Two hands in star-embroidered sleeves cupped around a single tiny falling star, seen from above on a quiet star road, the road stretching to a horizon of small planets."
+    },
+    {
+      "id": "SOFA-130",
+      "name": "Constellation Map",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). An old hand-drawn constellation map spread on a navigator's desk aboard a sky ship, its ink stars lifting off the paper as small lights and linking into shapes in the air."
+    },
+    {
+      "id": "SOFA-131",
+      "name": "Familiar Moku, Smoke Owl Scout",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A grey owl made partly of curling smoke perched on a ship's rigging at night, its eyes two pale stars, half dissolving into the dark."
+    },
+    {
+      "id": "SOFA-132",
+      "name": "Metal Saxophone, Mjolnir's Roar",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). Still life of a heavy ornate saxophone forged of dark steel and gold with hammer-rune engravings, crackling with small arcs of lightning, on a star-port stage under one spotlight."
+    },
+    {
+      "id": "SOFA-133",
+      "name": "Harmonic Drums, Heartbeat of the Stage",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). Still life of a pair of painted taiko-style drums on an empty open-air stage of a star port, the drumheads glowing with a pulse like a heartbeat, pink haze around them."
+    },
+    {
+      "id": "SOFA-134",
+      "name": "Encore Spotlight, Light of the Last Song",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). Still life of a brass stage spotlight beaming a warm cone of pink-gold light through haze onto an empty microphone stand, confetti drifting, a ringed planet beyond the stage."
+    },
+    {
+      "id": "SOFA-135",
+      "name": "Pocket Piper, Street-Corner Flautist",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A cheerful young street musician in a patched voyager coat playing a silver flute on a rainy star-port quay, notes of light drifting up, an open case at his feet."
+    },
+    {
+      "id": "SOFA-136",
+      "name": "Tempo Twins, Metronome Dancers",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). Two twin dancers in matching gold-and-violet outfits mid-step in perfect mirror symmetry on a glass dance floor in orbit, a giant glowing metronome swinging behind them."
+    },
+    {
+      "id": "SOFA-137",
+      "name": "Encore Conductor, Baton of the Night Stage",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). An elegant conductor in a star-trimmed tailcoat raising a baton that trails ribbons of pink light, facing an unseen orchestra on a terrace stage under a ringed planet."
+    },
+    {
+      "id": "SOFA-138",
+      "name": "Ballad of the Long Road",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). Still life of a worn guitar case covered in travel stickers of planets, waiting at a lonely sky-tram stop at dawn, a star road winding away, small notes of light drifting from the case."
+    },
+    {
+      "id": "SOFA-139",
+      "name": "Bramble Hedgehog, Quill of the Mossway",
+      "domain": "Nature",
+      "prompt": "Domain accent: lime-gold and moss green (#C4EB6A). A small hedgehog whose quills are bramble thorns tipped with tiny blossoms, curled on a mossy stone path of a sky garden lit by lanterns."
+    },
+    {
+      "id": "SOFA-140",
+      "name": "Puddle Sprite, Rain-Barrel Wisp",
+      "domain": "Nature",
+      "prompt": "Domain accent: lime-gold and moss green (#C4EB6A). A translucent water sprite rising out of an old rain barrel in a star-port garden, droplets orbiting her like little moons, the night sky reflected in her body."
+    },
+    {
+      "id": "SOFA-141",
+      "name": "Old Willow Ferryman, Keeper of the Quiet Ford",
+      "domain": "Nature",
+      "prompt": "Domain accent: lime-gold and moss green (#C4EB6A). An old ferryman whose hair and cloak are drooping willow branches, poling a small wooden boat across a calm river of starlight on a small planet, fishing glowing memories out of the water."
+    },
+    {
+      "id": "SOFA-142",
+      "name": "Sporecap Elder, Voice of the Mycelium",
+      "domain": "Nature",
+      "prompt": "Domain accent: lime-gold and moss green (#C4EB6A). A wise elder with a broad mushroom-cap hat sitting cross-legged on a forest floor of a small planet, glowing mycelium threads spreading beneath the soil like a star map."
+    },
+    {
+      "id": "SOFA-143",
+      "name": "Wisteria, Duchess of the Canopy",
+      "domain": "Nature",
+      "prompt": "Domain accent: lime-gold and moss green (#C4EB6A). A graceful noblewoman whose gown cascades into hanging purple wisteria blossoms, standing on an old balustrade of a sky garden above a star-port lane."
+    },
+    {
+      "id": "SOFA-144",
+      "name": "Return to Soil",
+      "domain": "Nature",
+      "prompt": "Domain accent: lime-gold and moss green (#C4EB6A). Still life of a fallen autumn leaf resting on dark soil with a tiny green sprout rising from beneath it, warm starlight filtering down."
+    },
+    {
+      "id": "SOFA-145",
+      "name": "Spring Comes Back",
+      "domain": "Nature",
+      "prompt": "Domain accent: lime-gold and moss green (#C4EB6A). A cracked star-port street at dawn bursting with blossoming trees and wildflowers, petals swirling in the first warm wind of spring, sky ships overhead."
+    },
+    {
+      "id": "SOFA-146",
+      "name": "Wayfinder's Lantern, Light of the Mossway",
+      "domain": "Nature",
+      "prompt": "Domain accent: lime-gold and moss green (#C4EB6A). Still life of a weathered brass lantern with a star-compass cap hanging by a wooden door on a moss-covered sky-garden path, its lime-gold light spilling into the mist."
+    }
+  ]
+}

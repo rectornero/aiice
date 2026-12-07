@@ -1,0 +1,290 @@
+{
+  "model": "gpt-image-2",
+  "size": "1024x1536",
+  "note": "Starchasers-style remake of set 1 (Nero's original Figma art). Each prompt keeps the card's identity cues (hair, instrument, element) from the original art. ChatGPT loop: send STYLE once, then 'Next image, same style rules. <prompt>'.",
+  "style": "Full-bleed portrait trading card illustration, no text, no letters, no logo, no border, no frame. High-resolution pixel-art anime in the look of Contrary Quest: Starchasers: bold dark outlines, clean cel shading, violet-plum starry night palette (#1a1145 to #3a1e4a) with gold trims and highlights (#E8B85A), star, crescent and compass motifs, space-voyager costumes. Settings are star ports, sky gardens, orbit shrines and small planets, never a modern city. Mature and elegant rather than cute, adult proportions for people. Main subject in the upper two thirds, readable as a silhouette at small size; the bottom fifth is calmer and darker so a name bar can sit over it. Mood: wonder and discovery, never violence, blood or gore.",
+  "items": [
+    {
+      "id": "SOFA-001",
+      "name": "Aqua Beat, Drumming Mermaid",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A cheerful blue-haired mermaid drummer playing a set of shell-and-brass drums on a rock in a star-port lagoon, fish of light leaping around her, splashes glittering like stars. Keep: blue hair, mermaid tail, drums."
+    },
+    {
+      "id": "SOFA-002",
+      "name": "Sparkle Keys, Radiant Pianist",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A young woman with long silver hair in a white and pale-blue gown at a grand piano on a glass balcony of an orbit station, tiny stars rising from the keys. Keep: silver hair, white-blue dress, grand piano."
+    },
+    {
+      "id": "SOFA-003",
+      "name": "Earthy Strums, Nature-Loving Guitarist",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A gentle brown-haired woman in a wide straw hat crowned with orange flowers, strumming an acoustic guitar in a sky garden, small woodland animals gathered at her feet. Keep: brown hair, flowered straw hat, guitar, animals."
+    },
+    {
+      "id": "SOFA-004",
+      "name": "Breezy Strings, Whirling Violinist",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A young woman in a teal brimmed hat with flowers, playing the violin while spinning on a mossy terrace of a small green planet, leaves whirling around her in the breeze. Keep: teal flowered hat, violin, wind and leaves."
+    },
+    {
+      "id": "SOFA-005",
+      "name": "Blazing Melody, Fiery Songbird",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A red-haired singer in a flame-red ruffled dress, one hand reaching out to the viewer, singing on a star-port rooftop stage, sparks and ember birds swirling around her. Keep: red hair, red dress, fire, songbird energy."
+    },
+    {
+      "id": "SOFA-006",
+      "name": "Terra Harmonia, Earthbound Pianist",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A drowsy pianist with long green hair and a crown of leaves, playing a piano overgrown with moss and vines inside a glass greenhouse dome among the stars. Keep: green hair, leaf crown, piano, sleepy calm."
+    },
+    {
+      "id": "SOFA-007",
+      "name": "Luminelle, Radiant Songstress",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A golden-haired songstress singing into a brass standing microphone, eyes closed, surrounded by butterflies of golden light, a warm star-port concert hall behind her. Keep: gold hair, microphone, light butterflies."
+    },
+    {
+      "id": "SOFA-008",
+      "name": "Aqua Serenade, Seraphic Violinist",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A serene woman with flowing silver-blue hair playing the violin with eyes closed, floating above a sea of soft waves and white birds under a ringed planet. Keep: silver-blue hair, violin, waves, white birds."
+    },
+    {
+      "id": "SOFA-009",
+      "name": "Zephyr Melody, Whirlwind Guitarist",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A white-haired young man playing an electric guitar on a sky-ship deck, a whirlwind of wind and white birds spiralling up around him toward the stars. Keep: white hair, guitar, wind and birds."
+    },
+    {
+      "id": "SOFA-010",
+      "name": "Pyrothump, Inferno Drummer",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A dark-skinned drummer with a broad grin pounding a huge war drum on a star-port stage, flames bursting from each beat in arcs of orange and gold. Keep: big drum, fire, joyful energy."
+    },
+    {
+      "id": "SOFA-011",
+      "name": "Rhythmic Inferno, Flametongue Bassist",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A red-haired bassist with a wild grin playing a bass guitar wreathed in flames, leaning back mid-riff on a stage at the edge of a small volcanic planet. Keep: red hair, bass guitar, flames."
+    },
+    {
+      "id": "SOFA-012",
+      "name": "Volt Strummer, Thunderblade Idol",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A long-haired blond idol in a red voyager jacket shredding an electric guitar shaped like a blade, arcs of lightning crackling around him, a stormy star sky. Keep: blond long hair, red jacket, guitar, lightning."
+    },
+    {
+      "id": "SOFA-013",
+      "name": "Dante Shadowstrike, Enigmatic Idol",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A pale man with white hair in a black long coat playing a black grand piano alone in a dark orbit chapel, a single violet spotlight, his face half in shadow. Keep: white hair, black coat, black grand piano, solitude."
+    },
+    {
+      "id": "SOFA-014",
+      "name": "Frost Melodist, Virtuoso of Ice",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A young man with spiky white hair playing the violin, frost blooming from each stroke into crystal shards and snowflakes, an icy moon behind him. Keep: spiky white hair, violin, ice."
+    },
+    {
+      "id": "SOFA-015",
+      "name": "Axel Ironheart, Metal Maestro",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A broad-shouldered musician in dark steel-and-gold armour plates playing a heavy ornate saxophone, molten gold light in the metal, a forge-like stage. Keep: saxophone, metal armour, gold."
+    },
+    {
+      "id": "SOFA-016",
+      "name": "Melodic Sage, Li Wei Feng",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A calm dark-haired man in green-and-gold robes playing a bamboo flute in a bamboo grove on a terrace of a small planet, fireflies and stars between the stalks. Keep: dark hair, bamboo flute, bamboo forest."
+    },
+    {
+      "id": "SOFA-017",
+      "name": "Enchanting Druid, Lucien Songweaver",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A smiling man in a wide blue brimmed hat and blue cloak playing a lute in a lush sky garden, blue birds perched on the instrument and his shoulders. Keep: blue hat, lute, blue birds, greenery."
+    },
+    {
+      "id": "SOFA-018",
+      "name": "Letitia, The Forest Sprite",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A black-haired woman in a simple white dress playing a small guitar while sitting on a tree stump in a sunlit sky-garden forest, little creatures listening in the beams of light. Keep: black hair, white dress, guitar, forest light."
+    },
+    {
+      "id": "SOFA-019",
+      "name": "Pyroblast, Heaven's Drummer",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). An orange-haired young woman with fiery red wings playing a drum kit on a high stage above the clouds, feathers of flame scattering. Keep: orange hair, red flame wings, drums."
+    },
+    {
+      "id": "SOFA-020",
+      "name": "Luna Harmonia, The Lost Idol",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A pale silver-haired woman in a flowing white gown playing a crystal harp, half transparent like a memory, under a huge pale moon in a quiet orbit chapel. Keep: silver hair, harp, moon, ghostly softness."
+    },
+    {
+      "id": "SOFA-096",
+      "name": "Camelia Nightshade, Forlorn Voice",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A blonde singer in a dark gothic voyager gown with a crown of black camellias, singing into a vintage microphone to a crowd of tiny star-lights, butterflies dissolving around her. Keep: blonde hair, dark gown, microphone, butterflies, farewell mood."
+    },
+    {
+      "id": "SOFA-021",
+      "name": "Familiar Hiroshi, Enigmatic Cat Magician",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A white cat magician in a tall hat and star-embroidered robes, sitting cross-legged on a glowing magic circle, a small wand raised, constellations swirling around. Keep: white cat, magician hat and robes, glowing circle."
+    },
+    {
+      "id": "SOFA-022",
+      "name": "Familiar Kuro, Infernal Devil Hound",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A black hound with small curved horns and ember-red eyes standing guard before an eclipsed moon on a dark star-port pier, ominous but loyal, no blood. Keep: black horned hound, red eyes, eclipse."
+    },
+    {
+      "id": "SOFA-023",
+      "name": "Familiar Ryuji, Celestial Star Dragon",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A small white-and-gold star dragon coiled among floating paper lanterns, its scales sparkling like a constellation, looking up warmly. Keep: white-gold dragon, lanterns, starlight."
+    },
+    {
+      "id": "SOFA-024",
+      "name": "Familiar Raiden, Thundering Tower Raven",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A violet raven knight with a small sword perched atop a dark tower spire, feathers crackling with violet lightning, falling stars behind. Keep: purple raven, sword, tower, thunder."
+    },
+    {
+      "id": "SOFA-025",
+      "name": "Familiar Takeshi, Majestic Emperor Lion",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A majestic red-maned lion wearing a gold imperial collar, seated on the steps of an orbit shrine, smaller lion cubs around him like a court. Keep: red-gold lion, imperial look."
+    },
+    {
+      "id": "SOFA-026",
+      "name": "Kazuki Amagiri, Magister Magician",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A sharp-eyed magician in a wide-brimmed black hat and black-and-gold layered robes, holding a glowing card between two fingers, a red moon and shrine lanterns behind. Keep: wide black hat, black-gold robes, red moon."
+    },
+    {
+      "id": "SOFA-027",
+      "name": "Kurogane Ikazuchi, Devil's Adept",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A woman in a red oni half-mask and crimson-and-black robes, holding two folding fans, red spider lilies swirling around her on an orbit shrine terrace. Keep: red oni mask, fans, red flowers. No blood."
+    },
+    {
+      "id": "SOFA-028",
+      "name": "Hikari Mizuki, Blessed by the Star",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A priestess in light armoured robes sitting on a high ledge looking over a twilight star port, a bright star shining above her head like a blessing. Keep: overlook of a city-port at dusk, guiding star."
+    },
+    {
+      "id": "SOFA-029",
+      "name": "Noboru Amano, Fallen Tower Samurai",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A lone samurai in dark lacquered voyager armour standing before a tall pagoda-tower under a huge full moon on a small planet, cherry petals drifting. Keep: samurai, pagoda tower, full moon."
+    },
+    {
+      "id": "SOFA-030",
+      "name": "Seiji Tenno, The Samurai Emperor",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A proud samurai emperor in red-and-gold lacquered armour with a crested helm, banner of a star crest behind him, standing guard before his people's star port. Keep: red armour, crested helm, protector stance."
+    },
+    {
+      "id": "SOFA-097",
+      "name": "Prima, Keeper of Fate",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A tiny robed figure walking toward a colossal shining tower on a mountain of a small planet, an hourglass of starlight above the tower, a sea of clouds and stars. Keep: lone keeper, tower on a mountain, vast starry sky."
+    },
+    {
+      "id": "SOFA-041",
+      "name": "Rhapsody of Courage",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A burst of warm orange and gold musical ribbons and notes erupting like a sunrise over a star-port horizon, sparks rising. Keep: fiery music swirl, sunrise."
+    },
+    {
+      "id": "SOFA-042",
+      "name": "Symphony of Illusion",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). Violet and pink arcs of sound bending the sky into mirage rings over a quiet sea, a dreamlike city of light reflected but not really there. Keep: violet arcs, illusion."
+    },
+    {
+      "id": "SOFA-043",
+      "name": "Harmony of Healing",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A heart-shaped halo of soft pink light glowing inside an orbit chapel dome, musical notes drifting down like snow onto empty pews. Keep: heart of light, dome, gentle glow."
+    },
+    {
+      "id": "SOFA-044",
+      "name": "Crescendo of Chaos",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). An explosion of colour, notes and shards of light bursting from a single point in space, red, cyan and gold streaks flying outward. Keep: colour explosion."
+    },
+    {
+      "id": "SOFA-045",
+      "name": "Forgotten Voice: Aria",
+      "domain": "Music",
+      "prompt": "Domain accent: warm pink spotlight glow (#FF8AC6). A lone girl's silhouette standing inside a bubble of light on a reflecting pool under a violet sky, a faint microphone stand beside her, small lights rising. Keep: lone silhouette, light bubble, violet sky."
+    },
+    {
+      "id": "SOFA-046",
+      "name": "Sakura Blossom Call",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). An ornate scroll wrapped in cherry blossoms unrolling in mid-air, petals and a soft call of violet light spilling out over an orbit shrine. Keep: scroll, sakura."
+    },
+    {
+      "id": "SOFA-047",
+      "name": "Crimson Vengeance",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A red-and-gold lacquered scroll on a dark table, its seal breaking with a flare of crimson starfire and smoke curling into a phoenix shape. Keep: red scroll, burning resolve. No blood."
+    },
+    {
+      "id": "SOFA-048",
+      "name": "Clear Skies Knowledge",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A white and navy scroll resting on a brass stand on an observatory balcony, a perfectly clear starry sky above, faint constellation lines drawn from the scroll to the stars. Keep: white scroll, clear sky."
+    },
+    {
+      "id": "SOFA-049",
+      "name": "Storm Dragon Roar",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A scroll unrolling as a silver storm dragon roars out of it in a spiral of wind and lightning, clouds churning around. Keep: scroll, storm dragon."
+    },
+    {
+      "id": "SOFA-050",
+      "name": "The Way of the Sword",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). A lone swordsman standing calm on a cliff before a colossal red star dragon rising from a sea of clouds, his sword lowered, wind in his coat. Keep: lone swordsman, red dragon. Resolve, not violence."
+    },
+    {
+      "id": "SOFA-056",
+      "name": "Magician Blade, Fate's Edge",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). Still life of a slender violet-steel katana floating among swirling violet mist and pink petals, star sigils glowing along the blade. Keep: violet katana, mist."
+    },
+    {
+      "id": "SOFA-057",
+      "name": "Fallen's Shield, Impenetrable Doom",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). Still life of a tall grey tower shield engraved with a fallen tower crest, standing alone on a stone dais under falling stars. Keep: tall grey tower shield."
+    },
+    {
+      "id": "SOFA-058",
+      "name": "Star's Reach, Midnight Longbow",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). Still life of a crescent-shaped midnight longbow with a string of starlight, floating against a deep night sky, one arrow of light nocked. Keep: crescent longbow, night."
+    },
+    {
+      "id": "SOFA-059",
+      "name": "Ruler's Insignia, Helm of the Emperor",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). Still life of a red-lacquered imperial helm with gold lion crest on a cushion in an orbit shrine, a red circular banner behind. Keep: red helm, imperial crest."
+    },
+    {
+      "id": "SOFA-060",
+      "name": "Devil Drinker, Cursed Edge",
+      "domain": "Fate",
+      "prompt": "Domain accent: soft violet starfire (#B9A4FF). Still life of a curved crimson blade with a black hilt resting on dark stone, red mist curling off the edge, ominous but clean, no blood. Keep: crimson curved blade, cursed aura."
+    }
+  ]
+}

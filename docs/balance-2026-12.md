@@ -104,6 +104,36 @@ Umbra sure 3, Lady Nocturne sure 3; main deck: Familiar Raiden → Familiar Kuro
 
 Stock decks after all three Scape changes (19,800 games): every deck between 44% and 58%; Nature 53%, Music 51%, Fate 47%.
 
+## Re-checked under rules v0.5 (2026-12-07, after PR 24 merged)
+
+Rules v0.5 (flip each card once, zero flips take the sure hit, timeless needs a face-down Value) landed on `main` after the
+numbers above. This branch was merged with `main`; the Observatory now has one knob, `RULES.observatoryDareFlips` (1),
+which replaces `SCAPE_TUNING.stargazeDare`. Flip caps (`flipCap`, `extraFlipsInCap`) stay off.
+
+Stock decks, 19,800 games (300 a pairing): **every deck between 45% and 58%**, the same band as before.
+
+| Deck | First pass (before the Scape changes) | Now, v0.5 |
+|---|---|---|
+| Nature: Rootwall | 52% | 58% |
+| Nature: Sprout Swarm | 54% | 56% |
+| Music: Encore | 52% | 53% |
+| Music: Starport Duets | 52% | 52% |
+| Fate (starter) | 58% | 50% |
+| Nature (starter) | 44% | 50% |
+| Music (starter) | 47% | 49% |
+| Fate: Night Fleet | 53% | 49% |
+| Nature: Evergreen | 45% | 46% |
+| Fate: The Moonless Court | 45% | 46% |
+| Fate: Star Gamblers | 53% | 46% |
+| Music: Choir of the Long Night | 46% | 45% |
+
+By Domain: Nature 52%, Music 50%, Fate 48%. Going first wins 47%; games last 16.1 turns (14.5 before: no card flips twice
+in a fight, so fights are a little smaller). Worst matchup: Choir against Rootwall, 27/73.
+
+Dream Draft with the game modes PR (26) on top, 6,400 bot-drafted games (12,800 decks), by lead Domain:
+**Fate 52%, Nature 49%, Music 47%** (was 54 / 47 / 43). Music still trails, but by 5 points, no longer 11; no card was
+changed for it. The weakest pair is Music+Fate (46%), the strongest Fate+Nature (54%).
+
 ## Checked and left alone
 
 - Flip caps (`RULES.flipCap`, `RULES.extraFlipsInCap`, off): no effect worth a new rule.

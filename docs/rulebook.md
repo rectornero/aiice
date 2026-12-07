@@ -224,7 +224,7 @@ The app had to pick these where the rulebook is silent (Self-iteration thread, 2
 - Instant Words: the app plays Whispers only in the fight window (section 12), but section 7 says "any time". Which one stays is Nero's call.
 - The Scape: the rest of its rules, and its perks card by card.
 - Domains per deck (1 or 2).
-- Balance (for the balance threads, rules lab 2026-12-07): going first wins about 45%. Fate wins about 70% across the starter pairings with the Dare on, and about 59% with it off. The Observatory's 2-card Dare accounts for about 10 points of that (62% with a 1-card Dare). Details in [rules-lab.md](rules-lab.md).
+- Balance (for the balance threads, rules lab 2026-12-07): going first wins about 45%. Fate wins about 70% across the starter pairings with the Dare on, and about 59% with it off. The Observatory's 2-card Dare accounts for about 10 points of that (62% with a 1-card Dare). Details in [rules-lab.md](rules-lab.md). Since then the balance pass made the Observatory's Dare flip 1 card (it draws 1 when the Dare wins) and set the 20-star budget; under v0.5 every stock deck wins 45 to 58% ([balance-2026-12.md](balance-2026-12.md)).
 - Solved by the lab: games now reach the Heart in about 98% of decided games and last about 13 turns. The winner keeps about 3.3 of 5 Values face down. Touch and laid-bare Stories cause about half of the hits that end a game.
 
 ## Changes in v0.4 (2026-12-04)

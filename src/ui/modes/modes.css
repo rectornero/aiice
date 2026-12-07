@@ -1,0 +1,57 @@
+/* Game modes: Rival Road, Dream Draft, and the modes panel on the menu. Uses the Contrary Cards theme variables. */
+
+.modes.wide { max-width: 860px; }
+.modes .grow { flex: 1; }
+.modes .center { text-align: center; align-items: center; }
+.nowrap { white-space: nowrap; }
+
+/* ---- menu panel ---- */
+.mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mode-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 14px; min-height: 76px; }
+.mode-tile b { font-family: var(--title); font-size: 16px; letter-spacing: .02em; }
+.mode-tile span { color: var(--muted); font-size: 12px; }
+.mode-tile .mode-badge { color: var(--gold); font-family: var(--title); }
+@media (max-width: 420px) { .mode-grid { grid-template-columns: 1fr; } }
+
+/* ---- Rival Road ---- */
+.road-total { font-family: var(--title); color: var(--gold); }
+.road { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; counter-reset: stop; }
+@media (max-width: 480px) { .road { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.road-stop {
+  width: 100%; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line-soft); border-radius: 10px; padding: 8px 10px; cursor: pointer; font: inherit; text-align: left;
+}
+.road-stop:hover { border-color: var(--gold); }
+.road-stop.on { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(232, 196, 106, .18); background: var(--panel2); }
+.road-stop.locked { opacity: .55; }
+.road-stop.beaten .road-num { background: var(--gold); color: var(--ink); }
+.road-num { grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--title); font-weight: 700; border: 1px solid var(--gold); color: var(--gold); }
+.road-name { font-family: var(--title); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.road-stars { font-size: 12px; color: var(--gold); letter-spacing: 1px; }
+
+.rival h3 { margin: 0; }
+.rival-hello { font-style: italic; color: var(--gold-hi); margin: 0; }
+.rival-deck { display: flex; gap: 14px; align-items: center; }
+.rival-fan { display: flex; }
+.rival-fan .card { width: 74px; }
+.rival-fan .card + .card { margin-left: -26px; }
+.rival-fan .card:nth-child(1) { transform: rotate(-6deg); }
+.rival-fan .card:nth-child(3) { transform: rotate(6deg); }
+
+.finale-note { font-style: italic; color: var(--gold-hi); max-width: 34ch; }
+
+/* ---- Dream Draft ---- */
+.offer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2vw, 20px); }
+.offer-card { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.offer-card .offer-text { max-width: 240px; line-height: 1.35; }
+.offer-card .card.md { width: min(100%, 240px); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.offer-card .card:hover, .offer-card .card:focus-visible { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--gold), 0 12px 30px rgba(0, 0, 0, .45); outline: none; }
+.draft-sum b { color: var(--gold); font-family: var(--title); }
+.strip { display: flex; flex-direction: column; gap: 4px; }
+.strip-cards { display: flex; flex-wrap: wrap; gap: 4px; }
+.strip-cards .card { width: 44px; }
+.run-dots { display: flex; justify-content: center; gap: 12px; }
+.run-dots .dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); font-family: var(--title); color: var(--muted); }
+.run-dots .dot.next { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 0 3px rgba(232, 196, 106, .15); }
+.run-dots .dot.won { background: var(--heart); border-color: var(--heart); color: #fff; }
+.run-dots .dot.lost { background: var(--panel2); color: var(--muted); }

@@ -461,7 +461,8 @@ function goodAttacks(s: GameState, p: PlayerIdx): Action[] {
   return cands.sort((x, y) => y.v - x.v).map((x) => x.a)
 }
 
-function* normalCandidates(s: GameState, p: PlayerIdx): Generator<Action> {
+/** The normal bot's ranked ideas, best first (not all legal: callers check them with reduce). The hard bot compares the first few. */
+export function* normalCandidates(s: GameState, p: PlayerIdx): Generator<Action> {
   const ch = s.choices[0]
   if (ch) {
     yield* choiceCandidates(s, ch, smartPicks(s, ch))

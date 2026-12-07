@@ -43,9 +43,9 @@ Each player has one **Scape**: a landscape card that sits face up beside your Me
 
 | Scape | Domain | Always | Awakened (3+ Values revealed) |
 |---|---|---|---|
-| **The Last Encore** | Music | When your Chant completes, draw 1. | Your Entities are **brave**. |
-| **Observatory of Falling Stars** | Fate | When you **Dare** (section 9), flip 2 cards instead of 1. | Your Entities are **fated**. |
-| **The Rooted Grove** | Nature | Your Entities with a told Chapter under them are **charming**. | Your sure hits get **+1**. |
+| **The Last Encore** | Music | When your Chant completes, draw 1. | Your Entities are **brave** and **charming**. |
+| **Observatory of Falling Stars** | Fate | When your **Dare** (section 9) wins its fight, draw 1. | Your Entities are **fated**. |
+| **The Rooted Grove** | Nature | Your Entities with a told Chapter under them are **charming**. | Your sure hits get **+1** and your Entities are **charming**. |
 
 Names and art are drafts (the art is being painted). Scape traits count toward the +3 bonus cap like any bonus; the Grove's +1 is part of the sure hit itself.
 
@@ -184,6 +184,7 @@ Decided with Nero (2026-10-22), built from Harmonic Drums ("equip a Music Entity
 - Starter decks: **20 main cards** (about 15 Entities, 3 or 4 Words and up to 2 Relics) plus a 10-card Subconscious.
 - **Deck building** (Nero, 2026-10-22): **30 cards**, at most **2 copies** of any card: a **20-card main deck** plus a **10-card Subconscious**. Which cards go in the Subconscious is a deck-building choice, fixed before the game (Nero, 2026-10-22). Your 5 Values are chosen from the main deck at setup. Domains per deck: leaning **1** **[to confirm]**. The card pool will grow, so it doesn't limit these rules.
 - **5 Heart-marked cards** per deck (Nero, 2026-10-22).
+- **Star budget** (Nero, 2026-12-07): the 20-card main deck holds at most **20 stars** in all (1 a card on average). Stars only score when a card is flipped, so they are the price of a card: a 2-star card has to be paid for with a 0-star one. The Subconscious has no budget. Why: in 20,000+ simulated games a deck of 2-star commons won 94% of its games. Balance report: `docs/balance-2026-12.md`.
 
 ## 12. Rulings and timing (v0.5) **[ruling]**
 Answers for the moments the sections above don't settle. The app plays all of them.
@@ -223,7 +224,7 @@ The app had to pick these where the rulebook is silent (Self-iteration thread, 2
 - Instant Words: the app plays Whispers only in the fight window (section 12), but section 7 says "any time". Which one stays is Nero's call.
 - The Scape: the rest of its rules, and its perks card by card.
 - Domains per deck (1 or 2).
-- Balance (for the balance threads, rules lab 2026-12-07): going first wins about 45%. Fate wins about 70% across the starter pairings with the Dare on, and about 59% with it off. The Observatory's 2-card Dare accounts for about 10 points of that (62% with a 1-card Dare). Details in [rules-lab.md](rules-lab.md).
+- Balance (for the balance threads, rules lab 2026-12-07): going first wins about 45%. Fate wins about 70% across the starter pairings with the Dare on, and about 59% with it off. The Observatory's 2-card Dare accounts for about 10 points of that (62% with a 1-card Dare). Details in [rules-lab.md](rules-lab.md). Since then the balance pass made the Observatory's Dare flip 1 card (it draws 1 when the Dare wins) and set the 20-star budget; under v0.5 every stock deck wins 45 to 58% ([balance-2026-12.md](balance-2026-12.md)).
 - Solved by the lab: games now reach the Heart in about 98% of decided games and last about 13 turns. The winner keeps about 3.3 of 5 Values face down. Touch and laid-bare Stories cause about half of the hits that end a game.
 
 ## Changes in v0.4 (2026-12-04)

@@ -54,10 +54,10 @@ describe('launch decks', () => {
 })
 
 describe('launch wave: Fate', () => {
-  it('Familiar Kitsu gains fated and flips 3', () => {
+  it('Familiar Kitsu gains fated and flips 2 (balance 2026-12-07: Fate 1)', () => {
     const s = imagine(table({ hand: [['SOFA-122'], []] }), 'SOFA-122')
     expect(hasTrait(s, on(s, 'SOFA-122'), 'fated')).toBe(true)
-    expect(flipsFor(s, top(storyOf(s, on(s, 'SOFA-122'))))).toBe(3)
+    expect(flipsFor(s, top(storyOf(s, on(s, 'SOFA-122'))))).toBe(2)
   })
   it('Familiar Sora draws 1, then forgets 1 card', () => {
     let s = imagine(table({ hand: [['SOFA-121', 'SOFA-024'], []], memories: [['SOFA-025'], []] }), 'SOFA-121')

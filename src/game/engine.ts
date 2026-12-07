@@ -18,7 +18,7 @@ import {
   activate, afterFight, offerChangeOfValues, computeField, activationBlocked, continueBlocked, destroy, echo, endOfTurn, enter, equipped, forgotten, isFightAbility, resolveChoice, specialStart, storedTraits, whisper, type FieldEntity,
   situationalFlips, situationalParts,
 } from './effects'
-import { dareFlips, scapeAlways, scapeFor, scapeOf, scapeSureBonus } from './scapes'
+import { dareFlips, SCAPE_TUNING, scapeAlways, scapeFor, scapeOf, scapeSureBonus } from './scapes'
 
 export type PlayerIdx = 0 | 1
 export type FightMode = 'sure' | 'flip'
@@ -98,6 +98,10 @@ export const RULES = {
   scapes: true,
   /** Scapes awaken while at least this many of their owner's Values are revealed. */
   scapeAwakenAt: 3,
+  /** Tested 2026-12-07, off: barely moved the balance. A fighter flips at most this many cards before Surges and Dares (0 = no cap). */
+  flipCap: 0,
+  /** Tested 2026-12-07, off: extra flips (fated, Rook Fortuna, Lucky Mika, Words) above the printed Fate count toward the bonus cap. */
+  extraFlipsInCap: false,
   /** Rules thread (2026-12-07): "reveal 1 of your Values instead" (timeless, Kurogane) works only while its owner has a
    *  face-down Value left; with none, the Entity is told as usual (before, it reached their Heart and lost the game). */
   insteadNeedsValue: true,
@@ -106,8 +110,9 @@ export const RULES = {
   flipEachCardOnce: true,
   /** Rules thread candidate: a fighter may Dare when tied (false: only when behind). */
   dareOnTie: true,
-  /** Rules thread candidate: cards one Dare flips with the Observatory of Falling Stars. */
-  observatoryDareFlips: 2,
+  /** Cards one Dare flips with the Observatory of Falling Stars. Was 2; 1 since the balance pass (Nero's pick,
+   *  2026-12-07): the Observatory now draws 1 when its Dare wins instead. */
+  observatoryDareFlips: 1,
   /** Rules thread (2026-12-07): an Entity that would flip 0 cards (starless on Fate 1) takes its sure hit. */
   zeroFlipsTakeSure: true,
 }
@@ -1211,7 +1216,7 @@ const maxSurge = () => (RULES.flipEachCardOnce ? Infinity : 5)
 function fightSide(s: GameState, player: PlayerIdx, c: CardInst, mode: FightMode, role: 'attacker' | 'defender'): FightSide {
   const bonus = fightBonus(s, c.uid, role)
   const parts = bonusParts(s, c.uid, role)
-  const flips = flipsFor(s, c) + situationalFlips(s, c.uid, role) + (role === 'defender' ? RULES.defenseExtraFlips : 0)
+  let flips = flipsFor(s, c) + situationalFlips(s, c.uid, role) + (role === 'defender' ? RULES.defenseExtraFlips : 0)
   // Rules thread (2026-12-07): with nothing to flip, an Entity takes its sure hit
   if (mode === 'flip' && flips <= 0 && RULES.zeroFlipsTakeSure) {
     log(s, `${cardName(card(c))} has no card to flip: it takes its sure hit.`)
@@ -1221,6 +1226,8 @@ function fightSide(s: GameState, player: PlayerIdx, c: CardInst, mode: FightMode
     const base = sureOf(s, c)
     return { player, card: c, mode, base, bonus, parts, flips: 0, flipped: [], total: base + bonus }
   }
+  if (RULES.flipCap) flips = Math.min(flips, RULES.flipCap)
+  if (RULES.extraFlipsInCap && RULES.bonusCap) flips = Math.min(flips, card(c).fate + Math.max(0, RULES.bonusCap - Math.max(0, bonus)))
   const seen = RULES.flipEachCardOnce ? new Set<string>() : undefined
   const flipped = flipCards(s, player, flips, seen)
   // ⚡ Surge: each Surge card flipped makes you flip one more
@@ -1369,6 +1376,12 @@ function resolveFight(s: GameState) {
     x.paid = true
     log(s, `${s.players[x.player].name} dared and didn't win: they open up.`)
     loseEssence(s, x.player, 1, 'the Dare', undefined, true)
+  }
+  // Observatory of Falling Stars (balance candidate): a Dare that wins its fight draws 1
+  if (SCAPE_TUNING.stargazeDraw) for (const [x, role] of [[attacker, 'attacker'], [defender, 'defender']] as const) {
+    if (!x.dared || outcome !== role || s.winner !== null || !scapeAlways(s, x.player, 'stargaze')) continue
+    log(s, `${s.players[x.player].name}'s Dare paid off: the Observatory draws 1.`)
+    drawOne(s, x.player)
   }
   if (loser && RULES.fightLossCostsEssence && s.winner === null) {
     log(s, `${s.players[loser.player].name} lost the fight: they take a hit.`)

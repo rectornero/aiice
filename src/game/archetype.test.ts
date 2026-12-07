@@ -38,17 +38,19 @@ function fight(s: GameState, attacker: string, defender: string) {
   return s
 }
 
+// the Moonless Court trades two Words for Seiji Tenno and Prima (balance pass 2026-12-07)
+const CURVES: Record<string, number[]> = { 'fate-moonless': [8, 7, 2] }
 const WAVE_DECKS = ['music-duets', 'music-choir', 'fate-gamblers', 'fate-moonless', 'nature-sprouts', 'nature-rootwall']
 
 describe('Archetype wave decks', () => {
   for (const id of WAVE_DECKS) {
-    it(`${id} is 20 + 10 cards of one Domain, 5 Hearts, curve 8/6/1`, () => {
+    it(`${id} is 20 + 10 cards of one Domain, 5 Hearts, curve ${(CURVES[id] ?? [8, 6, 1]).join('/')}`, () => {
       const d = STARTER_DECKS[id]
       expect(validateDeck(d.cards, d.subconscious)).toMatchObject({ ok: true, problems: [] })
       expect(d.cards.filter((c) => CARD_BY_ID[c].heart)).toHaveLength(5)
       expect(new Set([...d.cards, ...d.subconscious!].map((c) => CARD_BY_ID[c].domain)).size).toBe(1)
       const ch = (k: number) => d.cards.filter((c) => CARD_BY_ID[c].type === 'Entity' && CARD_BY_ID[c].chapter === k).length
-      expect([ch(1), ch(2), ch(3)]).toEqual([8, 6, 1])
+      expect([ch(1), ch(2), ch(3)]).toEqual(CURVES[id] ?? [8, 6, 1])
     })
   }
   it('adds no Eclipse cards: every Domain still has 3', () => {
@@ -91,7 +93,7 @@ describe('Fate: Star Gamblers and the Moonless Court', () => {
     expect(situationalFlips(s, on(s, 'SOFA-157'), 'defender')).toBe(1)
     expect(situationalFlips(s, on(s, 'SOFA-157'), 'attacker')).toBe(2)
     expect(situationalFlips(s, on(s, 'SOFA-160'), 'defender')).toBe(0)
-    expect(flipsFor(s, { uid: on(s, 'SOFA-157'), cardId: 'SOFA-157' })).toBe(2) // printed Fate only
+    expect(flipsFor(s, { uid: on(s, 'SOFA-157'), cardId: 'SOFA-157' })).toBe(1) // printed Fate only (1 since the 2026-12-07 balance)
   })
   it('Shade Vesper and Lady Nocturne get +1 each against a starless foe', () => {
     const t = table({ field: [['SOFA-163', 'SOFA-165'], ['SOFA-001']] })

@@ -5,6 +5,7 @@
 > v0.3 (2026-10-22) folds in the Self-iteration rules v2, approved by Nero. See "Changes from v0.2" at the end.
 > v0.4 (2026-12-04, Mechanics thread) adds two rules to make the game more fun: **the Dare** (section 9) and **Scapes** (section 2b). Nero kept both (2026-12-04). See "Changes in v0.4" at the end.
 > v0.5 (2026-12-07, Rules thread) settles edge cases, tested in a **rules lab** (bot-vs-bot games over all three starter-deck pairings, `src/game/rules-lab.test.ts`). New rulings are marked **[ruling]**: the app plays them, each can be switched off, and Nero can overturn any of them. The timing questions are gathered in **section 12**. See "Changes in v0.5" at the end.
+> v0.6 (2026-12-07, Value pick thread): your 5 Values are **split from your opening draw** (section 4b), because choosing them from the whole deck had one obvious answer. **[to confirm]** until Nero picks among the tested options. See "Changes in v0.6" at the end.
 
 ## 1. Overview
 - A card game for 2 players.
@@ -65,7 +66,8 @@ Music, Fate, Nature (first set). Each Domain has two preconstructed decks: a sta
 
 ## 4b. Essence, Values and the Heart
 (Nero, 2026-10-22.) Your **Essence** is the stack; each card in it is a **Value**. Past the 5 Values lies your **Heart**.
-- Your Essence is a stack of **5 face-down Values**. Before the game, each player **chooses 5 cards from their deck** as Values (Nero, 2026-10-22); the rest is shuffled as Memories. With a 20-card main deck, that leaves 15 in Memories.
+- Your Essence is a stack of **5 face-down Values**. At setup each player shuffles their 20-card main deck (the Memories) and **draws 10** (the second player **11**). You **set 5 of them face down as your Values** and keep the rest as your opening hand (v0.6 **[to confirm]**). Every card you hide is a card you don't start with: that's the choice. The other 10 cards (9 for the second player) stay as Memories.
+- Why not choose any 5 of the 20 (v0.5)? Hiding the high-Chapter cards you don't want to draw early, then swapping them back once revealed, was the obvious pick: it beat a random pick by 7 points in 20,000 bot games and pushed the Fate starter to 72%. With the split, no simple rule wins (hide high Chapters, hide 0-star cards, or pick at random: all within 4 points of the bot's careful pick). Details: [values-lab.md](values-lab.md).
 - When an attack **reaches your Essence** (a direct attack, or a Story of yours laid bare), one of your Values is **revealed** (turned face up). You don't lose it: it stays in your stack (Nero, 2026-10-22).
 - From then on, **once per turn, in your Main step,** you can swap a revealed Value with a card in your Thoughts. The card you put in stays **face up** (Nero, 2026-10-22): it can be swapped again later, and it doesn't heal you. Revealed Values never go back face down (Nero, 2026-10-22: Change of Values removed).
 - **The Heart:** with all 5 Values revealed you're still in the game. The next hit reaches your **Heart** and you lose (Nero, 2026-10-22).
@@ -123,7 +125,7 @@ Decided with Nero (2026-10-22), built from Harmonic Drums ("equip a Music Entity
 - **Instant Words** (Nero, 2026-10-22): some Words say in their text that they can be played **outside the Chant**. They don't join the row: their effect happens, then they're forgotten. Working name for the keyword: **Whisper** **[to confirm]**. They can be played **any time**, even on the opponent's turn or during a fight (Nero, 2026-10-22). In set 1 these are Rhapsody of Courage, Symphony of Illusion (its Echo), Crescendo of Chaos, Storm Dragon Roar and The Way of the Sword: their effects happen during a fight.
 
 ## 8. Turn
-**Setup:** set your 10-card **Subconscious** aside face down (built with your deck), choose **5 Values** from your 20-card main deck, shuffle the other 15 as your Memories, and draw **5** cards. The **second player draws 6** (Nero, 2026-10-22): in simulations this brings the first player from about 55% down to 49%.
+**Setup:** set your 10-card **Subconscious** aside face down (built with your deck), shuffle your 20-card main deck as your Memories and draw **10**, then set **5** of them face down as your **Values** and keep the other **5** as your hand (v0.6). The **second player draws 11 and keeps 6** (Nero, 2026-10-22): in simulations this brings the first player from about 55% down to 49%.
 1. **Draw:** draw 1 card (the first player skips it on turn 1). If you imagine **no Entity** at the start of your turn, draw **2** instead.
 2. **Main:** imagine Entities, add up to 1 Word to your Chant, equip Relics, use abilities.
 3. **Fight:** each of your imagined Entities can attack once. Pacifist Entities can't. An Entity can't attack on the turn its Story was started; one that **continued** a Story can. **[ruling]** Keep it: in the lab, without it going first wins only 36% of games and games last 9 turns instead of 13.
@@ -182,7 +184,7 @@ Decided with Nero (2026-10-22), built from Harmonic Drums ("equip a Music Entity
 
 ## 11. Decks
 - Starter decks: **20 main cards** (about 15 Entities, 3 or 4 Words and up to 2 Relics) plus a 10-card Subconscious.
-- **Deck building** (Nero, 2026-10-22): **30 cards**, at most **2 copies** of any card: a **20-card main deck** plus a **10-card Subconscious**. Which cards go in the Subconscious is a deck-building choice, fixed before the game (Nero, 2026-10-22). Your 5 Values are chosen from the main deck at setup. Domains per deck: leaning **1** **[to confirm]**. The card pool will grow, so it doesn't limit these rules.
+- **Deck building** (Nero, 2026-10-22): **30 cards**, at most **2 copies** of any card: a **20-card main deck** plus a **10-card Subconscious**. Which cards go in the Subconscious is a deck-building choice, fixed before the game (Nero, 2026-10-22). Your 5 Values are set from your opening draw (section 4b). Domains per deck: leaning **1** **[to confirm]**. The card pool will grow, so it doesn't limit these rules.
 - **5 Heart-marked cards** per deck (Nero, 2026-10-22).
 - **Star budget** (Nero, 2026-12-07): the 20-card main deck holds at most **20 stars** in all (1 a card on average). Stars only score when a card is flipped, so they are the price of a card: a 2-star card has to be paid for with a 0-star one. The Subconscious has no budget. Why: in 20,000+ simulated games a deck of 2-star commons won 94% of its games. Balance report: `docs/balance-2026-12.md`.
 
@@ -234,6 +236,20 @@ The app had to pick these where the rulebook is silent (Self-iteration thread, 2
 | The Scape was a mock-up | **Scapes**: one home card per player, an always-on perk and an awakened perk at 3+ Values revealed; one per Domain for now | Each deck gets a home and a voice, and the player who is behind gets a visible comeback |
 
 Simulated on 2026-12-07 (rules lab, 1,500 games each): the Dare shortens games from about 14 to 13 turns and lifts Fate from about 59% to 70%. Scapes on their own shift Music down and Nature up.
+
+## Changes in v0.6 (2026-12-07, Value pick thread)
+| v0.5 | v0.6 | Why |
+|---|---|---|
+| Choose any 5 cards of your 20-card deck as Values, then draw 5 (second player 6) | **Draw 10 (second player 11), set 5 face down as Values, keep the rest as your hand** **[to confirm]** | Choosing from the whole deck had one answer: hide the high Chapters. Now every Value you hide is a card you don't start with |
+
+Tested in the values lab (`src/game/values-lab.test.ts`, 63,360 bot games over all 66 pairings of the 12 stock decks). Win rate of a pick against the bot's careful pick:
+
+| Setup | hide high Chapters | hide 0-star cards | random pick | hide Chapter 1s | decks (bot vs bot) |
+|---|---|---|---|---|---|
+| v0.5: choose any 5 of 20 | 53% | 54% | 46% | 32% | 34–72% |
+| **v0.6: draw 10, split 5 / 5** | 47% | 48% | 48% | 27% | 37–61% |
+| Look at the top 8, choose 5 | 54% | 53% | 50% | 44% | 41–56% |
+| Random: top 5 of the deck, no choice | – | – | – | – | 45–60% |
 
 ## Changes in v0.5 (2026-12-07, Rules thread)
 | v0.4 | v0.5 | Why |

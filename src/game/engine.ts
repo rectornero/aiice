@@ -26,6 +26,12 @@ export type FightMode = 'sure' | 'flip'
 export const RULES = {
   startingEssence: 5,
   openingHand: 5,
+  /** How the 5 Values are set at setup when players choose them (Value pick thread, 2026-12-07; app and online games).
+   *  'pick': choose any 5 cards of the main deck (rulebook v0.5; hiding high Chapters was the obvious pick). 'random': the top 5 of the shuffled deck, no choice.
+   *  'split': draw 10 (the second player 11), set 5 of them face down as Values, keep the rest as the opening hand.
+   *  'peek': look at the top `valuesPeek` cards of the shuffled deck and choose 5 of them, the rest go back. */
+  valuesSetup: 'split' as 'pick' | 'random' | 'split' | 'peek',
+  valuesPeek: 8,
   /** V2: 3 Stories (was 5): fits 3 slots per row on a phone and slows down wide-board snowballs. */
   maxStories: 3,
   /** V2: your Chant (a row of green Word cards) holds up to this many Words; the 3rd one completes it. */
@@ -820,6 +826,7 @@ export function newGame(opts: {
     winner: null,
     log: [],
   }
+  const choosing = !!opts.chooseValues && RULES.essenceCards && RULES.valuesSetup !== 'random'
   for (const p of [0, 1] as PlayerIdx[]) {
     const pl = s.players[p]
     const scape = RULES.scapes ? opts.scapes?.[p] ?? scapeFor(opts.decks[p]) : undefined
@@ -830,7 +837,7 @@ export function newGame(opts: {
       pl.extra = (opts.extras?.[p] ?? extraDeckFor(opts.decks[p])).map((cardId) => ({ uid: `c${s.nextUid++}`, cardId }))
       shuffle(s, pl.extra)
     }
-    if (opts.chooseValues && RULES.essenceCards) continue
+    if (choosing) continue
     if (RULES.essenceCards) {
       pl.essenceStack = pl.memories.splice(0, RULES.startingEssence).map((c) => ({ c, up: false }))
       countEssence(pl)
@@ -839,11 +846,26 @@ export function newGame(opts: {
   }
   s.active = rand(s) < 0.5 ? 0 : 1
   log(s, `${s.players[s.active].name} goes first (and skips the first draw).`)
-  if (opts.chooseValues && RULES.essenceCards) {
+  if (choosing) {
+    const n = RULES.startingEssence
     for (const p of [s.active, other(s.active)]) {
+      const pl = s.players[p]
+      if (RULES.valuesSetup === 'split') {
+        const hand = RULES.openingHand + (RULES.secondPlayerExtraCard && p !== s.active ? 1 : 0)
+        for (let i = 0; i < n + hand; i++) drawOne(s, p, true)
+        s.choices.push({
+          player: p, sourceUid: '', zone: 'thoughts', options: pl.thoughts.map((c) => c.uid), min: n, max: n,
+          effect: 'values', prompt: `Setup: you drew ${n + hand}. Choose ${n} to set face down as your Values; the other ${hand} are your opening hand`,
+        })
+        continue
+      }
+      const pool = RULES.valuesSetup === 'peek' ? pl.memories.slice(0, Math.max(n, RULES.valuesPeek)) : pl.memories
       s.choices.push({
-        player: p, sourceUid: '', zone: 'memories', options: s.players[p].memories.map((c) => c.uid), min: RULES.startingEssence, max: RULES.startingEssence,
-        effect: 'values', prompt: `Setup: choose ${RULES.startingEssence} cards from your deck as your Values (face down in your Essence)`,
+        player: p, sourceUid: '', zone: 'memories', options: pool.map((c) => c.uid), min: n, max: n,
+        effect: 'values',
+        prompt: RULES.valuesSetup === 'peek'
+          ? `Setup: look at the top ${pool.length} cards of your deck and choose ${n} as your Values (face down in your Essence); the rest go back`
+          : `Setup: choose ${n} cards from your deck as your Values (face down in your Essence)`,
       })
     }
     return s
@@ -855,6 +877,14 @@ export function newGame(opts: {
 /** Setup with chooseValues: the picked cards become the player's face-down Values, then they shuffle and draw. */
 export function setValues(s: GameState, p: PlayerIdx, picks: string[]) {
   const pl = s.players[p]
+  if (RULES.valuesSetup === 'split' && pl.thoughts.some((c) => picks.includes(c.uid))) {
+    // split: the Values come from the opening draw, the rest is the hand
+    pl.essenceStack = pl.thoughts.filter((c) => picks.includes(c.uid)).map((c) => ({ c, up: false }))
+    pl.thoughts = pl.thoughts.filter((c) => !picks.includes(c.uid))
+    countEssence(pl)
+    log(s, `${pl.name} sets ${picks.length} Values face down and keeps ${pl.thoughts.length} cards in their Thoughts.`)
+    return
+  }
   pl.essenceStack = pl.memories.filter((c) => picks.includes(c.uid)).map((c) => ({ c, up: false }))
   pl.memories = pl.memories.filter((c) => !picks.includes(c.uid))
   countEssence(pl)

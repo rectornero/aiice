@@ -6,6 +6,9 @@ import { whoMustAct } from './driver'
 import { newGame, reduce, type Action, type GameState, type PlayerIdx } from './engine'
 
 export const MAX_TURNS = 80
+
+/** Picks the 5 Values at setup from the offered card uids (values-lab). */
+export type ValuesPicker = (s: GameState, p: PlayerIdx, options: string[]) => string[]
 /** safety net: a game with more actions than this means a bot is looping */
 const MAX_ACTIONS = 20_000
 
@@ -55,6 +58,10 @@ export function playGame(opts: {
   swap?: boolean
   maxTurns?: number
   onAction?: (s: GameState, a: Action, next: GameState) => void
+  /** players choose their Values at setup (RULES.valuesSetup) instead of taking the top 5 */
+  chooseValues?: boolean
+  /** per deck index: how that player picks its Values (default: the bot's pick) */
+  pickValues?: [ValuesPicker | undefined, ValuesPicker | undefined]
 }): GameRecord {
   const deckAt = (seat: PlayerIdx): 0 | 1 => ((seat + (opts.swap ? 1 : 0)) % 2) as 0 | 1
   const decks: [string[], string[]] = [opts.decks[deckAt(0)], opts.decks[deckAt(1)]]
@@ -62,7 +69,7 @@ export function playGame(opts: {
   const maxTurns = opts.maxTurns ?? MAX_TURNS
   const ex = opts.extras
   const extras = ex ? ([0, 1] as PlayerIdx[]).map((seat) => extraDeckFor(decks[seat], ex[deckAt(seat)])) as [string[], string[]] : undefined
-  let s = newGame({ seed: opts.seed, decks, names: ['Bot A', 'Bot B'], extras })
+  let s = newGame({ seed: opts.seed, decks, names: ['Bot A', 'Bot B'], extras, chooseValues: opts.chooseValues })
   const first = s.active
   const played: Record<string, number> = {}
   let onField = new Set<string>()
@@ -77,7 +84,9 @@ export function playGame(opts: {
   while (s.winner === null && s.turn <= maxTurns) {
     const p = whoMustAct(s)
     if (p === null) break
-    const a = bots[p](s, p)
+    const ch = s.choices[0]
+    const picker = ch?.effect === 'values' && ch.player === p ? opts.pickValues?.[deckAt(p)] : undefined
+    const a: Action | null = picker ? { t: 'choose', player: p, picks: picker(s, p, ch.options) } : bots[p](s, p)
     if (!a) throw new Error(`Bot ${p} returned nothing on turn ${s.turn} while it must act`)
     const next = reduce(s, a)
     if (next === s) throw new Error(`Bot ${p} returned an illegal action on turn ${s.turn}: ${JSON.stringify(a)}`)

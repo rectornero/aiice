@@ -39,11 +39,13 @@ launch release's card numbers (20★ balance pass, rules v0.5):
 | 4 | Daichi, runner with antlers | Nature brave and Relics | skill 0.7 (was 0.8) | 39% | 30% |
 | 5 | Kaede, the brave drummer | Music brave | normal | 49% | 38% |
 | 6 | Tsubasa, lord of the starless court | Fate starless | normal | 63% | 62% |
-| 7 | Sei, the unreachable stranger | Music and Nature | hard | SEI | 63% |
-| 8 | Mira, all heart | Music, tuned by hill-climbing | hard | MIRA2 | 62% |
+| 7 | Sei, the unreachable stranger | Music and Nature | hard | 80% (60 games) | 63% |
+| 8 | Mira, all heart | Music, tuned by hill-climbing | hard | 80% (60 games) | 62% |
 
 The balance pass made the Nature and Music rival decks stronger (Ume 36%, Daichi 46% with their old bots), so their
-bots were eased to keep even steps up the road. Every rival deck keeps to the **20★ star budget** (Nero, 2026-12-07); the tests check it. The hard bot makes Sei and Mira play sharper, not luckier. Mira's final deck was found
+bots were eased to keep even steps up the road. Sei and Mira, both on the hard bot, rose from 62–63% to 80%, most likely because their
+Music and Nature cards gained more from the pass than the starters did. They stay as the road's final test; a normal-bot
+player is weaker than a person who knows the game. Every rival deck keeps to the **20★ star budget** (Nero, 2026-12-07); the tests check it. The hard bot makes Sei and Mira play sharper, not luckier. Mira's final deck was found
 by hill-climbing from the Music starter (3 runs of 70 tries, each try 180 games against the three starters, accepted
 only if it also won on fresh seeds): 59% against the starters before the budget, about 46% once trimmed to 20★
 (the Music starter: 42%). Climbing again inside the budget found nothing better, so the hard bot carries the final

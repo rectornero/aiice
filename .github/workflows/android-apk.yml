@@ -1,0 +1,49 @@
+name: Android APK
+
+# Builds the debug APK of the play app when the app or its Android wrapper changes, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android/**'
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      # ubuntu-latest ships the Android SDK (ANDROID_HOME is set); Gradle fetches any missing platform.
+      - run: npm ci
+      - run: npm run android:sync
+      - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk contrary-cards-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contrary-cards-debug-apk
+          path: contrary-cards-debug.apk
+      # Rolling pre-release with a stable download link for phones.
+      - name: Publish to the android-latest pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --cleanup-tag -y || true
+          gh release create android-latest contrary-cards-debug.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Contrary Cards Android (debug, latest)" \
+            --notes "Debug APK built from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Sideload it: allow installs from unknown sources."

@@ -213,7 +213,8 @@ export function destroy(s: GameState, uid: string, byFoe = true): boolean {
   }
   if (EFFECTS[c.cardId]?.insteadOfDeletion?.(s, c, p)) return false
   // HOUSE RULE (RULES.timeless): timeless = "when it would be deleted, its owner loses 1 Essence instead".
-  if (RULES.timeless && hasTrait(s, uid, 'timeless')) {
+  // Rules thread (2026-12-07): only while a face-down Value is left (RULES.insteadNeedsValue); otherwise it is told as usual.
+  if (RULES.timeless && hasTrait(s, uid, 'timeless') && !(RULES.insteadNeedsValue && pl.essence <= 0)) {
     log(s, `${nm(c)} is timeless: ${pl.name} reveals 1 Value instead.`)
     loseEssence(s, p, 1, nm(c), undefined, true)
     return false
@@ -718,6 +719,8 @@ export const EFFECTS: Record<string, Effect> = {
   // Kurogane Ikazuchi — When it would be told, reveal 1 of your Values instead. When an Entity it fights is told: it gets +1.
   'SOFA-027': {
     insteadOfDeletion: (s, _self, owner) => {
+      // Rules thread (2026-12-07): only while a face-down Value is left; otherwise it is told as usual
+      if (RULES.insteadNeedsValue && s.players[owner].essence <= 0) return false
       log(s, `Kurogane Ikazuchi isn't told: ${s.players[owner].name} reveals 1 Value instead.`)
       loseEssence(s, owner, 1, 'Kurogane Ikazuchi', undefined, true)
       return true

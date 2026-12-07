@@ -97,6 +97,18 @@ export const RULES = {
   scapes: true,
   /** Scapes awaken while at least this many of their owner's Values are revealed. */
   scapeAwakenAt: 3,
+  /** Rules thread (2026-12-07): "reveal 1 of your Values instead" (timeless, Kurogane) works only while its owner has a
+   *  face-down Value left; with none, the Entity is told as usual (before, it reached their Heart and lost the game). */
+  insteadNeedsValue: true,
+  /** Rules thread (2026-12-07): a fight never flips the same card twice. Flipped cards stay on the table until the fight
+   *  ends, so ⚡ Surges and Dares stop when the pile runs out (this replaces the old cap of 5 extra Surge flips). */
+  flipEachCardOnce: true,
+  /** Rules thread candidate: a fighter may Dare when tied (false: only when behind). */
+  dareOnTie: true,
+  /** Rules thread candidate: cards one Dare flips with the Observatory of Falling Stars. */
+  observatoryDareFlips: 2,
+  /** Rules thread (2026-12-07): an Entity that would flip 0 cards (starless on Fate 1) takes its sure hit. */
+  zeroFlipsTakeSure: true,
 }
 
 /** Stored trait for "can't be deleted" (Hikari Mizuki). */
@@ -595,19 +607,31 @@ export function refillMemories(s: GameState, p: PlayerIdx) {
 
 /** Flips n cards: from the top of Memories (they go to the bottom). Rulebook §9: if Memories hold fewer than n,
  *  the rest come from the top of the Subconscious and go to its bottom. */
-export function flipCards(s: GameState, p: PlayerIdx, n: number): CardInst[] {
+export function flipCards(s: GameState, p: PlayerIdx, n: number, seen?: Set<string>): CardInst[] {
   const pl = s.players[p]
   if (RULES.runningOut) refillMemories(s, p)
-  const flipped = pl.memories.splice(0, n)
+  // seen: cards already flipped in this fight. They lie on the table until it ends (here they already sit at the bottom
+  // of their pile), so only the unflipped cards at the top can be flipped (RULES.flipEachCardOnce).
+  const fresh = (pile: CardInst[]) => {
+    if (!seen) return pile.length
+    let k = 0
+    while (k < pile.length && !seen.has(pile[k].uid)) k++
+    return k
+  }
+  const flipped = pl.memories.splice(0, Math.min(n, fresh(pl.memories)))
   pl.memories.push(...flipped)
   if (RULES.runningOut && flipped.length < n && pl.extra?.length) {
     // like any flip, the cards go to the bottom of the pile they came from (Nero)
-    const more = pl.extra.splice(0, n - flipped.length)
+    const more = pl.extra.splice(0, Math.min(n - flipped.length, fresh(pl.extra)))
     pl.extra.push(...more)
     flipped.push(...more)
   }
+  for (const c of flipped) seen?.add(c.uid)
   return flipped
 }
+
+/** The cards this fighter has already flipped in the pending fight, when a fight flips each card at most once. */
+const seenIn = (side: { flipped: CardInst[] }) => (RULES.flipEachCardOnce ? new Set(side.flipped.map((c) => c.uid)) : undefined)
 
 export function drawOne(s: GameState, p: PlayerIdx, setup = false) {
   const pl = s.players[p]
@@ -973,12 +997,13 @@ function step(s: GameState, a: Action): boolean {
       f.dared = a.player === 0 ? [true, !!f.dared?.[1]] : [!!f.dared?.[0], true]
       const side = f.sides.find((x) => x.player === a.player)!
       if (a.dare) {
-        const more = flipCards(s, a.player, dareFlips(s, a.player))
+        const seen = seenIn(side)
+        const more = flipCards(s, a.player, dareFlips(s, a.player), seen)
         let n = more.length
         // ⚡ Surge on a dared card flips one more, like any flip (the same cap for the whole fight)
-        for (let i = 0; i < more.length && (side.surged ?? 0) < MAX_SURGE; i++) {
+        for (let i = 0; i < more.length && (side.surged ?? 0) < maxSurge(); i++) {
           if (!hasSurgeMark(more[i])) continue
-          const extra = flipCards(s, a.player, 1)
+          const extra = flipCards(s, a.player, 1, seen)
           if (!extra.length) break
           more.push(...extra)
           side.surged = (side.surged ?? 0) + 1
@@ -1175,23 +1200,30 @@ export const hasSurgeMark = (c: CardInst) => !!card(c).surge || SURGE_MARKS.has(
 /** ◈ Shield mark (Nero, 2026-10-22): flipped in a fight, your Entity can't be told this fight, even if it loses. Card data sets `shield: true`. */
 export const SHIELD_MARKS = new Set<string>()
 export const hasShieldMark = (c: CardInst) => !!card(c).shield || SHIELD_MARKS.has(c.cardId)
-/** HOUSE RULE: a chain of Surges flips at most this many extra cards, so a small Memories can't loop forever. */
-const MAX_SURGE = 5
+/** Old HOUSE RULE (until 2026-12-07): a chain of Surges flipped at most 5 extra cards, so a small Memories couldn't loop.
+ *  With RULES.flipEachCardOnce the chain simply stops when no unflipped card is left. */
+const maxSurge = () => (RULES.flipEachCardOnce ? Infinity : 5)
 
 function fightSide(s: GameState, player: PlayerIdx, c: CardInst, mode: FightMode, role: 'attacker' | 'defender'): FightSide {
   const bonus = fightBonus(s, c.uid, role)
   const parts = bonusParts(s, c.uid, role)
+  const flips = flipsFor(s, c) + (role === 'defender' ? RULES.defenseExtraFlips : 0)
+  // Rules thread (2026-12-07): with nothing to flip, an Entity takes its sure hit
+  if (mode === 'flip' && flips <= 0 && RULES.zeroFlipsTakeSure) {
+    log(s, `${cardName(card(c))} has no card to flip: it takes its sure hit.`)
+    mode = 'sure'
+  }
   if (mode === 'sure') {
     const base = sureOf(s, c)
     return { player, card: c, mode, base, bonus, parts, flips: 0, flipped: [], total: base + bonus }
   }
-  const flips = flipsFor(s, c) + (role === 'defender' ? RULES.defenseExtraFlips : 0)
-  const flipped = flipCards(s, player, flips)
+  const seen = RULES.flipEachCardOnce ? new Set<string>() : undefined
+  const flipped = flipCards(s, player, flips, seen)
   // ⚡ Surge: each Surge card flipped makes you flip one more
   let surged = 0
-  for (let i = 0; i < flipped.length && surged < MAX_SURGE; i++) {
+  for (let i = 0; i < flipped.length && surged < maxSurge(); i++) {
     if (!hasSurgeMark(flipped[i])) continue
-    const more = flipCards(s, player, 1)
+    const more = flipCards(s, player, 1, seen)
     if (!more.length) break
     flipped.push(...more)
     surged++
@@ -1278,8 +1310,11 @@ export function canDare(s: GameState, p: PlayerIdx): boolean {
   const i = f.sides.findIndex((x) => x.player === p)
   if (i < 0 || f.sides[i].mode !== 'flip') return false
   const pl = s.players[p]
-  if (!pl.memories.length && !pl.extra?.length) return false
+  const seen = seenIn(f.sides[i])
+  const unflipped = (pile: CardInst[] = []) => pile.filter((c) => !seen?.has(c.uid)).length
+  if (!unflipped(pl.memories) && !(RULES.runningOut && unflipped(pl.extra))) return false
   const { outcome } = scoreFight(f.sides)
+  if (outcome === 'tie' && !RULES.dareOnTie) return false
   return outcome !== (i === 0 ? 'attacker' : 'defender')
 }
 

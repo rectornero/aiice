@@ -2,17 +2,24 @@
 // It plays fair: before imagining, it reshuffles everything it can't see (the rival's Thoughts, face-down Values and
 // Memories, both decks' order, a hidden fight mode), so it never uses hidden cards. Deterministic from the state.
 
-import { normalCandidates, botPolicyFor } from './bot'
+import { normalCandidates, botPolicyFor, positionScore, turnActions } from './bot'
 import { whoMustAct, type BotPolicy } from './driver'
-import { reduce, type Action, type GameState, type PlayerIdx } from './engine'
+import { canWhisper, reduce, type Action, type GameState, type PlayerIdx } from './engine'
 
 export interface HardBotOptions {
   /** imagined games per candidate action */
   rollouts: number
   /** how many of the normal bot's ranked candidates are compared */
   candidates: number
-  /** each imagined game is played at most this many turns further, then scored by Values left */
+  /** each imagined game is played until this many turns after the decision's turn (0 = to the end of this turn),
+   *  then scored (see score) */
   horizon: number
+  /** how an imagined game that hasn't ended is scored: 'values' = Values left only, 'position' = the board, hand and
+   *  Values (positionScore in bot.ts) */
+  score: 'values' | 'position'
+  /** also compare moves the normal bot doesn't rank (any legal play, ending the turn, every Whisper in a fight),
+   *  up to `candidates` in all */
+  wide: boolean
   /** extra score for the normal bot's own first pick, so near-ties keep its (cheaper, steadier) choice */
   prior: number
   /** table only: stop imagining after this many milliseconds (at least 3 worlds), so slow phones don't freeze */
@@ -20,7 +27,7 @@ export interface HardBotOptions {
 }
 
 // measured against the normal bot: 8 / 5 / 8 won 60% (86 of 144), 12 / 6 / 12 won 72% (43 of 60)
-export const HARD_DEFAULTS: HardBotOptions = { rollouts: 12, candidates: 6, horizon: 12, prior: 0.03 }
+export const HARD_DEFAULTS: HardBotOptions = { rollouts: 12, candidates: 6, horizon: 12, prior: 0.03, score: 'values', wide: false }
 
 const normal = botPolicyFor('normal')
 const foeOf = (p: PlayerIdx): PlayerIdx => (p === 0 ? 1 : 0)
@@ -69,9 +76,9 @@ export function determinize(s: GameState, p: PlayerIdx, r: () => number): GameSt
   return w
 }
 
-/** Plays an imagined game on with two normal bots; 1 = p wins, 0 = p loses, between = Values ahead at the horizon. */
-function rollout(w: GameState, p: PlayerIdx, horizon: number): number {
-  const stop = w.turn + horizon
+/** Plays an imagined game on with two normal bots until turn `stop`; 1 = p wins, 0 = p loses, between = how far
+ *  ahead p is when it stops. */
+function rollout(w: GameState, p: PlayerIdx, stop: number, score: HardBotOptions['score']): number {
   let s = w
   for (let i = 0; i < 3000 && s.winner === null && s.turn <= stop; i++) {
     const who = whoMustAct(s)
@@ -82,6 +89,7 @@ function rollout(w: GameState, p: PlayerIdx, horizon: number): number {
     s = next
   }
   if (s.winner !== null) return s.winner === p ? 1 : 0
+  if (score === 'position') return 0.5 + 0.45 * Math.tanh(positionScore(s, p) / 25)
   const mine = s.players[p].essence
   const theirs = s.players[foeOf(p)].essence
   return 0.5 + 0.08 * (mine - theirs)
@@ -90,7 +98,7 @@ function rollout(w: GameState, p: PlayerIdx, horizon: number): number {
 const key = (a: Action) => JSON.stringify(a)
 
 /** The few legal actions worth comparing, the normal bot's favourite first. */
-export function candidateActions(s: GameState, p: PlayerIdx, max: number): Action[] {
+export function candidateActions(s: GameState, p: PlayerIdx, max: number, wide = false): Action[] {
   const out: Action[] = []
   const seen = new Set<string>()
   let tried = 0
@@ -103,8 +111,21 @@ export function candidateActions(s: GameState, p: PlayerIdx, max: number): Actio
     out.push(a)
     if (out.length >= max) break
   }
-  // a fight mode or a Dare is always worth comparing both ways
+  // wide: the moves the normal bot doesn't think of, after its own ideas
   const f = s.pendingFight
+  if (wide && !s.choices.length) {
+    const more: Action[] = f
+      ? s.players[p].thoughts.filter((c) => !canWhisper(s, p, c)).map((c) => ({ t: 'whisper', player: p, uid: c.uid }) as Action)
+      : [...turnActions(s, p), { t: 'endTurn' }]
+    for (const a of more) {
+      if (out.length >= max) break
+      const k = key(a)
+      if (seen.has(k) || reduce(s, a) === s) continue
+      seen.add(k)
+      out.push(a)
+    }
+  }
+  // a fight mode or a Dare is always worth comparing both ways
   if (!s.choices.length && f) {
     const extra: Action[] = f.sides
       ? [{ t: 'dare', player: p, dare: true }, { t: 'dare', player: p, dare: false }]
@@ -127,7 +148,7 @@ export function hardPolicy(opts: Partial<HardBotOptions> = {}): BotPolicy {
     if (whoMustAct(s) !== p) return null
     // setup and card-effect choices: the normal bot's pick (rolling out a 5-of-20 Value choice isn't worth it)
     if (s.choices.length) return normal(s, p)
-    const cands = candidateActions(s, p, o.candidates)
+    const cands = candidateActions(s, p, o.candidates, o.wide)
     if (cands.length <= 1) return cands[0] ?? normal(s, p)
     const r = mulberry(stateSeed(s, p))
     // the same imagined worlds for every candidate, so they're compared fairly; world by world, so a time budget
@@ -141,7 +162,7 @@ export function hardPolicy(opts: Partial<HardBotOptions> = {}): BotPolicy {
       cands.forEach((a, k) => {
         const start = { ...w, rng: seed }
         const next = reduce(start, a)
-        totals[k] += next === start ? 0 : rollout(next, p, o.horizon)
+        totals[k] += next === start ? 0 : rollout(next, p, s.turn + o.horizon, o.score)
       })
       worlds++
       if (o.budgetMs && worlds >= 3 && Date.now() - t0 > o.budgetMs) break

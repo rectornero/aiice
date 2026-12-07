@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contrary Cards: a trading card game where the cards are your dice</title>
+  <meta name="description" content="Contrary Cards is a two-player trading card game. Build three Stories, flip your own cards for fate, reach your rival's Essence and dream their Heart. Free to play in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Contrary Cards">
+  <meta property="og:description" content="Reach their Essence. Dream their Heart. A two-player card game where the cards are your dice. Free to play in your browser.">
+  <meta property="og:image" content="https://ai-ice.netlify.app/welcome/media/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#120d2b">
+  <link rel="preload" href="fonts/Oxanium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <div class="kicker">A two-player trading card game</div>
+      <h1 class="logo" style="margin-top:14px">Contrary<span>Cards</span></h1>
+      <p class="tagline">Reach their Essence. Dream their Heart.</p>
+      <p class="pitch">No dice, no boards, no random packs. Every card you play is also your luck: flip your own Memories for fate, read the stars and marks, and push your rival until their Heart opens.</p>
+      <div class="ctas">
+        <a class="btn gold" href="/">▶ Play free now <small>in your browser</small></a>
+        <a class="btn" href="https://github.com/rectornero/aiice/releases/download/android-latest/contrary-cards-debug.apk">Android preview <small>APK</small></a>
+        <a class="btn" href="#trailer">Watch the trailer</a>
+      </div>
+    </div>
+    <div class="fan" aria-hidden="true">
+      <img src="img/cards/sofa-108.webp" alt="">
+      <img src="img/cards/sofa-107.webp" alt="">
+      <img src="img/cards/sofa-109.webp" alt="">
+      <img src="img/cards/sofa-116.webp" alt="">
+      <img src="img/cards/sofa-112.webp" alt="">
+    </div>
+  </div>
+  <a class="scroll-hint" href="#trailer">Scroll ✦</a>
+</header>
+
+<section id="trailer" class="alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">Gameplay trailer</div>
+      <h2>A whole duel in thirty-five seconds</h2>
+      <span class="ornament"></span>
+    </div>
+    <div class="trailer reveal">
+      <video controls playsinline preload="none" poster="media/trailer-poster.jpg">
+        <source src="media/trailer.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">How it plays</div>
+      <h2>Simple to learn. Tense to the last flip.</h2>
+      <p>Each player hides five Values in their Essence. Six hits win: five to open the Values, the sixth to reach the Heart.</p>
+      <span class="ornament"></span>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Build your Stories</h3><p>Imagine Entities from your hand and grow them chapter by chapter, in up to three Stories. Words build your Chant, Relics equip a Story.</p></div>
+      <div class="step reveal"><h3>Flip for fate</h3><p>In a fight, take the sure hit or flip cards from your own deck and count their stars. Your deck is your dice, so building it is how you shape your luck.</p></div>
+      <div class="step reveal"><h3>Dream their Heart</h3><p>Win a fight and your Entity reaches the rival's Essence: <span class="call">“I Dream your Value!”</span> With every Value open, one last hit wins: <span class="call heart">“I Dream the Heart of your Nature!”</span></p></div>
+    </div>
+    <div class="marks">
+      <div class="mark reveal"><b><span class="g" style="color:var(--heart)">♥</span>Heart</b><p>Flip it and win: your Memories touch the rival and you reach their Essence.</p></div>
+      <div class="mark reveal"><b><span class="g" style="color:#c9b6ff">☾</span>Eclipse</b><p>Cancels every bonus on the other side of the fight.</p></div>
+      <div class="mark reveal"><b><span class="g" style="color:var(--gold)">⚡</span>Surge</b><p>Flip one more card. Surges can chain.</p></div>
+      <div class="mark reveal"><b><span class="g" style="color:var(--sky)">◈</span>Shield</b><p>Your Entity stays in its Story, even if it loses.</p></div>
+    </div>
+    <p class="reveal" style="text-align:center;color:var(--muted);margin:36px auto 0;max-width:40em">Nothing is destroyed. A beaten Entity is <em>told</em>: it turns face down under its Story and becomes that Story's past. Behind and out of luck? <b style="color:var(--gold-hi)">Dare</b>, flip one more card, and pay with a Value if it still fails.</p>
+  </div>
+</section>
+
+<section id="cards" class="alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">The Nature wave</div>
+      <h2>Cards you want to look at</h2>
+      <p>Eighteen cards from the Nature starter deck, in the new Contrary Cards look. Tap one to see it full size.</p>
+      <span class="ornament"></span>
+    </div>
+    <div class="cards reveal">
+        <button type="button" data-full="img/cards/sofa-101.webp" aria-label="Zoom: Moss Lantern, Firefly Keeper"><img src="img/cards/sofa-101.webp" alt="Moss Lantern, Firefly Keeper" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-102.webp" aria-label="Zoom: Briar Fox, Thornbrush Trickster"><img src="img/cards/sofa-102.webp" alt="Briar Fox, Thornbrush Trickster" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-103.webp" aria-label="Zoom: Acorn Sentinel, Seedling Guard"><img src="img/cards/sofa-103.webp" alt="Acorn Sentinel, Seedling Guard" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-104.webp" aria-label="Zoom: Rain Caller, Frog-Song Shaman"><img src="img/cards/sofa-104.webp" alt="Rain Caller, Frog-Song Shaman" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-105.webp" aria-label="Zoom: Fern Listener, Voice Under the Roots"><img src="img/cards/sofa-105.webp" alt="Fern Listener, Voice Under the Roots" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-106.webp" aria-label="Zoom: Thornwood Warden, Elder of the Briar Gate"><img src="img/cards/sofa-106.webp" alt="Thornwood Warden, Elder of the Briar Gate" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-107.webp" aria-label="Zoom: Bloomveil, Dryad of Returning Spring"><img src="img/cards/sofa-107.webp" alt="Bloomveil, Dryad of Returning Spring" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-108.webp" aria-label="Zoom: Autumn Stag, Crown of Falling Leaves"><img src="img/cards/sofa-108.webp" alt="Autumn Stag, Crown of Falling Leaves" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-109.webp" aria-label="Zoom: Marisol Tidegrove, Siren of the Mangroves"><img src="img/cards/sofa-109.webp" alt="Marisol Tidegrove, Siren of the Mangroves" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-110.webp" aria-label="Zoom: Hollowoak, Keeper of Rings"><img src="img/cards/sofa-110.webp" alt="Hollowoak, Keeper of Rings" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-111.webp" aria-label="Zoom: Ember Moth Queen, Lantern of the Ash Wood"><img src="img/cards/sofa-111.webp" alt="Ember Moth Queen, Lantern of the Ash Wood" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-112.webp" aria-label="Zoom: Sylvara, Heart of the Old Forest"><img src="img/cards/sofa-112.webp" alt="Sylvara, Heart of the Old Forest" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-113.webp" aria-label="Zoom: Petal Storm (Word)"><img src="img/cards/sofa-113.webp" alt="Petal Storm (Word)" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-114.webp" aria-label="Zoom: Turning of Seasons (Word)"><img src="img/cards/sofa-114.webp" alt="Turning of Seasons (Word)" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-115.webp" aria-label="Zoom: Overgrowth (Word)"><img src="img/cards/sofa-115.webp" alt="Overgrowth (Word)" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-116.webp" aria-label="Zoom: Song of the World Tree (Word)"><img src="img/cards/sofa-116.webp" alt="Song of the World Tree (Word)" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-117.webp" aria-label="Zoom: Rootbound Charm (Relic)"><img src="img/cards/sofa-117.webp" alt="Rootbound Charm (Relic)" loading="lazy" width="520" height="694"></button>
+        <button type="button" data-full="img/cards/sofa-118.webp" aria-label="Zoom: Wildheart Antlers (Relic)"><img src="img/cards/sofa-118.webp" alt="Wildheart Antlers (Relic)" loading="lazy" width="520" height="694"></button>
+    </div>
+    <div class="legend"><span><i style="background:#2A5FC4"></i>Entity: fights for you</span><span><i style="background:#2e8a55"></i>Word: builds your Chant</span><span><i style="background:#b58a2e"></i>Relic: equips a Story</span><span>★ stars count when flipped</span></div>
+  </div>
+  <dialog class="zoom" id="zoom"><img alt=""></dialog>
+</section>
+
+<section id="domains">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">Three Domains, three homes</div>
+      <h2>Pick the world you play from</h2>
+      <p>Every deck has a Scape, its home card. It gives a perk from turn one and awakens a second one once three of your Values are revealed.</p>
+      <span class="ornament"></span>
+    </div>
+    <div class="domains">
+      <div class="domain reveal"><img src="img/scape-fate.webp" alt="Observatory of Falling Stars: a violet observatory terrace under a meteor shower" loading="lazy"><div><h3>Fate</h3><p>Observatory of Falling Stars. “Where every wish is counted.” Dare with two cards instead of one.</p></div></div>
+      <div class="domain reveal"><img src="img/scape-music.webp" alt="The Last Encore: a rose-gold concert hall with a grand piano" loading="lazy"><div><h3>Music</h3><p>The Last Encore. “The seats are empty. The song isn’t over.” Complete your Chant to draw more.</p></div></div>
+      <div class="domain reveal"><img src="img/scape-nature.webp" alt="The Rooted Grove: a glowing tree in a ruined garden at night" loading="lazy"><div><h3>Nature</h3><p>The Rooted Grove. “Nothing here is ever lost.” Told Chapters make your Entities stronger.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="fair" class="alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">Fair by design</div>
+      <h2>No gacha in this card game</h2>
+      <span class="ornament"></span>
+    </div>
+    <div class="fair">
+      <div class="reveal"><b>Fixed decks</b><p>Thirty-card decks with a known list. You always know what you get.</p></div>
+      <div class="reveal"><b>No paid chance</b><p>No random booster packs, no loot boxes, no rerolls.</p></div>
+      <div class="reveal"><b>No timers</b><p>No limited-time sets, rotations or daily locks.</p></div>
+      <div class="reveal"><b>Everything reachable</b><p>Every card is in a fixed product or free to play in the app.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2 class="logo reveal">Contrary<span>Cards</span></h2>
+    <p class="tagline">Play a full duel against the bot right now. No account needed.</p>
+    <div class="ctas">
+      <a class="btn gold" href="/">▶ Play free now</a>
+      <a class="btn" href="https://github.com/rectornero/aiice/releases/download/android-latest/contrary-cards-debug.apk">Android preview (APK)</a>
+      <a class="btn" href="press/">Press kit</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Contrary Cards is in development. Rules, cards and art can still change. The Android build is an early preview: Android may ask you to allow installs from your browser.</p>
+    <p>Card and scene art is made with AI image tools under the studio's art direction. Fonts: Oxanium and Nunito (SIL Open Font License).</p>
+  </div>
+</footer>
+
+<script>
+  // reveal on scroll
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' })
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el))
+  // card zoom
+  const dlg = document.getElementById('zoom'), big = dlg.querySelector('img')
+  document.querySelectorAll('.cards button').forEach((b) => b.addEventListener('click', () => {
+    big.src = b.dataset.full; big.alt = b.querySelector('img').alt; dlg.showModal()
+  }))
+  dlg.addEventListener('click', () => dlg.close())
+</script>
+</body>
+</html>

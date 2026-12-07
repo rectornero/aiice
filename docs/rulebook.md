@@ -5,7 +5,7 @@
 > v0.3 (2026-10-22) folds in the Self-iteration rules v2, approved by Nero. See "Changes from v0.2" at the end.
 > v0.4 (2026-12-04, Mechanics thread) adds two rules to make the game more fun: **the Dare** (section 9) and **Scapes** (section 2b). Nero kept both (2026-12-04). See "Changes in v0.4" at the end.
 > v0.5 (2026-12-07, Rules thread) settles edge cases, tested in a **rules lab** (bot-vs-bot games over all three starter-deck pairings, `src/game/rules-lab.test.ts`). New rulings are marked **[ruling]**: the app plays them, each can be switched off, and Nero can overturn any of them. The timing questions are gathered in **section 12**. See "Changes in v0.5" at the end.
-> v0.6 (2026-12-07, Value pick thread): your 5 Values are **split from your opening draw** (section 4b), because choosing them from the whole deck had one obvious answer. **[to confirm]** until Nero picks among the tested options. See "Changes in v0.6" at the end.
+> v0.6 (2026-12-07, Value pick thread): your 5 Values are **split from your opening draw** (section 4b), because choosing them from the whole deck had one obvious answer. Nero picked it from the tested options (2026-12-07). See "Changes in v0.6" at the end.
 
 ## 1. Overview
 - A card game for 2 players.
@@ -66,7 +66,7 @@ Music, Fate, Nature (first set). Each Domain has two preconstructed decks: a sta
 
 ## 4b. Essence, Values and the Heart
 (Nero, 2026-10-22.) Your **Essence** is the stack; each card in it is a **Value**. Past the 5 Values lies your **Heart**.
-- Your Essence is a stack of **5 face-down Values**. At setup each player shuffles their 20-card main deck (the Memories) and **draws 10** (the second player **11**). You **set 5 of them face down as your Values** and keep the rest as your opening hand (v0.6 **[to confirm]**). Every card you hide is a card you don't start with: that's the choice. The other 10 cards (9 for the second player) stay as Memories.
+- Your Essence is a stack of **5 face-down Values**. At setup each player shuffles their 20-card main deck (the Memories) and **draws 10** (the second player **11**). You **set 5 of them face down as your Values** and keep the rest as your opening hand (Nero, 2026-12-07). Every card you hide is a card you don't start with: that's the choice. The other 10 cards (9 for the second player) stay as Memories.
 - Why not choose any 5 of the 20 (v0.5)? Hiding the high-Chapter cards you don't want to draw early, then swapping them back once revealed, was the obvious pick: it beat a random pick by 7 points in 20,000 bot games and pushed the Fate starter to 72%. With the split, no simple rule wins (hide high Chapters, hide 0-star cards, or pick at random: all within 4 points of the bot's careful pick). Details: [values-lab.md](values-lab.md).
 - When an attack **reaches your Essence** (a direct attack, or a Story of yours laid bare), one of your Values is **revealed** (turned face up). You don't lose it: it stays in your stack (Nero, 2026-10-22).
 - From then on, **once per turn, in your Main step,** you can swap a revealed Value with a card in your Thoughts. The card you put in stays **face up** (Nero, 2026-10-22): it can be swapped again later, and it doesn't heal you. Revealed Values never go back face down (Nero, 2026-10-22: Change of Values removed).
@@ -240,7 +240,7 @@ Simulated on 2026-12-07 (rules lab, 1,500 games each): the Dare shortens games f
 ## Changes in v0.6 (2026-12-07, Value pick thread)
 | v0.5 | v0.6 | Why |
 |---|---|---|
-| Choose any 5 cards of your 20-card deck as Values, then draw 5 (second player 6) | **Draw 10 (second player 11), set 5 face down as Values, keep the rest as your hand** **[to confirm]** | Choosing from the whole deck had one answer: hide the high Chapters. Now every Value you hide is a card you don't start with |
+| Choose any 5 cards of your 20-card deck as Values, then draw 5 (second player 6) | **Draw 10 (second player 11), set 5 face down as Values, keep the rest as your hand** (Nero, 2026-12-07) | Choosing from the whole deck had one answer: hide the high Chapters. Now every Value you hide is a card you don't start with |
 
 Tested in the values lab (`src/game/values-lab.test.ts`, 63,360 bot games over all 66 pairings of the 12 stock decks). Win rate of a pick against the bot's careful pick:
 

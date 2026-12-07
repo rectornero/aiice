@@ -26,7 +26,7 @@ export type FightMode = 'sure' | 'flip'
 export const RULES = {
   startingEssence: 5,
   openingHand: 5,
-  /** How the 5 Values are set at setup when players choose them (Value pick thread, 2026-12-07; app and online games).
+  /** How the 5 Values are set at setup when players choose them (app and online games). Nero picked 'split' on 2026-12-07.
    *  'pick': choose any 5 cards of the main deck (rulebook v0.5; hiding high Chapters was the obvious pick). 'random': the top 5 of the shuffled deck, no choice.
    *  'split': draw 10 (the second player 11), set 5 of them face down as Values, keep the rest as the opening hand.
    *  'peek': look at the top `valuesPeek` cards of the shuffled deck and choose 5 of them, the rest go back. */

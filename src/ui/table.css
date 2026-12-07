@@ -1,0 +1,225 @@
+/* =====================================================================================================
+   Table polish (2026-12-07, "Polish the play interface UX"): loaded last, after styles.css and theme.css.
+   - phones: the whole table fits one screen (no scrolling to find your hand), the card sheet and the Chronicle
+     slide up from the hand
+   - fights: every bonus is a chip, the totals are equations, the Flip button tells the odds of a Heart
+   - the board: bonus pills, and in the Fight step each Entity's sure hit and the match-up once you pick an attacker
+   ===================================================================================================== */
+
+/* ---------- turn badge is a button (opens the Chronicle on phones) ---------- */
+button.turn-no { border: 0; padding: 0; color: var(--text); cursor: pointer; font-family: var(--title); }
+button.turn-no:hover { box-shadow: inset 0 0 0 2px var(--gold-hi), 0 0 20px rgba(232, 196, 106, .4); }
+.log-close { display: none; }
+.log-wrap summary { display: flex; align-items: center; justify-content: space-between; }
+
+/* ---------- the midbar: utility icons apart from the turn's actions ---------- */
+.mid-util { display: flex; align-items: center; gap: 6px; }
+.midbar { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.hint-item { display: inline-block; white-space: nowrap; }
+.hint-item + .hint-item::before { content: '·'; margin: 0 .5em; opacity: .55; }
+
+/* ---------- heart marks: big enough to see on every card size ---------- */
+.c2-mark.m-heart { width: max(12px, 8.5cqw); height: max(12px, 8.5cqw); box-shadow: 0 0 0 max(1px, .8cqw) #ff8ac6, 0 0 max(4px, 3cqw) rgba(255, 79, 139, .95); }
+.c2-mark.m-heart svg { width: 74%; height: 74%; }
+
+/* ---------- the board: bonus pills and fight tags ---------- */
+.card-badge:has(.bp) { padding: 0; background: none; box-shadow: none; }
+.bp { display: block; min-width: 1.7em; padding: .1em .45em; border-radius: 999px; text-align: center; font-family: var(--title); font-weight: 800;
+  font-size: max(12px, 9cqw); line-height: 1.25; box-shadow: 0 2px 6px rgba(0, 0, 0, .5), 0 0 0 1.5px rgba(255, 255, 255, .85); }
+.bp.up { background: linear-gradient(180deg, #a6ffc8, #2fbf6e); color: #03240f; }
+.bp.down { background: linear-gradient(180deg, #ffb3c0, #d83a5c); color: #2a0010; }
+.stories .card-badge:has(.bp) { top: auto; bottom: 34%; right: 4%; }
+
+.story-tag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; pointer-events: none; }
+.pw-tag { display: inline-flex; align-items: baseline; gap: .3em; white-space: nowrap; padding: .2em .65em; border-radius: 999px; font-family: var(--title); font-weight: 800;
+  font-size: max(12px, 11cqw); line-height: 1.2; color: var(--gold-hi); background: rgba(12, 9, 32, .9); border: 1.5px solid var(--gold);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .6); animation: tag-in .25s ease-out both; }
+.pw-tag i { font-style: normal; font-size: .62em; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.pw-tag.def { color: #e6deff; border-color: rgba(185, 164, 255, .8); }
+.pw-tag.vs { font-size: max(13px, 13cqw); }
+.pw-tag.vs.good { color: #a6ffc8; border-color: #3fd18c; box-shadow: 0 0 14px rgba(63, 209, 140, .55), 0 4px 14px rgba(0, 0, 0, .6); }
+.pw-tag.vs.bad { color: #ffb3c0; border-color: #ff5d73; box-shadow: 0 0 14px rgba(255, 93, 115, .5), 0 4px 14px rgba(0, 0, 0, .6); }
+.pw-tag.vs.even { color: var(--gold-hi); }
+@keyframes tag-in { from { transform: scale(.6); opacity: 0; } }
+/* while picking a target, your other Entities step back */
+.game.table.armed .field.mine .story:not(.ready) .card { filter: brightness(.6) saturate(.7); }
+
+/* ---------- fights: power panels, bonus chips, equations ---------- */
+.fight-dialog.choose { gap: 10px; }
+.fight-dialog .fside.power { gap: 6px; padding: 8px 8px 10px; border-radius: 16px; min-width: 0; }
+.fight-dialog .fside.power.you { background: rgba(232, 196, 106, .07); box-shadow: inset 0 0 0 1px rgba(232, 196, 106, .35); }
+.fs-who { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.power.you .fs-who span { color: var(--gold-hi); font-weight: 800; }
+.pw-bonus { display: flex; align-items: baseline; gap: 6px; font-family: var(--title); }
+.pw-bonus small { font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.pw-bonus b { font-size: 28px; font-weight: 800; line-height: 1; }
+.pw-bonus.up b { color: #7dffa8; text-shadow: 0 0 12px rgba(63, 209, 140, .6); }
+.pw-bonus.down b { color: #ff8aa0; text-shadow: 0 0 12px rgba(255, 93, 115, .5); }
+.pw-bonus.none b { color: var(--muted); }
+.bchips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 230px; }
+.bchip { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line-soft); background: rgba(12, 9, 32, .6); color: var(--text); }
+.bchip b { font-family: var(--title); font-weight: 800; }
+.bchip.up { border-color: rgba(63, 209, 140, .7); background: rgba(20, 90, 55, .45); }
+.bchip.up b { color: #8dffb5; }
+.bchip.down { border-color: rgba(255, 93, 115, .7); background: rgba(110, 20, 45, .45); }
+.bchip.down b { color: #ffa3b4; }
+.bchip.cap { border-style: dashed; color: var(--muted); }
+.bchip.none { color: var(--muted); font-weight: 600; }
+.pw-line { display: flex; gap: 12px; font-size: 12.5px; color: var(--muted); }
+.pw-line b { font-family: var(--title); font-size: 17px; color: var(--text); }
+.choose-for { text-align: center; font-size: 15px; }
+.mode-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.mode-btn b em { font-style: normal; font-size: .62em; margin-left: .15em; }
+.mode-btn b em.up { color: #8dffb5; text-shadow: none; }
+.mode-btn b em.down { color: #ffa3b4; text-shadow: none; }
+.mode-heart { margin-top: 3px; color: #ff9cc0 !important; opacity: 1 !important; font-weight: 800 !important; }
+.touch-note { margin: 0; text-align: center; font-size: 12.5px; color: #ffc9dc; background: rgba(255, 79, 139, .1); border: 1px solid rgba(255, 79, 139, .35); border-radius: 12px; padding: 6px 12px; }
+.touch-note .th { color: var(--heart); font-size: 15px; }
+
+.total.eq { display: flex; align-items: baseline; justify-content: center; gap: 6px; font-family: var(--title); font-weight: 800; }
+.total.eq b { font-size: 34px; line-height: 1; }
+.eq-parts { font-size: 16px; color: var(--muted); white-space: nowrap; }
+.eq-parts .up { color: #8dffb5; }
+.eq-parts .down { color: #ffa3b4; }
+.eq-star { color: #ffd45c; margin-left: 1px; }
+.reveal .total.eq b { font-size: 40px; }
+.dare-side .total.eq b { font-size: 28px; }
+.reveal .bchips, .dare-side .bchips { max-width: 200px; }
+.fight-dialog .dialog-scroll { overflow-y: auto; }
+
+/* ---------- desktop ---------- */
+@media (min-width: 821px) {
+  .game.table { --cw: clamp(78px, calc((100vh - var(--hand-h) - 150px) / 3.45), 210px); }
+  .row3.chants { height: calc(var(--cw) * .36); }
+  .mid-actions { gap: 8px; }
+  /* short screens: the inspector's card leaves room for the actions under it */
+  .side .details-img, .side .details .details-img .card { max-width: min(260px, 30vh); }
+}
+
+/* ---------- phones: one screen, hand always in reach ---------- */
+@media (max-width: 820px) {
+  .game.table {
+    /* everything but the cards takes about 236px: plates, midbar, paddings */
+    --cw: max(64px, min(28vw, 190px, calc((100dvh - 236px - env(safe-area-inset-bottom, 0px)) / 4.43)));
+    --hw: calc(var(--cw) * .8);
+    --hand-h: calc(var(--hw) * 1.333 + 16px + env(safe-area-inset-bottom, 0px));
+    display: grid; grid-template-rows: minmax(0, 1fr) var(--hand-h); grid-template-columns: minmax(0, 1fr);
+    height: 100vh; height: 100dvh; min-height: 0; overflow: hidden;
+  }
+  .mat { grid-row: 1; min-height: 0; padding: 6px 6px 0; gap: 4px; justify-content: space-between; }
+
+  /* plates: one slim row each; the Scape's text opens over the table */
+  .plate { position: relative; flex-wrap: nowrap; gap: 8px; padding: 5px 8px; min-height: 0; }
+  .plate .pname { max-width: 22vw; font-size: 13px; }
+  .plate .scape { order: 0; flex: 1 1 0; min-width: 0; position: static; }
+  .plate .scape summary { padding: 3px 8px; }
+  .plate .scape-kind { display: none; }
+  .plate .scape-name { font-size: 11.5px; }
+  .plate .scape[open] .scape-body { position: absolute; left: 6px; right: 6px; top: calc(100% + 4px); z-index: 25; padding: 10px 12px; border-radius: 12px;
+    background: linear-gradient(180deg, #2b2060, #1a1338); border: 1px solid var(--sc); box-shadow: 0 12px 30px rgba(0, 0, 0, .6); }
+  .plate.mine .scape[open] .scape-body { top: auto; bottom: calc(100% + 4px); }
+  .plate .piles { gap: 6px; flex: none; }
+  .plate .essence { flex: none; padding: 2px 4px; }
+
+  .field { padding: 2px 0; gap: 5px; }
+  .row3 { --gap: 6px; }
+  .row3.chants { height: calc(var(--cw) * .36); }
+  .row3.chants .slot { font-size: 9px; letter-spacing: .12em; }
+  .stories .story-depth { font-size: 8px; top: -6px; }
+
+  /* midbar: turn + utilities on top, the hint and the turn's actions below */
+  .midbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'info util' 'hint act'; gap: 4px 6px; padding: 2px 2px; }
+  .midbar .turninfo { grid-area: info; gap: 6px; }
+  .midbar .mid-util { grid-area: util; gap: 4px; }
+  .midbar .mid-hint { grid-area: hint; order: 0; flex: none; justify-content: flex-start; min-width: 0; }
+  .midbar .mid-actions { grid-area: act; margin-left: 0; gap: 5px; }
+  .turn-no { width: 36px; height: 36px; font-size: 16px; }
+  .turn-no small { font-size: 6.5px; margin-bottom: -7px; }
+  .btn.icon { width: 30px; height: 30px; font-size: 13px; }
+  .hintbar { font-size: 11.5px; padding: 5px 10px; border-radius: 12px; line-height: 1.3; max-width: 100%;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hint-item + .hint-item { display: none; }
+  .midbar .choicebar { font-size: 12px; }
+
+  /* the hand: always on screen, cards overlap to fit the width */
+  .hand { grid-row: 2; height: var(--hand-h); overflow: visible; align-items: center; justify-content: center; gap: 0;
+    padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(12, 9, 32, .2), rgba(12, 9, 32, .85)); }
+  .hand .card, .hand .card.sm, .hand .card.md,
+  .game.table.sheet-open .hand .card, .game.table.sheet-open .hand .card.sm, .game.table.sheet-open .hand .card.md { width: var(--hw); max-width: none; }
+  .hand-slot + .hand-slot { margin-left: min(6px, calc((100vw - 20px - var(--n) * var(--hw)) / max(var(--n) - 1, 1))); }
+  .hand-slot:has(.selected) { z-index: 3; transform: translateY(-8px); }
+  .hand-slot { transition: transform .15s ease; }
+  .game.table.sheet-open .hand { position: static; height: var(--hand-h); padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 0; background: linear-gradient(180deg, rgba(12, 9, 32, .2), rgba(12, 9, 32, .85)); }
+
+  /* the side becomes a sheet above the hand: the selected card, or the Chronicle */
+  .game.table .side { display: none; }
+  .game.table .side.has-sel, .game.table .side.log-open {
+    display: flex; flex-direction: column; gap: 10px; position: fixed; left: 0; right: 0; bottom: var(--hand-h); z-index: 20;
+    max-height: min(62dvh, calc(100dvh - var(--hand-h) - 48px)); overflow-y: auto; padding: 14px 14px 12px;
+    border: 0; border-top: 1px solid var(--gold); border-radius: 18px 18px 0 0;
+    background: linear-gradient(180deg, #2b2060, #1a1338); box-shadow: 0 -14px 40px rgba(0, 0, 0, .65); animation: sheet-up .22s ease-out both;
+  }
+  .side.has-sel .selpanel { position: static; max-height: none; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+  .side.has-sel .log-wrap { display: none; }
+  .side.log-open .log { max-height: 46dvh; }
+  .side.log-open .log-close { display: inline-grid; }
+  button.turn-no.on { box-shadow: inset 0 0 0 2px var(--gold-hi), 0 0 18px rgba(232, 196, 106, .6); }
+
+  /* fights fit a phone screen */
+  .fight-dialog { padding: 12px 10px; gap: 8px; max-height: calc(100dvh - 16px); }
+  .overlay.fight-overlay, .overlay:has(.reveal) { padding: 8px; }
+  .fight-title { font-size: 13px; }
+  .fight-dialog .vs { gap: 4px; }
+  .fight-dialog .vs .card.md { width: min(30vw, 22dvh); }
+  .fight-dialog .fside.power { padding: 6px 4px 8px; flex: 1 1 0; }
+  .vs-mark { font-size: 20px; }
+  .pw-bonus b { font-size: 22px; }
+  .bchip { font-size: 11px; padding: 1px 7px; }
+  .pw-line { gap: 8px; font-size: 11.5px; }
+  .pw-line b { font-size: 15px; }
+  .choose-for { font-size: 13.5px; }
+  .mode-row { flex-wrap: nowrap; }
+  .mode-btn small { font-size: 10.5px; letter-spacing: .12em; }
+  .mode-btn span { font-size: 10.5px; }
+  .touch-note { font-size: 11.5px; padding: 5px 8px; }
+  .whispers { margin-top: 4px; padding-top: 6px; }
+  .reveal .total.eq b, .total.eq b { font-size: 28px; }
+  .eq-parts { font-size: 13px; }
+  .dare-side .card.sm { width: 24vw; }
+  .dare-side .flipped .card.xs { width: 36px; }
+  .recap { font-size: 12px; padding: 6px 8px; }
+  .recap .recap-total td { font-size: 17px; }
+}
+/* tablets in portrait: the midbar fits one row */
+@media (min-width: 600px) and (max-width: 820px) {
+  .midbar { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: 'info hint util act'; padding: 4px; }
+  .midbar .mid-hint { justify-content: center; }
+  .mat { padding: 8px 12px 0; }
+}
+@media (max-width: 820px) and (max-height: 700px) {
+  .plate .sigil { display: none; }
+}
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pw-tag, .game.table .side.has-sel, .game.table .side.log-open { animation: none; } }
+@media (max-width: 820px) {
+  /* picking a target: keep the enemy row in view (the hint bar carries "attack directly") */
+  .game.table.armed .side.has-sel { display: none; }
+}
+/* attack buttons in the inspector: the target, then the sure hits side by side */
+.selpanel .btn.danger:has(.atk-sure) { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
+.atk-sure { flex: none; font-family: var(--title); font-weight: 800; padding: 1px 8px; border-radius: 999px; background: rgba(12, 9, 32, .55); color: var(--gold-hi); }
+/* the fight's full numbers fold away on phones */
+.recap-table summary { cursor: pointer; font-family: var(--title); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); padding: 2px 0 4px; }
+.recap-table[open] summary { margin-bottom: 2px; }
+@media (min-width: 821px) { .recap-table summary { display: none; } }
+/* title screen: the glow behind the logo must not widen a phone's page */
+.hero::after { width: min(560px, 100%); }
+/* card choices (Values at setup, Remember, ...): the Confirm button stays in reach while the grid scrolls */
+.overlay > .dialog.wide > .btn.primary:last-child { position: sticky; bottom: -18px; z-index: 2; margin-bottom: -6px;
+  box-shadow: 0 -10px 24px 6px rgba(26, 19, 56, .95), inset 0 1px 0 rgba(255, 255, 255, .6); }
+@media (max-width: 820px) {
+  .overlay > .dialog.wide { padding: 14px 12px 18px; }
+  .overlay > .dialog.wide h2 { font-size: 16px; }
+  .dialog.wide .grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); }
+  .dialog.wide .grid .card.sm { width: 100%; }
+}

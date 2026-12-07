@@ -10,6 +10,7 @@ import { fightRecap } from './recap'
 import { loadAutoAdvance } from './settings'
 import { sound } from '../audio/sound'
 import { markCues } from '../audio/cues'
+import { about, flipOdds } from './odds'
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`)
 const partsText = (parts: BonusPart[]) => parts.map((p) => `${signed(p.n)} ${p.label}`).join(', ')
@@ -23,34 +24,73 @@ export function FightChoice({ s, player, act }: { s: GameState; player: PlayerId
   const mine = player === f.attacker.player ? atk : def
   const role = player === f.attacker.player ? 'attacker' : 'defender'
   const bonus = fightBonus(s, mine.uid, role)
+  const flips = flipsFor(s, mine)
+  const odds = flipOdds(s, player, flips)
+  const sure = sureOf(s, mine) + bonus
+  const canTouch = RULES.memoriesTouch && role === 'attacker'
   return (
     <div className="overlay fight-overlay">
-      <div className="dialog fight-dialog">
+      <div className="dialog fight-dialog choose">
         <h2 className="fight-title">Fight</h2>
         <div className="vs">
-          <div className="fside"><div className="muted small">{s.players[f.attacker.player].name} · attacks</div><CardView card={card(atk)} size="md" /></div>
+          <FighterPower s={s} uid={atk.uid} player={f.attacker.player} role="attacker" you={player === f.attacker.player} />
           <span className="vs-mark">VS</span>
-          <div className="fside"><div className="muted small">{s.players[f.defender.player].name} · defends</div><CardView card={card(def)} size="md" /></div>
-        </div>
-        <div className="fight-bonuses">
-          <BonusLine s={s} uid={atk.uid} role="attacker" />
-          <BonusLine s={s} uid={def.uid} role="defender" />
+          <FighterPower s={s} uid={def.uid} player={f.defender.player} role="defender" you={player === f.defender.player} />
         </div>
         {(f.events ?? []).length > 0 && (
           <ul className="fight-events">{f.events!.map((e, i) => <li key={i}>{e}</li>)}</ul>
         )}
-        <p>{s.players[player].name}, choose for <b>{cardName(card(mine))}</b>:</p>
-        <div className="row gap wrap center">
+        <div className="choose-for">{s.players[player].name}, choose for <b>{card(mine).name}</b></div>
+        <div className="mode-row">
           <button className="btn primary big mode-btn" onClick={() => act({ t: 'chooseMode', player, mode: 'sure' })}>
-            <small>Sure hit</small><b>{sureOf(s, mine) + bonus}</b><span>a fixed total</span>
+            <small>Sure hit</small><b>{sure}</b><span>a fixed total{RULES.sureWinsTies ? ', wins ties' : ''}</span>
           </button>
           <button className="btn big mode-btn flip" onClick={() => act({ t: 'chooseMode', player, mode: 'flip' })}>
-            <small>Flip {flipsFor(s, mine)}</small><b>★{bonus ? ` ${signed(bonus)}` : ''}</b><span>count the stars{RULES.memoriesTouch && role === 'attacker' ? ', ♥ can touch' : ''}</span>
+            <small>Flip {flips}</small>
+            <b>★{bonus ? <em className={bonus > 0 ? 'up' : 'down'}>{signed(bonus)}</em> : null}</b>
+            <span>about {about(odds.avgStars + bonus)} on average</span>
+            {canTouch && odds.hearts > 0 && <span className="mode-heart">♥ {Math.round(odds.heartChance * 100)}% to flip a Heart</span>}
           </button>
         </div>
+        {canTouch && (
+          <p className="touch-note"><span className="th">♥</span> Win with a Heart card among your flips and your Memories touch: you also reach the Essence.</p>
+        )}
         <FightExtras s={s} player={player} act={act} />
         {player === f.attacker.player && <button className="btn ghost" onClick={() => act({ t: 'cancelAttack' })}>Cancel attack</button>}
       </div>
+    </div>
+  )
+}
+
+/** One fighter before the choice: the card, then every bonus as a chip, and what that makes of a sure hit and a flip. */
+function FighterPower({ s, uid, player, role, you }: { s: GameState; uid: string; player: PlayerIdx; role: 'attacker' | 'defender'; you: boolean }) {
+  const c = top(findStory(s, role === 'attacker' ? s.pendingFight!.attacker.storyId : s.pendingFight!.defender.storyId)!.story)
+  const parts = bonusParts(s, uid, role)
+  const bonus = fightBonus(s, uid, role)
+  return (
+    <div className={`fside power ${you ? 'you' : ''}`}>
+      <div className="fs-who"><span>{s.players[player].name}</span> · {role === 'attacker' ? 'attacks' : 'defends'}</div>
+      <CardView card={card(c)} size="md" />
+      <div className={`pw-bonus ${bonus > 0 ? 'up' : bonus < 0 ? 'down' : 'none'}`} title={parts.length ? partsText(parts) : 'No bonus'}>
+        <small>Bonus</small><b>{bonus ? signed(bonus) : '0'}</b>
+      </div>
+      <BonusChips parts={parts} />
+      <div className="pw-line">
+        <span title="Sure hit with the bonus">Sure <b>{sureOf(s, c) + bonus}</b></span>
+        <span title="Cards flipped, plus the bonus">Flip <b>{flipsFor(s, c)}</b>{bonus ? <> {signed(bonus)}</> : null}</span>
+      </div>
+    </div>
+  )
+}
+
+/** Each bonus as its own chip: green adds, red takes away, grey is the +3 cap. */
+export function BonusChips({ parts, none = 'no bonus' }: { parts: BonusPart[]; none?: string }) {
+  if (!parts.length) return <div className="bchips"><span className="bchip none">{none}</span></div>
+  return (
+    <div className="bchips">
+      {parts.map((p, i) => (
+        <span key={i} className={`bchip ${p.label.startsWith('cap') ? 'cap' : p.n > 0 ? 'up' : 'down'}`}><b>{signed(p.n)}</b> {p.label}</span>
+      ))}
     </div>
   )
 }
@@ -78,7 +118,8 @@ function DareChoice({ s, player, act }: { s: GameState; player: PlayerIdx; act: 
           ))}
         </div>
       )}
-      <div className="total"><b>{x.total}</b>{x.parts?.length ? <span className="muted small"> ({partsText(x.parts)})</span> : null}</div>
+      <Equation x={x} />
+      {x.parts?.length ? <BonusChips parts={x.parts} /> : null}
     </div>
   )
   return (
@@ -87,7 +128,7 @@ function DareChoice({ s, player, act }: { s: GameState; player: PlayerIdx; act: 
         <h2 className="fight-title">Dare?</h2>
         <div className="vs">{side(attacker, 'attacks')}<span className="vs-mark">VS</span>{side(defender, 'defends')}</div>
         <p>
-          {s.players[player].name}, {cardName(card(mine.card))} isn't winning. Flip {n === 1 ? 'one more card' : `${n} more cards`} from your Memories
+          <b>{card(mine.card).name}</b> isn't winning. Flip {n === 1 ? 'one more card' : `${n} more cards`}
           {need <= 2 * n ? <>: {n === 1 ? 'it needs' : 'they need'} <b>{'★'.repeat(need)}</b> to win</> : <>: that alone can't win this (only a ⚡ Surge could)</>}.
         </p>
         <p className="dare-price">
@@ -98,17 +139,6 @@ function DareChoice({ s, player, act }: { s: GameState; player: PlayerIdx; act: 
           <button className="btn big mode-btn flip" onClick={() => act({ t: 'dare', player, dare: false })}><small>Hold</small><b>✋</b><span>take the result</span></button>
         </div>
       </div>
-    </div>
-  )
-}
-
-/** "Volt Strummer attacks: +3 Volt Strummer, +1 brave" (or "no bonus"), shown to both players before they choose. */
-function BonusLine({ s, uid, role }: { s: GameState; uid: string; role: 'attacker' | 'defender' }) {
-  const parts = bonusParts(s, uid, role)
-  const c = top(findStory(s, role === 'attacker' ? s.pendingFight!.attacker.storyId : s.pendingFight!.defender.storyId)!.story)
-  return (
-    <div className="small">
-      <b>{card(c).name}</b> {role === 'attacker' ? 'attacks' : 'defends'}: {parts.length ? partsText(parts) : <span className="muted">no bonus</span>}
     </div>
   )
 }
@@ -203,8 +233,12 @@ export function FightReveal({ s, r, onClose }: { s: GameState; r: FightResult; o
 /** Both sides' numbers with every bonus named, the result, and what the fight caused. */
 function FightRecap({ s, r }: { s: GameState; r: FightResult }) {
   const { sides, result, damage } = fightRecap(s, r)
+  // phones: each side already shows its sum and bonus chips, so the full table folds away
+  const [wide] = useState(() => typeof matchMedia !== 'function' || matchMedia('(min-width: 821px)').matches)
   return (
     <div className="recap">
+      <details className="recap-table" open={wide}>
+      <summary>Fight numbers</summary>
       <table>
         <thead>
           <tr><th />{sides.map((x) => <th key={x.role} className={x.won ? 'won' : ''}>{x.name}<div className="muted small">{x.role} · {x.player}</div></th>)}</tr>
@@ -221,6 +255,7 @@ function FightRecap({ s, r }: { s: GameState; r: FightResult }) {
           <tr className="recap-total"><th>Total</th>{sides.map((x) => <td key={x.role}>{x.total}{x.won ? ' ✓' : ''}</td>)}</tr>
         </tbody>
       </table>
+      </details>
       <div className="recap-result">{result}</div>
       {damage.length > 0 && (
         <>
@@ -256,9 +291,19 @@ function RevealSide({ s, x, role, upTo, offset, done, won }: {
           {x.flipped.length === 0 && <span className="muted">no cards</span>}
         </div>
       )}
-      <div className={`total ${done ? 'in' : 'hidden'}`}>
-        {x.bonus ? `${x.base} ${x.bonus > 0 ? '+' : '−'} ${Math.abs(x.bonus)} = ` : ''}<b>{x.total}</b>
-      </div>
+      {done ? <Equation x={x} /> : <div className="total hidden" />}
+      {done && x.parts?.length ? <BonusChips parts={x.parts} /> : null}
+    </div>
+  )
+}
+
+/** "2★ +1 = 3" or "Sure 3 +1 = 4": where the total comes from, the total biggest. */
+function Equation({ x }: { x: FightSide }) {
+  const base = x.mode === 'sure' ? <>{x.base}</> : <>{x.base}<span className="eq-star">★</span></>
+  return (
+    <div className="total in eq" aria-label={`Total ${x.total}`}>
+      {x.bonus ? <span className="eq-parts">{base} <span className={x.bonus > 0 ? 'up' : 'down'}>{x.bonus > 0 ? '+' : '−'}{Math.abs(x.bonus)}</span> =</span> : null}
+      <b>{x.total}</b>
     </div>
   )
 }

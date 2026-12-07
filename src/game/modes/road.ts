@@ -52,7 +52,7 @@ export const RIVALS: Rival[] = [
     hello: 'Sit, sit. Mind the roots.', onLose: 'Oh! The young ones grow so fast.', onWin: 'Patience is a Nature card too, dear.',
     cards: ids(rep('101', 2), '102', rep('103', 2), '104', rep('105', 2), rep('106', 2), '107', '108', '109', '110', '112', '113', '115', '116', rep('117', 2)),
     subconscious: ids('102', '104', '107', '108', '109', '110', rep('111', 2), '114', '118'),
-    opponent: { kind: 'mixed', skill: 0.6 },
+    opponent: { kind: 'mixed', skill: 0.45 },
   },
   {
     id: 'daichi', name: 'Daichi', title: 'Runner with antlers', domain: 'Nature', deckName: 'Wild Run',
@@ -60,7 +60,7 @@ export const RIVALS: Rival[] = [
     hello: 'Keep up!', onLose: 'Okay, okay. You\'re quick.', onWin: 'One more lap?',
     cards: ids(rep('101', 2), '102', rep('103', 2), rep('105', 2), rep('106', 2), rep('109', 2), '110', '111', '112', rep('113', 2), '116', '117', rep('118', 2)),
     subconscious: ids('102', rep('104', 2), rep('107', 2), rep('108', 2), '111', rep('114', 2)),
-    opponent: { kind: 'mixed', skill: 0.8 },
+    opponent: { kind: 'mixed', skill: 0.7 },
   },
   {
     id: 'kaede', name: 'Kaede', title: 'The brave drummer', domain: 'Music', deckName: 'Brave Encore',

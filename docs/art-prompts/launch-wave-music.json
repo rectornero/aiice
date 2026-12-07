@@ -1,0 +1,42 @@
+{
+  "model": "gpt-image-2",
+  "size": "1024x1536",
+  "style": "Full-bleed portrait trading card illustration, no text, no letters, no logo, no border, no frame. Mature, painterly anime key-art style with cinematic lighting and rich detail, adult proportions, elegant and grounded rather than cute. Main subject in the upper two thirds, readable as a silhouette at small size; the bottom fifth is calmer and darker so a name bar can sit over it. Mood: wonder and discovery, never violence or gore. Night-stage palette of deep plum and navy lit by warm pink spotlights (accent #FF8AC6) and gold rim light. Setting: a modern city's live-music night: street corners, small clubs, rooftop stages.",
+  "items": [
+    {
+      "id": "SOFA-132",
+      "name": "Metal Saxophone, Mjölnir's Roar",
+      "prompt": "A heavy ornate saxophone forged of dark steel and gold with hammer-rune engravings, crackling with small arcs of lightning, resting on a stage under a single spotlight."
+    },
+    {
+      "id": "SOFA-133",
+      "name": "Harmonic Drums, Heartbeat of the Stage",
+      "prompt": "A pair of painted taiko-style drums on an empty stage, the drumheads glowing with a pulse like a heartbeat, pink stage haze around them."
+    },
+    {
+      "id": "SOFA-134",
+      "name": "Encore Spotlight, Light of the Last Song",
+      "prompt": "A vintage stage spotlight beaming a warm cone of pink-gold light through haze onto an empty microphone stand, confetti drifting through the beam."
+    },
+    {
+      "id": "SOFA-135",
+      "name": "Pocket Piper, Street-Corner Flautist",
+      "prompt": "A cheerful young street musician playing a silver flute on a rainy city corner at night, notes of light drifting up, an open case at his feet."
+    },
+    {
+      "id": "SOFA-136",
+      "name": "Tempo Twins, Metronome Dancers",
+      "prompt": "Two twin dancers in matching outfits mid-step in perfect mirror symmetry on a neon-lit dance floor, a giant glowing metronome swinging behind them."
+    },
+    {
+      "id": "SOFA-137",
+      "name": "Encore Conductor, Baton of the Night Stage",
+      "prompt": "An elegant conductor in a tailcoat raising a baton that trails ribbons of pink light, facing an unseen orchestra on a rooftop stage under the night sky."
+    },
+    {
+      "id": "SOFA-138",
+      "name": "Ballad of the Long Road",
+      "prompt": "A worn guitar case covered in tour stickers sitting at a lonely bus stop at dawn, a road winding into hills, small musical notes of light drifting from the case."
+    }
+  ]
+}

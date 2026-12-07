@@ -63,7 +63,7 @@ describe('Scapes', () => {
     expect(s.log.some((l) => l.includes('The Last Encore awakens'))).toBe(true)
   })
 
-  it('The Last Encore: a completed Chant draws 1; awakened, your Entities are brave', () => {
+  it('The Last Encore: a completed Chant draws 1; awakened, your Entities are brave and charming', () => {
     let s = table(MUSIC, { field: [['SOFA-024']], hand: ['SOFA-045'], memories: ['SOFA-007', 'SOFA-007'], chants: ['SOFA-041', 'SOFA-044'] })
     const word = s.players[0].thoughts[0].uid
     s = reduce(s, { t: 'chant', uid: word })
@@ -75,17 +75,20 @@ describe('Scapes', () => {
     s = reveal(s, 3)
     expect(hasTrait(s, raven, 'brave')).toBe(true)
     expect(fightBonus(s, raven, 'attacker')).toBe(1)
+    expect(fightBonus(s, raven, 'defender')).toBe(1) // charming (Buff Music, 2026-12-07)
   })
 
-  it('Observatory of Falling Stars: a Dare flips 2; awakened, your Entities are fated', () => {
-    let s = table(FATE, { field: [['SOFA-024']], memories: ['SOFA-012', 'SOFA-007', 'SOFA-007'] })
+  it('Observatory of Falling Stars: a Dare that wins draws 1; awakened, your Entities are fated', () => {
+    let s = table(FATE, { field: [['SOFA-024']], memories: ['SOFA-012', 'SOFA-017', 'SOFA-007', 'SOFA-007'] })
     s.players[1].stories = [{ id: 'foe', cards: [inst('SOFA-024')], startedTurn: 0, movedTurn: 0, attackedTurn: 0 }]
     s.phase = 'fight'
     s = reduce(s, { t: 'attack', storyId: 'st0', target: 'foe' })
     s = reduce(reduce(s, { t: 'chooseMode', player: 0, mode: 'flip' }), { t: 'chooseMode', player: 1, mode: 'sure' })
-    s = reduce(s, { t: 'dare', player: 0, dare: true }) // 0★, then 1★ + 1★ = 2 vs 1
-    expect(s.lastFight?.attacker.dared).toBe(2)
+    const hand = s.players[0].thoughts.length
+    s = reduce(s, { t: 'dare', player: 0, dare: true }) // 0★, then one card (balance 2026-12-07): 2★ = 2 vs 1
+    expect(s.lastFight?.attacker.dared).toBe(1)
     expect(s.lastFight?.outcome).toBe('attacker')
+    expect(s.players[0].thoughts.length).toBe(hand + 1)
     s = reveal(s, 3)
     expect(traitsOf(s, top(s.players[0].stories[0]).uid)).toContain('fated')
   })
@@ -99,6 +102,7 @@ describe('Scapes', () => {
     expect(sureOf(s, fresh)).toBe(1)
     s = reveal(s, 3)
     expect(sureOf(s, top(s.players[0].stories[1]))).toBe(2)
+    expect(hasTrait(s, top(s.players[0].stories[1]).uid, 'charming')).toBe(true) // awakened (balance 2026-12-07)
     expect(SCAPE_BY_ID[NATURE].awakened).toMatch(/sure hits get \+1/)
   })
 })

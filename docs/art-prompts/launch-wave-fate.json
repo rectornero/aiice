@@ -1,0 +1,62 @@
+{
+  "model": "gpt-image-2",
+  "size": "1024x1536",
+  "style": "Full-bleed portrait trading card illustration, no text, no letters, no logo, no border, no frame. Mature, painterly anime key-art style with cinematic lighting and rich detail, adult proportions, elegant and grounded rather than cute. Main subject in the upper two thirds, readable as a silhouette at small size; the bottom fifth is calmer and darker so a name bar can sit over it. Mood: wonder and discovery, never violence or gore. Deep indigo and midnight-violet palette lit by starlight and soft lavender glow (accent #B9A4FF), constellations and falling stars in the sky. Setting: a modern Japanese-flavoured city at night where shrines, rooftops and an old observatory meet the open star road.",
+  "items": [
+    {
+      "id": "SOFA-121",
+      "name": "Familiar Sora, Starling Courier",
+      "prompt": "A small glossy starling familiar carrying a sealed letter that glows like a star, flying low over moonlit rooftops along a trail of faint constellation lines."
+    },
+    {
+      "id": "SOFA-122",
+      "name": "Familiar Kitsu, Nine-Tail Fortune Fox",
+      "prompt": "An elegant white fox spirit with nine flowing tails tipped in violet starfire, sitting on a shrine gate under a starry sky, a fortune slip held in its mouth."
+    },
+    {
+      "id": "SOFA-123",
+      "name": "Familiar Hoshi, Comet-Shell Tortoise",
+      "prompt": "A calm old tortoise whose shell is a dome of night sky with a small comet tracing across it, resting on mossy shrine steps beneath lanterns."
+    },
+    {
+      "id": "SOFA-124",
+      "name": "Tsukiko Hoshimura, Star-Chart Reader",
+      "prompt": "A thoughtful young woman in an astronomer's coat unrolling a glowing star chart on a rooftop observatory table, brass instruments around her, the sky reflected in her glasses."
+    },
+    {
+      "id": "SOFA-125",
+      "name": "Ren Kagami, Mirror Duelist",
+      "prompt": "A poised young duelist in a dark coat facing a tall standing mirror in which a brighter starlit version of himself raises a hand, a quiet dojo at night."
+    },
+    {
+      "id": "SOFA-126",
+      "name": "Akane Hoshizora, Captain of the Night Fleet",
+      "prompt": "A confident red-haired woman captain in a long navy coat with star insignia, standing at the prow of a sky-sailing ship above the city lights, pointing toward a bright constellation."
+    },
+    {
+      "id": "SOFA-127",
+      "name": "Yumi Kanade, Shrine Oracle",
+      "prompt": "A serene shrine maiden ringing a bronze bell at a mountain shrine at night, ribbons of violet light rising from the bell toward the stars."
+    },
+    {
+      "id": "SOFA-128",
+      "name": "Amaterasu Hoshino, Empress of the Star Road",
+      "prompt": "A regal empress in flowing white and violet robes walking down a glowing road of stars that rises above a sleeping city, a crown of small orbiting stars around her head."
+    },
+    {
+      "id": "SOFA-129",
+      "name": "Wish Upon the Road",
+      "prompt": "Two hands cupped around a single tiny falling star, seen from above on a quiet road at night, the road stretching toward the horizon of stars."
+    },
+    {
+      "id": "SOFA-130",
+      "name": "Constellation Map",
+      "prompt": "An old hand-drawn constellation map spread on a wooden desk, its ink stars lifting off the paper as small lights and linking into shapes in the air."
+    },
+    {
+      "id": "SOFA-131",
+      "name": "Familiar Moku, Smoke Owl Scout",
+      "prompt": "A grey owl made partly of curling smoke perched on a telephone wire at night, its eyes two pale stars, half dissolving into the dark."
+    }
+  ]
+}

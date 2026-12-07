@@ -519,7 +519,7 @@ function onFighter(s: GameState, self: CardInst, owner: PlayerIdx, f: (uid: stri
 }
 
 /** Layer 2 order: Aqua Serenade and Camelia grant brave before Pyroblast reads it; fated (Aqua Serenade) before Hikari reads it. */
-const GRANT_ORDER = ['SOFA-008', 'SOFA-096', 'SOFA-019', 'SOFA-028']
+const GRANT_ORDER = ['SOFA-008', 'SOFA-096', 'SOFA-150', 'SOFA-019', 'SOFA-028', 'SOFA-142']
 
 export const EFFECTS: Record<string, Effect> = {
   // ---------- Music Entities ----------
@@ -622,8 +622,28 @@ export const EFFECTS: Record<string, Effect> = {
   },
   // Axel Ironheart — Forget 1 card. Find Metal Saxophone, Mjölnir's Roar in your Memories and play it.
   'SOFA-015': {
-    // HOUSE RULE: the forget is the price of the search, and Metal Saxophone isn't in set 1, so nothing happens yet.
-    onEnter: (s) => log(s, 'Axel Ironheart: Metal Saxophone, Mjölnir’s Roar isn’t in this set yet, so nothing happens.'),
+    // HOUSE RULE: "play it" = equip it to Axel's own Story (replacing a Relic there). The forget is asked after the search.
+    onEnter: (s, self, owner) => {
+      const pl = s.players[owner]
+      const sax = pl.memories.find((c) => c.cardId === 'SOFA-132')
+      const story = pl.stories.find((st) => top(st).uid === self.uid)
+      if (!sax || !story) {
+        shuffle(s, pl.memories)
+        log(s, `Axel Ironheart: ${pl.name} finds no Metal Saxophone in their Memories.`)
+      } else {
+        pl.memories = pl.memories.filter((c) => c !== sax)
+        shuffle(s, pl.memories)
+        if (story.relic) {
+          pl.discard.push(story.relic)
+          log(s, `${card(story.relic).name} is forgotten: 1 Relic per Story.`)
+        }
+        story.relic = sax
+        story.relicTurn = s.turn
+        log(s, 'Axel Ironheart finds Metal Saxophone, Mjölnir’s Roar and plays it on his Story.')
+        equipped(s, sax, owner, story)
+      }
+      forgetCards(s, self, owner, 1)
+    },
   },
   // Melodic Sage — Remember 1 Music or Nature Relic.
   'SOFA-016': { onEnter: (s, self, owner) => remember(s, self, owner, 'Music or Nature Relic', relicOf(['Music', 'Nature'])) },
@@ -977,6 +997,325 @@ export const EFFECTS: Record<string, Effect> = {
   'SOFA-117': { relicGrant: (e) => grantTo(e, 'defender') },
   // Wildheart Antlers — Equip to a Story: its Entity gains brave.
   'SOFA-118': { relicGrant: (e) => grantTo(e, 'brave') },
+
+  // ---------- Launch wave (SOFA-121..146) ----------
+  // Familiar Sora — Draw 1, then forget 1 card.
+  'SOFA-121': {
+    onEnter: (s, self, owner) => {
+      log(s, `Familiar Sora: ${s.players[owner].name} draws 1, then forgets 1 card.`)
+      drawOne(s, owner)
+      forgetCards(s, self, owner, 1)
+    },
+  },
+  // Familiar Kitsu — Gains fated.
+  'SOFA-122': { onEnter: (s, self) => selfGains(s, self, 'fated') },
+  // Familiar Hoshi — Gains charming.
+  'SOFA-123': { onEnter: (s, self) => selfGains(s, self, 'charming') },
+  // Tsukiko Hoshimura — Look at the top 3 cards of your Memories. Put any of them on the bottom.
+  'SOFA-124': { onEnter: (s, self, owner) => stargaze(s, self, owner, false) },
+  // Ren Kagami — Gains fated and inspiring.
+  'SOFA-125': { onEnter: (s, self) => selfGains(s, self, 'fated', 'inspiring') },
+  // Akane Hoshizora — Your other fated Entities get +1.
+  'SOFA-126': {
+    boost: (field, self) => {
+      for (const e of field.filter(mine(self))) if (e !== self && has(e, 'fated')) e.bonus += 1
+    },
+  },
+  // Yumi Kanade — Remember 1 Fate Word or Fate Relic.
+  'SOFA-127': { onEnter: (s, self, owner) => remember(s, self, owner, 'Fate Word or Fate Relic', (k) => k.domain === 'Fate' && (k.type === 'Word' || k.type === 'Relic')) },
+  // Amaterasu Hoshino — Up to 2 enemy Entities gain starless. While imagined: your fated Entities get +1.
+  'SOFA-128': {
+    onEnter: (s, self, owner) => traitTo(s, self, owner, yours(s, other(owner)), 2, true, 'starless', {}, ["opponent's Entity", "opponent's Entities"]),
+    boost: (field, self) => {
+      for (const e of field.filter(mine(self))) if (has(e, 'fated')) e.bonus += 1
+    },
+  },
+  // Wish Upon the Road — Whisper. 1 of your Entities gains fated. During a fight: your Entity flips 1 more card.
+  'SOFA-129': {
+    onEnter: (s, self, owner) => traitTo(s, self, owner, yours(s, owner), 1, false, 'fated', {}, ['of your Entities', 'of your Entities']),
+    onWhisper: (s, self, owner) => onFighter(s, self, owner, (uid) => {
+      const m = (s.mods[uid] = modsOf(s, uid))
+      m.fightFlips = (m.fightFlips ?? 0) + 1
+      log(s, `Wish Upon the Road: ${nameOf(s, uid)} flips 1 more card if it flips.`)
+    }),
+  },
+  // Constellation Map — Look at the top 3 cards of your Memories. Put any of them on the bottom, then draw 1.
+  'SOFA-130': { onEnter: (s, self, owner) => stargaze(s, self, owner, true) },
+  // Familiar Moku — Gains sneaky until the end of your next turn.
+  'SOFA-131': {
+    onEnter: (s, self) => {
+      log(s, 'Familiar Moku: sneaky until the end of your next turn.')
+      giveTrait(s, self.uid, 'sneaky', { untilTurn: s.turn + 2 })
+    },
+  },
+  // Metal Saxophone — Equip to a Story: its Entity gains brave. If it's a Music Entity, it also gets +1.
+  'SOFA-132': {
+    relicGrant: (e) => {
+      grantTo(e, 'brave')
+      if (isMusic(e)) e.bonus += 1
+    },
+  },
+  // Harmonic Drums — Equip to a Story: its Entity gains brave.
+  'SOFA-133': { relicGrant: (e) => grantTo(e, 'brave') },
+  // Encore Spotlight — Equip to a Story: its Entity gains charming.
+  'SOFA-134': { relicGrant: (e) => grantTo(e, 'charming') },
+  // Pocket Piper — Remember 1 Music Relic.
+  'SOFA-135': { onEnter: (s, self, owner) => remember(s, self, owner, 'Music Relic', relicOf(['Music'])) },
+  // Tempo Twins — If you imagine another Music Entity, gains brave.
+  'SOFA-136': {
+    onEnter: (s, self, owner) => {
+      if (!imagined(s, owner).some((e) => e.c.uid !== self.uid && isMusicNow(s, e.c))) return log(s, 'Tempo Twins: no other Music Entity to keep time with.')
+      selfGains(s, self, 'brave')
+    },
+  },
+  // Encore Conductor — When a Word lands in your Chant: 1 of your Music Entities gets +1 this turn.
+  'SOFA-137': {
+    onChantLanded: (s, self, owner) => ask(s, {
+      player: owner, sourceUid: self.uid, zone: 'field', options: imagined(s, owner).filter((e) => isMusicNow(s, e.c)).map((e) => e.c.uid), min: 1, max: 1, effect: 'bonus',
+      data: { src: 'Encore Conductor', n: 1, oneTurn: true }, prompt: 'Encore Conductor: a Word landed. Choose 1 of your Music Entities: it gets +1 this turn.',
+    }, ''),
+  },
+  // Ballad of the Long Road — Your Music Entities gain inspiring this turn. Echo: draw 1.
+  'SOFA-138': {
+    onEnter: (s, _self, owner) => {
+      log(s, 'Ballad of the Long Road: your Music Entities gain inspiring this turn.')
+      for (const e of imagined(s, owner)) if (isMusicNow(s, e.c)) giveTrait(s, e.c.uid, 'inspiring', { oneTurn: true })
+    },
+    onEcho: (s, _self, owner) => drawOne(s, owner),
+  },
+  // Bramble Hedgehog — When told: remember 1 Nature Word with Echo 1.
+  'SOFA-139': { onDeleted: (s, self, owner) => remember(s, self, owner, 'Nature Echo 1 Word', wordOf(['Nature'], 1)) },
+  // Puddle Sprite — Remember 1 Nature Relic.
+  'SOFA-140': { onEnter: (s, self, owner) => remember(s, self, owner, 'Nature Relic', relicOf(['Nature'])) },
+  // Old Willow Ferryman — Remember 1 Word from your Reverie.
+  'SOFA-141': { onEnter: (s, self, owner) => regrow(s, self, owner, 'Word', (k) => k.type === 'Word') },
+  // Sporecap Elder — Your Entities with a told Chapter under their Story gain defender.
+  'SOFA-142': {
+    grant: (field, self) => {
+      for (const e of field.filter(mine(self))) if ((e.told ?? 0) > 0) grantTo(e, 'defender')
+    },
+  },
+  // Wisteria — 1 of your Entities gains timeless.
+  'SOFA-143': { onEnter: (s, self, owner) => traitTo(s, self, owner, yours(s, owner), 1, false, 'timeless', {}, ['of your Entities', 'of your Entities']) },
+  // Return to Soil — Draw 1. Echo: remember 1 Entity from your Reverie.
+  'SOFA-144': {
+    onEnter: (s, _self, owner) => {
+      log(s, `Return to Soil: ${s.players[owner].name} draws 1.`)
+      drawOne(s, owner)
+    },
+    onEcho: (s, self, owner) => regrow(s, self, owner, 'Entity', (k) => k.type === 'Entity'),
+  },
+  // Spring Comes Back — Your Nature Entities get +2 this turn.
+  'SOFA-145': {
+    onEnter: (s, _self, owner) => {
+      log(s, 'Spring Comes Back: your Nature Entities get +2 this turn.')
+      for (const e of imagined(s, owner)) if (card(e.c).domain === 'Nature') addBonus(s, e.c.uid, 2, true, 'Spring Comes Back')
+    },
+  },
+  // Wayfinder's Lantern — Equip to a Story: its Entity gains inspiring.
+  'SOFA-146': { relicGrant: (e) => grantTo(e, 'inspiring') },
+
+  // ---------- Archetype wave (SOFA-147..176) ----------
+  // Lumi & Lark — Gets +1 while you imagine another Music Entity.
+  'SOFA-147': {
+    boost: (field, self) => {
+      if (field.some((e) => e !== self && mine(self)(e) && isMusic(e))) self.bonus += 1
+    },
+  },
+  // Cobalt Cellist — Remember 1 Music Entity of Chapter 1.
+  'SOFA-148': { onEnter: (s, self, owner) => remember(s, self, owner, 'Music Chapter 1 Entity', entityOf(['Music'], 1)) },
+  // Vela Duo — Your Music Entities get +1 while you imagine 2 or more of them.
+  'SOFA-149': {
+    boost: (field, self) => {
+      const music = field.filter((e) => mine(self)(e) && isMusic(e))
+      if (music.length >= 2) for (const e of music) e.bonus += 1
+    },
+  },
+  // Orion Brass — Your other Music Entities gain brave. (layer 2, in GRANT_ORDER)
+  'SOFA-150': {
+    grant: (field, self) => {
+      for (const e of field.filter(mine(self))) if (e !== self && isMusic(e)) grantTo(e, 'brave')
+    },
+  },
+  // Second Voice — Whisper. 1 of your Entities gets +1 this turn. During a fight: your Entity gets +1, or +2 if you imagine another Music Entity.
+  'SOFA-151': {
+    onEnter: (s, self, owner) => ask(s, { player: owner, sourceUid: self.uid, zone: 'field', options: yours(s, owner), min: 1, max: 1, effect: 'bonus',
+      data: { src: 'Second Voice', n: 1, oneTurn: true }, prompt: 'Second Voice: choose 1 of your Entities. It gets +1 this turn.' }, 'Second Voice: no Entity to target.'),
+    onWhisper: (s, self, owner) => onFighter(s, self, owner, (uid) => {
+      const duet = imagined(s, owner).some((e) => e.c.uid !== uid && isMusicNow(s, e.c))
+      addFightBonus(s, uid, duet ? 2 : 1, 'Second Voice')
+      log(s, `Second Voice: ${nameOf(s, uid)} gets +${duet ? 2 : 1} for this fight${duet ? ' (another Music Entity sings along)' : ''}.`)
+    }),
+  },
+  // Choir Novice — When a Word lands in your Chant: gets +1 this turn.
+  'SOFA-152': {
+    onChantLanded: (s, self) => {
+      addBonus(s, self.uid, 1, true, 'Choir Novice')
+      log(s, 'Choir Novice: a Word landed in the Chant, +1 this turn.')
+    },
+  },
+  // Hymn Keeper — Remember 1 Word from your Reverie.
+  'SOFA-153': { onEnter: (s, self, owner) => regrow(s, self, owner, 'Word', (k) => k.type === 'Word') },
+  // Cantor Selene — If your Chant holds 2 or more Words, draw 1.
+  'SOFA-154': {
+    onEnter: (s, _self, owner) => {
+      const n = s.players[owner].chants.length
+      if (n < 2) return log(s, `Cantor Selene: the Chant holds ${n} Word${n === 1 ? '' : 's'}, no draw.`)
+      log(s, `Cantor Selene: the Chant holds ${n} Words, ${s.players[owner].name} draws 1.`)
+      drawOne(s, owner)
+    },
+  },
+  // Requiem of Falling Stars — Your Music Entities get +1 this turn. Echo: 1 of them gains brave this turn.
+  'SOFA-155': {
+    onEnter: (s, _self, owner) => {
+      log(s, 'Requiem of Falling Stars: your Music Entities get +1 this turn.')
+      for (const e of imagined(s, owner)) if (isMusicNow(s, e.c)) addBonus(s, e.c.uid, 1, true, 'Requiem of Falling Stars')
+    },
+    onEcho: (s, self, owner) => traitTo(s, self, owner, imagined(s, owner).filter((e) => isMusicNow(s, e.c)).map((e) => e.c.uid), 1, false, 'brave', { oneTurn: true },
+      ['of your Music Entities', 'of your Music Entities']),
+  },
+  // Aria for the Last Ship — Draw 2. Your Music Entities get +1 this turn.
+  'SOFA-156': {
+    onEnter: (s, _self, owner) => {
+      log(s, `Aria for the Last Ship: ${s.players[owner].name} draws 2; your Music Entities get +1 this turn.`)
+      drawOne(s, owner)
+      drawOne(s, owner)
+      for (const e of imagined(s, owner)) if (isMusicNow(s, e.c)) addBonus(s, e.c.uid, 1, true, 'Aria for the Last Ship')
+    },
+  },
+  // Lucky Mika — In a fight: flips 1 more card. (situationalFlips)
+  // Tarot Moth — Look at the top 3 cards of your Memories. Put any of them on the bottom.
+  'SOFA-158': { onEnter: (s, self, owner) => stargaze(s, self, owner, false) },
+  // Wager Knight — Gains brave. When told: draw 1.
+  'SOFA-159': {
+    onEnter: (s, self) => selfGains(s, self, 'brave'),
+    onDeleted: (s, _self, owner) => {
+      log(s, `Wager Knight is told: ${s.players[owner].name} draws 1.`)
+      drawOne(s, owner)
+    },
+  },
+  // Rook Fortuna — Your attacking Entities flip 1 more card. (situationalFlips)
+  // All or Nothing — Whisper. 1 of your Entities gains brave this turn. During a fight: your Entity flips 2 more cards.
+  'SOFA-161': {
+    onEnter: (s, self, owner) => traitTo(s, self, owner, yours(s, owner), 1, false, 'brave', { oneTurn: true }, ['of your Entities', 'of your Entities']),
+    onWhisper: (s, self, owner) => onFighter(s, self, owner, (uid) => {
+      const m = (s.mods[uid] = modsOf(s, uid))
+      m.fightFlips = (m.fightFlips ?? 0) + 2
+      log(s, `All or Nothing: ${nameOf(s, uid)} flips 2 more cards if it flips.`)
+    }),
+  },
+  // Gloam Page — 1 enemy Entity gains starless.
+  'SOFA-162': { onEnter: (s, self, owner) => traitTo(s, self, owner, yours(s, other(owner)), 1, false, 'starless', {}, ["opponent's Entity", "opponent's Entities"]) },
+  // Shade Vesper — Gets +1 when fighting a starless Entity. (situationalParts)
+  // Duke Umbra — When told: up to 2 enemy Entities gain starless.
+  'SOFA-164': { onDeleted: (s, self, owner) => traitTo(s, self, owner, yours(s, other(owner)), 2, true, 'starless', {}, ["opponent's Entity", "opponent's Entities"]) },
+  // Lady Nocturne — Your Entities get +1 when fighting a starless Entity. (situationalParts)
+  // Veil of the New Moon — 1 enemy Entity gains starless. Echo: draw 1.
+  'SOFA-166': {
+    onEnter: (s, self, owner) => traitTo(s, self, owner, yours(s, other(owner)), 1, false, 'starless', {}, ["opponent's Entity", "opponent's Entities"]),
+    onEcho: (s, _self, owner) => drawOne(s, owner),
+  },
+  // Seedling Scamp — Remember 1 Nature Entity of Chapter 1.
+  'SOFA-167': { onEnter: (s, self, owner) => remember(s, self, owner, 'Nature Chapter 1 Entity', entityOf(['Nature'], 1)) },
+  // Clover Mite — Gets +1 while you imagine 2 or more Chapter 1 Entities.
+  'SOFA-168': {
+    boost: (field, self) => {
+      if (field.filter((e) => mine(self)(e) && e.k.chapter === 1).length >= 2) self.bonus += 1
+    },
+  },
+  // Pollen Chorus — Your other Chapter 1 Nature Entities gain brave this turn.
+  'SOFA-169': {
+    onEnter: (s, self, owner) => {
+      log(s, 'Pollen Chorus: your other Chapter 1 Nature Entities gain brave this turn.')
+      for (const e of imagined(s, owner)) {
+        const k = card(e.c)
+        if (e.c.uid !== self.uid && k.chapter === 1 && k.domain === 'Nature') giveTrait(s, e.c.uid, 'brave', { oneTurn: true })
+      }
+    },
+  },
+  // Mother Bloom — Your Chapter 1 Entities get +1.
+  'SOFA-170': {
+    boost: (field, self) => {
+      for (const e of field.filter(mine(self))) if (e.k.chapter === 1) e.bonus += 1
+    },
+  },
+  // Scatter the Seeds — Remember 1 Nature Entity of Chapter 1. Echo: draw 1.
+  'SOFA-171': {
+    onEnter: (s, self, owner) => remember(s, self, owner, 'Nature Chapter 1 Entity', entityOf(['Nature'], 1)),
+    onEcho: (s, _self, owner) => drawOne(s, owner),
+  },
+  // Pebble Golem — Gains defender.
+  'SOFA-172': { onEnter: (s, self) => selfGains(s, self, 'defender') },
+  // Barkskin Monk — When told: 1 of your Entities gains defender.
+  'SOFA-173': { onDeleted: (s, self, owner) => traitTo(s, self, owner, yours(s, owner), 1, false, 'defender', {}, ['of your Entities', 'of your Entities']) },
+  // Granite Ent — Gains defender. Your other defending Entities get +1. (situationalParts)
+  'SOFA-174': { onEnter: (s, self) => selfGains(s, self, 'defender') },
+  // Ironbark Shield — Equip to a Story: its Entity gains defender. It gets +1 while defending. (situationalParts)
+  'SOFA-175': { relicGrant: (e) => grantTo(e, 'defender') },
+  // Gaia Stonecrown — Your defender Entities get +2 while defending. (situationalParts)
+}
+
+// ---------- fight-only bonuses that depend on the role or the foe (archetype wave) ----------
+
+/** The Entity fighting against `uid` in the pending fight, or null. */
+function foeIn(s: GameState, uid: string): CardInst | null {
+  const f = s.pendingFight
+  if (!f) return null
+  const a = fighterOf(s, f.attacker.player)
+  const d = fighterOf(s, f.defender.player)
+  if (uid === a && d) return imagined(s).find((e) => e.c.uid === d)?.c ?? null
+  if (uid === d && a) return imagined(s).find((e) => e.c.uid === a)?.c ?? null
+  return null
+}
+
+/** Bonuses that count only in a fight, by role or by foe: Shade Vesper, Lady Nocturne, Granite Ent, Ironbark Shield, Gaia Stonecrown. */
+export function situationalParts(s: GameState, uid: string, role: 'attacker' | 'defender'): BonusPart[] {
+  const me = imagined(s).find((e) => e.c.uid === uid)
+  if (!me) return []
+  const parts: BonusPart[] = []
+  const add = (n: number, label: string) => parts.push({ n, label })
+  const foe = foeIn(s, uid)
+  const foeStarless = !!foe && hasTrait(s, foe.uid, 'starless')
+  const allies = imagined(s, me.owner)
+  if (foeStarless) {
+    if (me.c.cardId === 'SOFA-163') add(1, 'Shade Vesper (vs starless)')
+    for (const e of allies) if (e.c.cardId === 'SOFA-165') add(1, 'Lady Nocturne (vs starless)')
+  }
+  if (role === 'defender') {
+    for (const e of allies) if (e.c.cardId === 'SOFA-174' && e.c.uid !== uid) add(1, 'Granite Ent (defending)')
+    const relic = s.players[me.owner].stories.find((st) => top(st).uid === uid)?.relic
+    if (relic?.cardId === 'SOFA-175') add(1, 'Ironbark Shield (defending)')
+    if (hasTrait(s, uid, 'defender')) for (const e of allies) if (e.c.cardId === 'SOFA-176') add(2, 'Gaia Stonecrown (defending)')
+  }
+  return parts
+}
+
+/** Extra flips that count only in a fight: Lucky Mika (always), Rook Fortuna (your attackers). */
+export function situationalFlips(s: GameState, uid: string, role: 'attacker' | 'defender'): number {
+  const me = imagined(s).find((e) => e.c.uid === uid)
+  if (!me) return 0
+  let n = me.c.cardId === 'SOFA-157' ? 1 : 0
+  if (role === 'attacker') n += imagined(s, me.owner).filter((e) => e.c.cardId === 'SOFA-160').length
+  return n
+}
+
+/** "[B]: Gains <traits>." on the Entity itself. */
+function selfGains(s: GameState, self: CardInst, ...traits: string[]) {
+  log(s, `${nm(self)} gains ${traits.join(' and ')}.`)
+  for (const t of traits) giveTrait(s, self.uid, t)
+}
+
+/** Tsukiko Hoshimura, Constellation Map: look at the top 3 of your Memories, put any of them on the bottom (then draw 1). */
+function stargaze(s: GameState, self: CardInst, owner: PlayerIdx, draw: boolean) {
+  const pl = s.players[owner]
+  const options = pl.memories.slice(0, 3).map((c) => c.uid)
+  log(s, `${nm(self)}: ${pl.name} looks at the top ${options.length} cards of their Memories.`)
+  if (!options.length) {
+    if (draw) drawOne(s, owner)
+    return
+  }
+  ask(s, { player: owner, sourceUid: self.uid, zone: 'memories', options, min: 0, max: options.length, effect: 'bottom', data: draw ? { src: nm(self), draw: true } : { src: nm(self) },
+    prompt: `${nm(self)}: these are the top ${options.length} cards of your Memories. Choose any to put on the bottom${draw ? ', then draw 1' : ''}.` }, '')
 }
 
 /** Clear Skies Knowledge: draw 1, forget 1 card, and 1 Entity gains fated. */

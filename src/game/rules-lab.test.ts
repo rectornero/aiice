@@ -19,7 +19,7 @@ export const VARIANTS: Variant[] = [
   { name: 'oldTimeless', why: 'timeless / Kurogane reveal a Value even with none face down (reaches the Heart)', rules: { insteadNeedsValue: false } },
   { name: 'surgeCap5', why: 'Surge chains capped at 5 extra cards, flipped cards can come round again', rules: { flipEachCardOnce: false } },
   { name: 'dareNoTie', why: 'Dare only when behind, not when tied', rules: { dareOnTie: false } },
-  { name: 'obs1', why: 'the Observatory Dares with 1 card like everyone', rules: { observatoryDareFlips: 1 } },
+  { name: 'obs2', why: 'the old Observatory: a Dare flips 2 cards', rules: { observatoryDareFlips: 2 } },
   { name: 'second5', why: 'the second player draws 5, not 6', rules: { secondPlayerExtraCard: false } },
   { name: 'noDare', why: 'v0.4 without the Dare', rules: { dare: false } },
   { name: 'noScapes', why: 'v0.4 without Scapes', rules: { scapes: false } },

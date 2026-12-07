@@ -314,8 +314,10 @@ function hintFor(s: GameState, me: PlayerIdx, mode: MatchMode, botThinking: bool
   if (s.winner !== null) return null
   const must = whoMustAct(s)
   if (must !== me && must !== null) {
-    if (botThinking) return 'Opponent is thinking…'
-    return `Waiting for ${s.players[must].name}…`
+    // while the other side plays, the latest line of the Chronicle says what just happened (phones hide the Chronicle)
+    const last = [...s.log].reverse().find((l) => !l.startsWith('—'))
+    const who = botThinking ? `${s.players[must].name} is thinking…` : `Waiting for ${s.players[must].name}…`
+    return <><span className="hint-who">{who}</span>{last && <span className="hint-last" key={s.log.length}>{last}</span>}</>
   }
   if (s.choices.length) return null
   if (s.pendingFight?.sides) return 'Dare: flip more, or hold?'
@@ -466,10 +468,15 @@ function traitLabel(s: GameState, t: TraitInfo, short: boolean) {
   return `${t.name} · ${n === 1 ? 'this turn' : `${n} turns`}`
 }
 
-function TraitChips({ s, uid, short }: { s: GameState; uid: string; short?: boolean }) {
+function TraitChips({ s, uid, short, max }: { s: GameState; uid: string; short?: boolean; max?: number }) {
+  const all = traitDetails(s, uid)
+  // on the board, a few chips and a "+N": the art stays visible, the inspector lists them all
+  const shown = max !== undefined && all.length > max ? all.slice(0, max - 1) : all
+  const rest = all.slice(shown.length)
   return (
     <>
-      {traitDetails(s, uid).map((t, i) => (
+      {rest.length > 0 && <span className="chip more" title={rest.map((t) => traitLabel(s, t, false)).join(', ')}>{rest.length} more</span>}
+      {shown.map((t, i) => (
         <span key={`${t.name}${i}`} className={`chip ${t.source === 'continuous' ? 'cont' : ''} ${t.untilTurn !== undefined ? 'temp' : ''}`}
           title={`${t.name}${t.source === 'continuous' ? ' (while imagined)' : ''}${t.untilTurn !== undefined ? ` until end of turn ${t.untilTurn}` : ''}`}>
           {traitLabel(s, t, !!short)}
@@ -498,7 +505,7 @@ function StoryView({ s, st, glow, tag, selected, onClick }: { s: GameState; st: 
         extra={
           <>
             <div className="chips">
-              <TraitChips s={s} uid={t.uid} short />
+              <TraitChips s={s} uid={t.uid} short max={2} />
               {uses ? <span className="chip uses">{'{'}{uses - spent}{'}'}</span> : null}
               {st.relic && <span className="chip relic" title={`Relic: ${cardName(card(st.relic))}`}>⚱ {card(st.relic).name}</span>}
             </div>

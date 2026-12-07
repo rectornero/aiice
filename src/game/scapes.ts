@@ -96,4 +96,4 @@ export function scapeTraits(s: GameState, p: PlayerIdx, uid: string): string[] {
 export const scapeSureBonus = (s: GameState, p: PlayerIdx | null) => (p !== null && scapeAwakened(s, p, 'rooted') ? 1 : 0)
 
 /** How many cards one Dare flips for the player. */
-export const dareFlips = (s: GameState, p: PlayerIdx) => (scapeAlways(s, p, 'stargaze') ? 2 : 1)
+export const dareFlips = (s: GameState, p: PlayerIdx) => (scapeAlways(s, p, 'stargaze') ? RULES.observatoryDareFlips : 1)

@@ -14,6 +14,7 @@ import { sound } from '../audio/sound'
 import { tableCues, tableMusic } from '../audio/cues'
 import { scapeAwake, scapeOf } from '../game/scapes'
 import { useMatch, type MatchMode, type NetStatus } from './useMatch'
+import { Coach, HelpButton } from './Learn'
 
 const TRAITS = ['brave', 'inoffensive', 'charming', 'defender', 'pacifist', 'fated', 'starless', 'timeless', 'inspiring', 'stealth', 'sneaky', 'dual-striker', 'music']
 
@@ -25,7 +26,7 @@ type Sel =
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`)
 
-export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void }) {
+export function Game({ setup, onExit, tutorial }: { setup: MatchSetup; onExit: () => void; tutorial?: boolean }) {
   // cinematic call for each new hit on an Essence, after any fight reveal (the bot waits for it)
   const [shownHit, setShownHit] = useState(setup.initial.lastHit?.seq ?? 0)
   const { s, mode, act, undo, canUndo, reveal, dismissReveal, netStatus, botThinking } = useMatch(setup, shownHit)
@@ -195,6 +196,7 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
           <div className="mid-actions">
             {mode !== 'online' && <button className="btn icon" disabled={!canUndo} onClick={() => { undo(); setSel(null) }} title="Undo your last action" aria-label="Undo">↶</button>}
             <SoundControl />
+            <HelpButton />
             <button className="btn icon" onClick={leave} title="Leave the table" aria-label="Leave">⏻</button>
             {myMove && s.phase === 'main' && <button className="btn fight-btn" onClick={() => act({ t: 'toFight' })} title="Go to the Fight step (F)">⚔<span> Fight</span></button>}
             {myMove && <button className="btn end-turn" title="End your turn (E)" onClick={() => { act({ t: 'endTurn' }); setSel(null) }}>End turn</button>}
@@ -202,12 +204,13 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
         </div>
         <Field s={s} p={me} mine sel={sel} glow={glow} clickStory={clickStory} clickChant={(uid) => setSel({ kind: 'chant', uid })} />
         <PlayerPlate s={s} p={me} mine openPile={(kind) => setModal({ kind, player: me })} />
+        {tutorial && <Coach s={s} busy={!!reveal || !!hit} />}
       </div>
       <div className="hand" style={{ '--n': s.players[me].thoughts.length } as CSSProperties} aria-label="Your Thoughts (hand)">
         {s.players[me].thoughts.map((c, i, all) => {
           const playable = myMove && s.phase === 'main' && (canStart(s, me, c) || !canChant(s, me, c) || s.players[me].stories.some((st) => canContinue(s, me, c, st) || !canEquip(s, me, c, st)))
           return (
-            <div key={c.uid} className={`hand-slot ${playable ? 'playable' : ''}`} style={{ '--i': i - (all.length - 1) / 2 } as CSSProperties}>
+            <div key={c.uid} data-card={c.cardId} className={`hand-slot ${playable ? 'playable' : ''}`} style={{ '--i': i - (all.length - 1) / 2 } as CSSProperties}>
               <CardView card={card(c)} size="md" selected={sel?.kind === 'hand' && sel.uid === c.uid}
                 badge={playable ? '▲' : undefined} onClick={() => setSel({ kind: 'hand', uid: c.uid })} />
             </div>

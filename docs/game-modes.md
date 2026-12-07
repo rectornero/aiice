@@ -31,27 +31,30 @@ player who knows the rules (`src/game/modes/ladder.sim.test.ts`). Rival win rate
 | # | Rival | Deck | Bot | Rival wins |
 | --- | --- | --- | --- | --- |
 | 1 | Mira, the bench-table pianist | Music starter | easy | 3% (300 games) |
-| 2 | Haru, keeper of Familiars | Fate Familiars | skill 0.35 | 16% |
-| 3 | Grandma Ume, keeper of the card shop | Nature defenders | skill 0.6 | 25% |
-| 4 | Daichi, runner with antlers | Nature brave and Relics | skill 0.55 | 34% |
-| 5 | Kaede, the brave drummer | Music brave | normal | 51% |
-| 6 | Tsubasa, lord of the starless court | Fate starless | normal | 64% |
+| 2 | Haru, keeper of Familiars | Fate Familiars | skill 0.15 | 13% |
+| 3 | Grandma Ume, keeper of the card shop | Nature defenders | skill 0.6 | 24% |
+| 4 | Daichi, runner with antlers | Nature brave and Relics | skill 0.8 | 30% |
+| 5 | Kaede, the brave drummer | Music brave | normal | 38% |
+| 6 | Tsubasa, lord of the starless court | Fate starless | normal | 62% |
 | 7 | Sei, the unreachable stranger | Music and Nature | hard | SEI_RESULT |
 | 8 | Mira, all heart | Music, tuned by hill-climbing | hard | MIRA2_RESULT |
 
-Mira's final deck was found by hill-climbing from the Music starter (3 runs of 70 tries, each try 180 games against
-the three starters, accepted only if it also won on fresh seeds). On 900 fresh games it wins 59% against the starters
-with the normal bot (the Music starter itself: 42%). Rival names and lines are drafts for Storywriting.
+Every rival deck keeps to the **20★ star budget** (Nero, 2026-12-07); the tests check it. Mira's final deck was found
+by hill-climbing from the Music starter (3 runs of 70 tries, each try 180 games against the three starters, accepted
+only if it also won on fresh seeds): 59% against the starters before the budget, about 46% once trimmed to 20★
+(the Music starter: 42%). Climbing again inside the budget found nothing better, so the hard bot carries the final
+match. Rival names and lines are drafts for Storywriting.
 
 ## Draft ratings (measured)
 
 `src/game/modes/ratings.ts` holds a 0–5 rating per card that the drafting bots and the Subconscious builder use.
-It comes from 20,000 bot-vs-bot games between bot-drafted decks (`src/game/modes/ratings.sim.test.ts`, two rounds:
-the second drafted with the first round's ratings). A card's rating is the win rate of the decks that held it,
+It comes from bot-vs-bot games between bot-drafted decks (`src/game/modes/ratings.sim.test.ts`): two rounds of
+10,000 games without a star limit, then the 10,000 games in the file now, drafted inside the 20★ budget. A card's rating is the win rate of the decks that held it,
 **minus its Domain's average**, so the bots draft all three Domains instead of always Fate. Cards added later use a
 formula from their numbers until the next run.
 
-Re-run after card changes (4 shards in parallel, about 2 minutes):
+Re-run after card changes (4 shards in parallel, about 2 minutes), and the rival ladder too
+(`LADDER=1 RIVALS=haru,ume GAMES=100 npx vitest run src/game/modes/ladder.sim.test.ts`):
 
 ```sh
 for i in 0 1 2 3; do RATINGS=1 SHARD=$i GAMES=2500 npx vitest run src/game/modes/ratings.sim.test.ts & done; wait
@@ -61,9 +64,12 @@ Then merge the printed `RATING {...}` lines (wins and games per card) into `MEAS
 
 ## Findings for balance (not acted on here)
 
-- **Fate dominates limited play.** Bot-drafted decks led by Fate win 58% (Fate+Music 60%, Fate+Nature 57%); decks
-  led by Music or Nature win 37–42%. Card for card, Fate cards sit in decks that win 56% on average, Music 45%,
-  Nature 48%.
+- **Fate dominates limited play, more so inside the star budget.** Bot-drafted decks led by Fate win 65% within 20★
+  (58% without the budget); decks led by Music or Nature win 36–47%. Card for card, Fate cards sit in decks that win
+  60%, Music 44%, Nature 45%. These are the numbers on `main`; the balance PR (#25) changes 18 cards, so re-run the
+  ratings once it lands.
+- Without the budget, bot drafts averaged 28★ per deck; the offers now keep every draft at 20★ or less (shown as
+  ★ x/20 while drafting).
 - The starter decks repeat it: Fate beats Music 72.5% to 27.5% (1000 games, normal bots), Fate beats Nature 69%.
 - Within Music, the vanilla Pyrothump (3/3, no text) rates highest and text-heavy cards (Dante Shadowstrike, Frost
   Melodist, Axel Ironheart, Rhapsody of Courage, Luminelle) lowest. Part of this may be the bot not using their text

@@ -3,7 +3,7 @@ import { CARD_BY_ID, type Domain } from '../../game/cards'
 import { chapterCurve, newDeckId, saveDeck } from '../../game/decks'
 import type { MatchSetup } from '../../game/driver'
 import type { GameState } from '../../game/engine'
-import { DRAFT, botDraft, draftDone, mainDomains, newDraft, pickCard, rivalSeeds, subconsciousFrom, type DraftState } from '../../game/modes/draft'
+import { DRAFT, starsOf, botDraft, draftDone, mainDomains, newDraft, pickCard, rivalSeeds, subconsciousFrom, type DraftState } from '../../game/modes/draft'
 import { opponentPolicy } from '../../game/modes/opponents'
 import { CardText, CardView, DomainGlyph } from '../CardView'
 import type { AfterGame } from '../Game'
@@ -86,7 +86,7 @@ export function Draft({ playerName, onBack, onPlay }: {
           <h2 className="grow">Dream Draft</h2>
           <span className="tag">Pick {d.picks.length + 1} of {DRAFT.picks}</span>
         </div>
-        <p className="muted small center">Keep one. The other two sink into your Subconscious.</p>
+        <p className="muted small center">Keep one. The other two sink into your Subconscious. Only cards that fit your 20★ star budget turn up.</p>
         <div className="offer">
           {d.offer.map((id) => (
             <div key={id} className="offer-card">
@@ -102,6 +102,7 @@ export function Draft({ playerName, onBack, onPlay }: {
             <span>Chapter 3: <b>{curve[3] ?? 0}</b></span>
             <span>Words and Relics: <b>{spells}</b></span>
             <span>♥ <b>{hearts}</b></span>
+            <span title="Star budget: a deck holds at most 20 Fate stars">★ <b>{starsOf(d.picks)}</b>/{DRAFT.maxStars}</span>
             <span className="grow" />
             <span>{domainLine(d.picks)}</span>
           </div>

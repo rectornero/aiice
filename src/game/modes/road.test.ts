@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { validateDeck } from '../decks'
+import { DRAFT, starsOf } from './draft'
 import { RIVALS, isOpen, recordGame, starsFor, totalStars, type RoadProgress } from './road'
 
 describe('Rival Road', () => {
   it.each(RIVALS.map((r) => [r.id, r] as const))('%s has a legal deck', (_, r) => {
     const check = validateDeck(r.cards, r.subconscious)
     expect(check.problems).toEqual([])
+    // the star budget (Nero, 2026-12-07): at most 20 stars in the main deck
+    expect(starsOf(r.cards)).toBeLessThanOrEqual(DRAFT.maxStars)
   })
   it('rival ids are unique', () => {
     expect(new Set(RIVALS.map((r) => r.id)).size).toBe(RIVALS.length)

@@ -16,7 +16,12 @@ export const DRAFT = {
   minChapter1: 7,
   /** matches in one draft run */
   runLength: 3,
+  /** Star budget (Nero, 2026-12-07, balance thread): a main deck holds at most 20 Fate stars. Offers only show cards
+   *  that still fit, keeping 1 star back for each Chapter 1 Entity you still need. */
+  maxStars: 20,
 }
+
+export const starsOf = (ids: string[]) => ids.reduce((n, id) => n + (CARD_BY_ID[id]?.stars ?? 0), 0)
 
 /** how often a card of each rarity turns up (commons most) */
 const RARITY_WEIGHT: Record<string, number> = { C: 6, R: 3, SR: 2, UR: 1 }
@@ -66,9 +71,12 @@ export function makeOffer(seed: number, picks: string[]): string[] {
   const r = mulberry(seed ^ Math.imul(picks.length + 1, 0x9e3779b1))
   const left = DRAFT.picks - picks.length
   if (left <= 0) return []
-  const can = (c: Card, taken: string[]) => count(picks, c.id) < DECK_RULES.maxCopies && !taken.includes(c.id)
   const ch1 = picks.filter((id) => isCh1(CARD_BY_ID[id])).length
   const needCh1 = Math.max(0, DRAFT.minChapter1 - ch1)
+  const budget = DRAFT.maxStars - starsOf(picks)
+  // stars kept back for the Chapter 1 Entities still needed after this card
+  const fits = (c: Card) => c.stars + Math.max(0, needCh1 - (isCh1(c) ? 1 : 0)) <= budget
+  const can = (c: Card, taken: string[]) => count(picks, c.id) < DECK_RULES.maxCopies && !taken.includes(c.id) && fits(c)
   const domains = picks.length >= DRAFT.focusFrom ? mainDomains(picks) : []
   const out: string[] = []
   for (let i = 0; i < DRAFT.offer; i++) {
@@ -118,6 +126,10 @@ export function subconsciousFrom(picks: string[], passed: string[]): string[] {
 export function botWant(picks: string[], id: string): number {
   const c = CARD_BY_ID[id]
   let v = cardRating(id)
+  // stars are the budget: spend them about evenly over the picks left
+  const left = DRAFT.picks - picks.length
+  const perPick = (DRAFT.maxStars - starsOf(picks)) / Math.max(1, left)
+  v -= Math.max(0, c.stars - perPick) * 0.8
   const doms = mainDomains(picks)
   if (picks.length >= 3 && doms.length) v += doms[0] === c.domain ? 1.2 : doms[1] === c.domain ? 0.5 : -0.6
   const ch1 = picks.filter((x) => isCh1(CARD_BY_ID[x])).length

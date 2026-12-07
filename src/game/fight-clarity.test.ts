@@ -90,6 +90,15 @@ describe('⚡ Surge', () => {
     expect(a.surged).toBe(1)
     expect(a.flipped).toHaveLength(a.flips + 1)
   })
+
+  it('a Surge chain stops when every card is on the table: no card is flipped twice (Rules thread, 2026-12-07)', () => {
+    // SOFA-024 flips 1: ⚡ → ⚡ → nothing left (it used to come round to the first card again, up to 5 times)
+    let s = table({ field: [['SOFA-024'], ['SOFA-024']], memories: [['SOFA-003', 'SOFA-005'], []] })
+    s = modes(attack(s), ['flip', 'sure'])
+    const a = s.lastFight!.attacker
+    expect(a.flipped.map((c) => c.cardId)).toEqual(['SOFA-003', 'SOFA-005'])
+    expect(a.surged).toBe(1)
+  })
 })
 
 describe('◈ Shield', () => {

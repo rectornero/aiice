@@ -407,14 +407,40 @@ describe('Fate', () => {
     }
   })
 
-  it('timeless: a hit on the Heart ends the game and the cascade', () => {
+  it('timeless with no face-down Value left: told as usual (Rules thread, 2026-12-07)', () => {
     let s = table({ field: [['SOFA-001'], ['SOFA-010']] })
     s = give(s, on(s, 'SOFA-001'), 'timeless')
     s = structuredClone(s)
     s.players[0].essence = 0
     s = fight(s, on(s, 'SOFA-010'), on(s, 'SOFA-001'))
-    expect(s.winner).toBe(1)
-    expect(s.choices).toHaveLength(0)
+    expect(s.winner).toBe(null)
+    expect(s.players[0].stories).toHaveLength(0)
+  })
+
+  it('Kurogane with no face-down Value left: told as usual', () => {
+    let s = table({ field: [['SOFA-001'], ['SOFA-027']] })
+    s = reduce(s, { t: 'bonus', uid: on(s, 'SOFA-001'), delta: 3, oneTurn: false })
+    s = structuredClone(s)
+    s.players[1].essence = 0
+    s = fight(s, on(s, 'SOFA-001'), on(s, 'SOFA-027'), ['sure', 'sure'])
+    expect(s.winner).toBe(null)
+    expect(s.players[1].stories[0]?.cards.map((c) => c.cardId) ?? []).not.toContain('SOFA-027')
+  })
+
+  it('old timeless (insteadNeedsValue off): a hit on the Heart ends the game and the cascade', () => {
+    const was = RULES.insteadNeedsValue
+    RULES.insteadNeedsValue = false
+    try {
+      let s = table({ field: [['SOFA-001'], ['SOFA-010']] })
+      s = give(s, on(s, 'SOFA-001'), 'timeless')
+      s = structuredClone(s)
+      s.players[0].essence = 0
+      s = fight(s, on(s, 'SOFA-010'), on(s, 'SOFA-001'))
+      expect(s.winner).toBe(1)
+      expect(s.choices).toHaveLength(0)
+    } finally {
+      RULES.insteadNeedsValue = was
+    }
   })
 })
 

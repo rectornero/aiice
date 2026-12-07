@@ -161,7 +161,10 @@ function dareChoice(s: GameState, p: PlayerIdx): boolean {
   const f = s.pendingFight!
   const need = dareNeed(s, p)
   const pl = s.players[p]
-  const pile = pl.memories.length ? pl.memories : pl.extra ?? []
+  // the cards already on the table this fight can't come again (RULES.flipEachCardOnce)
+  const onTable = new Set(RULES.flipEachCardOnce ? f.sides!.find((x) => x.player === p)!.flipped.map((c) => c.uid) : [])
+  const fresh = pl.memories.filter((c) => !onTable.has(c.uid))
+  const pile = fresh.length ? fresh : (pl.extra ?? []).filter((c) => !onTable.has(c.uid))
   const k = Math.min(dareFlips(s, p), pile.length)
   if (!pile.length || need > 2 * k) return false
   // chance that the next k cards (order unknown) show at least `need` stars

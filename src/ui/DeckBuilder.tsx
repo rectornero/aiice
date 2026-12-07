@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { CARDS, CARD_BY_ID, type Card } from '../game/cards'
 import {
-  DECK_RULES, allDecks, chapterCurve, countCards, deckCode, deleteDeck, newDeckId, parseDeckCode, saveDeck, sortCardIds, validateDeck,
+  DECK_RULES, allDecks, chapterCurve, deckStars, countCards, deckCode, deleteDeck, newDeckId, parseDeckCode, saveDeck, sortCardIds, validateDeck,
   type Deck,
 } from '../game/decks'
 import { CardView } from './CardView'
@@ -208,6 +208,10 @@ export function DeckBuilder({ onBack }: { onBack: () => void }) {
               </div>
             ))}
           </div>
+
+          <p className={`db-stars small${deckStars(draft.cards) > DECK_RULES.maxStars ? ' db-problem' : ''}`} title="Star budget: stars only score when flipped, so a deck may hold at most 20.">
+            ★ {deckStars(draft.cards)} / {DECK_RULES.maxStars} stars
+          </p>
 
           <div className="db-checks">
             {check.problems.map((p) => <p key={p} className="db-problem small">✕ {p}</p>)}

@@ -1,0 +1,47 @@
+{
+  "model": "gpt-image-2",
+  "size": "1024x1536",
+  "style": "Full-bleed portrait trading card illustration, no text, no letters, no logo, no border, no frame. Mature, painterly anime key-art style with cinematic lighting and rich detail, adult proportions, elegant and grounded rather than cute. Deep dark-green and midnight palette lit by soft lime-gold bioluminescence (accent #C4EB6A). Main subject in the upper two thirds, readable as a silhouette at small size; the bottom fifth is calmer and darker so a name bar can sit over it. Setting: a modern city where nature quietly breaks through. Mood: wonder and discovery, never violence or gore.",
+  "items": [
+    {
+      "id": "SOFA-139",
+      "name": "Bramble Hedgehog, Quill of the Mossway",
+      "prompt": "A small hedgehog whose quills are bramble thorns tipped with tiny blossoms, curled on a mossy stone path lit by lanterns in a misty wood."
+    },
+    {
+      "id": "SOFA-140",
+      "name": "Puddle Sprite, Rain-Barrel Wisp",
+      "prompt": "A translucent water sprite rising out of an old rain barrel in a city garden, droplets orbiting her like little moons, the night sky reflected in her body."
+    },
+    {
+      "id": "SOFA-141",
+      "name": "Old Willow Ferryman, Keeper of the Quiet Ford",
+      "prompt": "An old ferryman whose hair and cloak are drooping willow branches, poling a small wooden boat across a calm river at dusk, fishing glowing objects out of the water."
+    },
+    {
+      "id": "SOFA-142",
+      "name": "Sporecap Elder, Voice of the Mycelium",
+      "prompt": "A wise elder figure with a broad mushroom-cap hat, sitting cross-legged on a forest floor where glowing mycelium threads spread out like a map beneath the soil."
+    },
+    {
+      "id": "SOFA-143",
+      "name": "Wisteria, Duchess of the Canopy",
+      "prompt": "A graceful noblewoman whose gown cascades into hanging purple wisteria blossoms, standing on an old brick wall overgrown with flowers above a city lane."
+    },
+    {
+      "id": "SOFA-144",
+      "name": "Return to Soil",
+      "prompt": "A fallen autumn leaf resting on dark soil, with a tiny green sprout already rising from beneath it, warm light filtering down from above."
+    },
+    {
+      "id": "SOFA-145",
+      "name": "Spring Comes Back",
+      "prompt": "A cracked city street at dawn bursting with blossoming trees and wildflowers, petals swirling in the first warm wind of spring."
+    },
+    {
+      "id": "SOFA-146",
+      "name": "Wayfinder's Lantern, Light of the Mossway",
+      "prompt": "A weathered iron lantern hanging by a wooden door on a moss-covered path, its warm lime-gold light spilling into the mist like a welcome."
+    }
+  ]
+}

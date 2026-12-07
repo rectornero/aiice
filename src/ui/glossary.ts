@@ -1,4 +1,4 @@
-// Every word the table uses, in one or two plain lines (rulebook v0.4). Shared by the "?" sheet on the table,
+// Every word the table uses, in one or two plain lines (rulebook v0.5). Shared by the "?" sheet on the table,
 // the How to play screen and the tooltips, so the wording stays the same everywhere.
 
 export interface Term { term: string; text: string; icon?: string }
@@ -9,7 +9,7 @@ export const GLOSSARY: TermGroup[] = [
     title: 'Winning',
     terms: [
       { term: 'Essence', text: 'Your 5 face-down Values, then your Heart. Each hit on it reveals one Value.' },
-      { term: 'Value', text: 'A card of yours in your Essence. Revealed Values stay; once per turn you can swap one with a card in your Thoughts.' },
+      { term: 'Value', text: 'A card of yours in your Essence. Revealed Values stay; once per turn, in your Main step, you can swap one with a card in your Thoughts.' },
       { term: 'Heart', icon: '♥', text: 'Not a card: the hit after your last Value is revealed. Reach the opponent\'s Heart to win.' },
       { term: 'Reach the Essence', text: 'Three ways: attack a player who imagines no Entity, win an attack with a ♥ card flipped, or lay a Story bare.' },
     ],
@@ -44,14 +44,14 @@ export const GLOSSARY: TermGroup[] = [
     title: 'Fights',
     terms: [
       { term: 'Sure hit', text: 'A fixed total printed on the Entity. Wins ties against a flip.' },
-      { term: 'Flip', text: 'Turn over as many cards from your Memories as the Entity\'s Fate and add up their ★.' },
+      { term: 'Flip', text: 'Turn over as many cards from your Memories as the Entity\'s Fate and add up their ★. A fight never flips the same card twice. With 0 cards to flip, the Entity takes its sure hit.' },
       { term: 'Bonus', text: 'A +N from cards, Words, Relics or traits. Always listed in the fight. At most +3 counts per fighter.' },
       { term: 'Told', text: 'A beaten Entity turns face down under its Story (✕) and the Chapter below comes back. A lone Chapter 1 is forgotten.' },
       { term: 'Laid bare', text: 'Beat the last face-up Entity of a Story that has told Chapters: the Story empties and reaches its owner\'s Essence.' },
-      { term: 'Dare', text: 'After the flips, if you flipped and aren\'t winning, flip one more card. Still not winning? One of your Values is revealed.' },
+      { term: 'Dare', text: 'After the flips, if you flipped and aren\'t winning, flip one more card. Still not winning? One of your Values is revealed. Once per fighter, attacker first; the other side can answer with its own Dare.' },
       { term: 'Heart mark', icon: '♥', text: 'Flipped by an attacker who wins: the win also reaches the opponent\'s Essence.' },
-      { term: 'Eclipse', icon: '☾', text: 'Flipped: cancels the opponent\'s bonuses this fight (not a sure hit\'s).' },
-      { term: 'Surge', icon: '⚡', text: 'Flipped: flip one more card.' },
+      { term: 'Eclipse', icon: '☾', text: 'Flipped: cancels the opponent\'s bonuses this fight (not a sure hit\'s). Penalties still count.' },
+      { term: 'Surge', icon: '⚡', text: 'Flipped: flip one more card. Chains stop when you run out of cards.' },
       { term: 'Shield', icon: '◈', text: 'Flipped: your Entity can\'t be told this fight, even if it loses.' },
     ],
   },
@@ -63,11 +63,11 @@ export const GLOSSARY: TermGroup[] = [
       { term: 'defender', text: 'While you imagine one, the opponent must attack a defender.' },
       { term: 'fated', text: 'Flips one more card.' },
       { term: 'starless', text: 'Flips one fewer card. Wears off at the end of its owner\'s turn.' },
-      { term: 'timeless', text: 'When it would be told, its owner reveals a Value instead.' },
+      { term: 'timeless', text: 'When it would be told, its owner reveals a face-down Value instead. With none face down, it\'s told as usual.' },
       { term: 'inspiring', text: 'Draw 1 when it wins a fight.' },
       { term: 'inoffensive', text: '−1 when attacking.' },
       { term: 'pacifist', text: 'Can\'t attack.' },
-      { term: 'stealth', text: 'Can\'t be attacked until its owner\'s next turn.' },
+      { term: 'stealth', text: 'Can\'t be attacked until its owner\'s next turn. Still blocks direct attacks.' },
       { term: 'sneaky', text: 'Can attack the player directly unless they imagine a defender.' },
       { term: 'dual-striker', text: 'Can attack twice a turn.' },
     ],

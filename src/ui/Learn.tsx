@@ -51,7 +51,7 @@ const PAGES: Page[] = [
       <ol>
         <li><b>Draw</b> 1 card (2 if you have no Entity out). The first player skips the very first draw.</li>
         <li><b>Main</b>: imagine Entities, add 1 Word to your Chant, equip Relics.</li>
-        <li><b>Fight</b>: each of your Entities can attack once. A Story can't attack the turn it starts.</li>
+        <li><b>Fight</b>: each of your Entities can attack once. A Story can't attack the turn it starts (a Chapter that continues a Story can).</li>
         <li><b>End</b> your turn.</li>
       </ol>
     ),
@@ -73,7 +73,7 @@ const PAGES: Page[] = [
         <p>Pick your Entity, then an enemy Entity. If they have none, you hit their Essence directly. Then both players choose:</p>
         <div className="learn-modes">
           <div><b>Sure hit</b><span>the fixed number on the card. Wins ties against a flip.</span></div>
-          <div><b>Flip</b><span>turn as many cards as its Fate from your Memories and add their ★.</span></div>
+          <div><b>Flip</b><span>turn as many cards as its Fate from your Memories and add their ★. No card is flipped twice in one fight.</span></div>
         </div>
         <p><b>Bonuses</b> (+1 brave, +1 from a Word…) are always listed in the fight and add to your total, at most <b>+3</b>. The higher total wins; the loser is <b>told</b> and turns face down under its Story.</p>
       </>
@@ -84,7 +84,7 @@ const PAGES: Page[] = [
     body: (
       <ul className="learn-marks">
         <li><span className="mk heart">♥</span><b>Heart</b>: win an attack with it flipped and you also reach their Essence.</li>
-        <li><span className="mk">⚡</span><b>Surge</b>: flip one more card.</li>
+        <li><span className="mk">⚡</span><b>Surge</b>: flip one more card. A Surge flipped by a Surge surges too.</li>
         <li><span className="mk">☾</span><b>Eclipse</b>: cancels the opponent's bonuses this fight.</li>
         <li><span className="mk">◈</span><b>Shield</b>: your Entity can't be told this fight.</li>
       </ul>
@@ -94,7 +94,7 @@ const PAGES: Page[] = [
     title: 'Dare, and your Scape',
     body: (
       <ul>
-        <li><b>The Dare</b>: if you flipped and you're not winning, you may flip one more card. If you still don't win, you pay: one of your own Values is revealed.</li>
+        <li><b>The Dare</b>: if you flipped and you're not winning, you may flip one more card. If you still don't win, you pay: one of your own Values is revealed. The other side may answer with a Dare of its own.</li>
         <li>Your <b>Scape</b> is your home card. It has a perk that's always on, and a second one that <b>awakens</b> once 3 of your Values are revealed: a comeback for whoever is behind.</li>
         <li>Out of cards? Your 10-card <b>Subconscious</b> becomes your deck. After that, every draw costs a Value.</li>
       </ul>

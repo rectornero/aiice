@@ -25,7 +25,15 @@ type Sel =
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`)
 
-export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void }) {
+/** Game modes (Rival Road, Dream Draft): what the finale says and where its button goes, instead of the menu. */
+export interface AfterGame {
+  label: string
+  /** a line under the result, e.g. the rival's reaction; won is from the local seat's side */
+  note?: (won: boolean) => string
+  done: (s: GameState) => void
+}
+
+export function Game({ setup, onExit, after }: { setup: MatchSetup; onExit: () => void; after?: AfterGame }) {
   // cinematic call for each new hit on an Essence, after any fight reveal (the bot waits for it)
   const [shownHit, setShownHit] = useState(setup.initial.lastHit?.seq ?? 0)
   const { s, mode, act, undo, canUndo, reveal, dismissReveal, netStatus, botThinking } = useMatch(setup, shownHit)
@@ -257,7 +265,8 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
             <div className="finale-word">{localSeat === null ? 'The Heart is reached' : s.winner === localSeat ? 'Victory' : 'Defeat'}</div>
             <h2>{s.players[s.winner].name} wins</h2>
             <p className="muted">{s.players[other(s.winner)].name} shares their Heart.</p>
-            <button className="btn primary big" onClick={leave}>Back to menu</button>
+            {after?.note && <p className="finale-note">“{after.note(won)}”</p>}
+            {after ? <button className="btn primary big" onClick={() => after.done(s)}>{after.label}</button> : <button className="btn primary big" onClick={leave}>Back to menu</button>}
           </div>
         </div>
       )}

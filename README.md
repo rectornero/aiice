@@ -7,6 +7,8 @@ Web app to play AI-ICE, the trading card game. React + TypeScript (Vite).
 - `src/game/scapes.ts` — Scapes (rulebook v0.4 §2b): each player's home card, with an always-on and an awakened perk.
 - `src/game/effects.ts` — card abilities (on entrance, activated, continuous, deleted, fight hooks). Decisions go through `s.choices`.
 - `src/game/bot.ts` / `sim.ts` — computer opponent (easy / normal) and bot-vs-bot balance simulator (`SIM=1 npx vitest run src/game/sim.test.ts`). Round robin of all stock decks: `src/game/balance.test.ts` (report and numbers in `docs/balance-2026-12.md`).
+- `src/game/hardbot.ts` — the hard bot: the normal bot's best ideas, each tried in quick imagined games (fair: it reshuffles what it can't see). `src/game/arena.ts` plays any two bot policies for the tuning tests.
+- `src/game/modes/` and `src/ui/modes/` — game modes: Rival Road (8 rivals), Dream Draft (pick 1 of 3, then a run of 3), plus Mirror match and Wild decks on the menu. How they were tuned with simulations: `docs/game-modes.md`.
 - `src/game/decks.ts` — deck storage (browser localStorage), deck rules (HOUSE RULE), share codes.
 - `src/net/` — online matches (host-authoritative protocol in the browsers). Messages go through a small relay: `netlify/functions/relay.mts` + Netlify Database (`netlify/database/migrations/`). Netlify provisions the database and applies migrations on deploy; `netlify dev` runs it locally.
 - `src/ui/` — the table (vs bot, hot-seat, online), deck builder, library, lobby.

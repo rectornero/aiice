@@ -2,12 +2,14 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { sound } from './audio/sound'
 import { SoundControl } from './ui/SoundControl'
 import { botPolicyFor } from './game/bot'
+import { hardPolicy } from './game/hardbot'
+import { HARD_TABLE_BUDGET_MS } from './game/modes/opponents'
 import { CARD_BY_ID, extraDeckFor } from './game/cards'
 import { allDecks, validateDeck, type Deck } from './game/decks'
 import type { MatchSetup, SeatKind } from './game/driver'
 import { newGame } from './game/engine'
 import { DeckBuilder } from './ui/DeckBuilder'
-import { Game } from './ui/Game'
+import { Game, type AfterGame } from './ui/Game'
 import { Library } from './ui/Library'
 import { Lobby } from './ui/Lobby'
 import { ArtContext, CardView } from './ui/CardView'
@@ -15,15 +17,24 @@ import { BRAND } from './ui/brand'
 import { loadAutoAdvance, saveAutoAdvance } from './ui/settings'
 import { ICON_CREDITS } from './assets/icons/icons'
 import { demoSetup } from './ui/demo'
+import { RivalRoad } from './ui/modes/RivalRoad'
+import { Draft } from './ui/modes/Draft'
+import { botMatch } from './ui/modes/start'
+import { loadRoad, RIVALS, totalStars } from './game/modes/road'
+import { botDraft } from './game/modes/draft'
+import './ui/modes/modes.css'
 
 type Screen =
   | { kind: 'menu' }
-  | { kind: 'game'; setup: MatchSetup; key: number }
+  | { kind: 'game'; setup: MatchSetup; key: number; after?: AfterGame; back?: Screen }
+  | { kind: 'road' }
+  | { kind: 'draft' }
   | { kind: 'library' }
   | { kind: 'decks' }
   | { kind: 'online' }
 
-type Level = 'easy' | 'normal'
+type Level = 'easy' | 'normal' | 'hard'
+const policyFor = (l: Level) => (l === 'hard' ? hardPolicy({ budgetMs: HARD_TABLE_BUDGET_MS }) : botPolicyFor(l))
 
 /** the fan of cards behind the title */
 const HERO_CARDS = ['SOFA-096', 'SOFA-013', 'SOFA-020', 'SOFA-012', 'SOFA-014'].filter((id) => CARD_BY_ID[id])
@@ -65,13 +76,20 @@ function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
   // the menu theme everywhere but the table, which picks its own music
   useEffect(() => { if (screen.kind !== 'game') sound.music('menu') }, [screen.kind])
 
-  if (screen.kind === 'game') return <Game key={screen.key} setup={screen.setup} onExit={menu} />
+  if (screen.kind === 'game') {
+    const { after, back } = screen
+    const exit = () => setScreen(back ?? { kind: 'menu' })
+    return <Game key={screen.key} setup={screen.setup} onExit={exit} after={after && { ...after, done: (s) => { after.done(s); exit() } }} />
+  }
   if (screen.kind === 'library') return <Library onBack={menu} />
   if (screen.kind === 'decks') return <DeckBuilder onBack={menu} />
 
   // Only decks that pass the deck rules can be played.
   const decks = allDecks().filter((d) => validateDeck(d.cards, d.subconscious).ok)
   const deckOf = (id: string): Deck => decks.find((d) => d.id === id) ?? decks[0]
+  const playMode = (back: Screen) => (setup: MatchSetup, after: AfterGame) => setScreen({ kind: 'game', setup, after, back, key: Date.now() })
+  if (screen.kind === 'road') return <RivalRoad decks={decks} playerName={names[0]} onBack={menu} onPlay={playMode({ kind: 'road' })} />
+  if (screen.kind === 'draft') return <Draft playerName={names[0]} onBack={menu} onPlay={playMode({ kind: 'draft' })} />
   if (screen.kind === 'online') {
     return <Lobby decks={decks} onBack={menu} onStart={(setup) => setScreen({ kind: 'game', setup, key: Date.now() })} />
   }
@@ -85,8 +103,17 @@ function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
       chooseValues: true,
     })
     const seats: [SeatKind, SeatKind] = vsBot ? ['local', 'bot'] : ['local', 'local']
-    setScreen({ kind: 'game', key: Date.now(), setup: { initial, seats, bot: vsBot ? botPolicyFor(level) : undefined } })
+    setScreen({ kind: 'game', key: Date.now(), setup: { initial, seats, bot: vsBot ? policyFor(level) : undefined } })
   }
+
+  // Quick variants: both players use your deck (mirror), or both get a deck dreamt up by the drafting bot (wild)
+  const quick = (kind: 'mirror' | 'wild') => {
+    const seed = Math.floor(Math.random() * 2 ** 31)
+    const you = kind === 'mirror' ? deckOf(deckIds[0]) : botDraft(seed)
+    const rival = kind === 'mirror' ? deckOf(deckIds[0]) : botDraft(seed ^ 0x2545f491)
+    setScreen({ kind: 'game', key: Date.now(), setup: botMatch({ you, rival, names: [names[0], `Bot (${level})`], bot: policyFor(level), seed }) })
+  }
+  const roadStars = totalStars(loadRoad())
 
   const deckSelect = (i: 0 | 1) => (
     <select id={`deck-${i}`} value={deckOf(deckIds[i]).id} onChange={(e) => setDeckIds((d) => (i === 0 ? [e.target.value, d[1]] : [d[0], e.target.value]))}>
@@ -118,6 +145,7 @@ function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
           <select id="level" value={level} onChange={(e) => setLevel(e.target.value as Level)}>
             <option value="normal">Normal bot</option>
             <option value="easy">Easy bot</option>
+            <option value="hard">Hard bot</option>
           </select>
         </div>
         <button className="btn primary big" onClick={() => start(true)}>Play vs bot</button>
@@ -126,6 +154,25 @@ function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
           <button className="btn" onClick={() => start(false)}>Two players on this device</button>
         </div>
         <button className="btn" onClick={() => setScreen({ kind: 'online' })}>Play online with a friend</button>
+      </div>
+
+      <div className="panel">
+        <h2>Game modes</h2>
+        <div className="mode-grid">
+          <button className="btn mode-tile" onClick={() => setScreen({ kind: 'road' })}>
+            <b>Rival Road</b><span>Eight rivals, one bench table. Beat each to meet the next.</span>
+            <span className="mode-badge">★ {roadStars} / {RIVALS.length * 3}</span>
+          </button>
+          <button className="btn mode-tile" onClick={() => setScreen({ kind: 'draft' })}>
+            <b>Dream Draft</b><span>Keep 1 card of 3, twenty times. Then play a run of three.</span>
+          </button>
+          <button className="btn mode-tile" onClick={() => quick('mirror')}>
+            <b>Mirror match</b><span>You and the bot both play your deck above.</span>
+          </button>
+          <button className="btn mode-tile" onClick={() => quick('wild')}>
+            <b>Wild decks</b><span>Both sides get a surprise deck, drafted on the spot.</span>
+          </button>
+        </div>
       </div>
 
       <div className="row gap wrap">

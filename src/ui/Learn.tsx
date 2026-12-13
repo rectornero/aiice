@@ -27,7 +27,7 @@ const PAGES: Page[] = [
     title: 'Reach their Heart',
     body: (
       <>
-        <p>Two players. Each has an <b>Essence</b>: 5 face-down <b>Values</b>, cards picked from their own deck.</p>
+        <p>Two players. Each has an <b>Essence</b>: 5 face-down <b>Values</b>. At the start you draw 10 cards (the second player 11), set 5 of them face down as Values and keep the rest as your hand.</p>
         <div className="learn-ess" aria-hidden="true"><i className="up" /><i className="up" /><i /><i /><i /><b>♥</b></div>
         <p>Every hit that <b>reaches the Essence</b> reveals one Value. With all 5 revealed, the next hit reaches the <b>Heart</b>, and that player loses: <i>“I Dream the Heart of your Music!”</i></p>
       </>

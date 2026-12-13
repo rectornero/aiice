@@ -30,7 +30,7 @@ export const RIVAL_DEAL: Deal = {
   // the Fate cards that are hardest on a beginner (starless, can't be told, Eclipse) wait in the Rival's Values
   values: ['SOFA-022', 'SOFA-022', 'SOFA-028', 'SOFA-029', 'SOFA-024'],
   hand: ['SOFA-023', 'SOFA-023', 'SOFA-030', 'SOFA-030', 'SOFA-046', 'SOFA-056'],
-  memories: ['SOFA-021', 'SOFA-025', 'SOFA-050', 'SOFA-097', 'SOFA-026', 'SOFA-027', 'SOFA-049', 'SOFA-059', 'SOFA-025'],
+  memories: ['SOFA-021', 'SOFA-025', 'SOFA-050', 'SOFA-097', 'SOFA-026', 'SOFA-027', 'SOFA-049', 'SOFA-058', 'SOFA-025'],
 }
 
 /** The Rival holds its attacks until this turn, so the lesson isn't interrupted. */
@@ -108,7 +108,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'values', title: 'Your Essence',
-    text: 'You have the same: 5 Values chosen from your deck (we picked them for you this time). Protect them. Each card has Fate stars ★ at its top edge: they count when you flip it in a fight.',
+    text: 'You have the same: 5 Values, set face down from the 10 cards you drew at the start (we picked them for you this time). Protect them. Each card has Fate stars ★ at its top edge: they count when you flip it in a fight.',
     target: ['.plate.mine .essence'],
     next: true,
   },

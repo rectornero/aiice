@@ -16,31 +16,33 @@ Nothing is bought, nothing is timed, and every rival and card can be reached by 
 
 - **Mixed bots** (`src/game/modes/opponents.ts`): `skill` mixes the easy and normal bots per decision (0 = easy,
   1 = normal). This gives the road its in-between steps; the easy bot alone loses about 95% of games to the normal bot.
-- **Hard bot** (`src/game/hardbot.ts`): takes the normal bot's best 6 ideas and tries each in 12 quick imagined games
-  (normal vs normal, up to 12 turns ahead, then scored by Values left). It plays fair: before imagining, it reshuffles
-  everything it can't see (the rival's Thoughts, face-down Values and Memories, both decks' order, a fight mode the
-  attacker has chosen but not shown). The same imagined worlds are used for every idea, so they are compared fairly.
-  At the table it stops thinking after about 0.9 s per decision (`HARD_TABLE_BUDGET_MS`), so phones don't freeze.
-  Result: **wins 72% against the normal bot** (43 of 60 games, starter decks, all pairings, both seats); the lighter
-  first setting (5 ideas, 8 games, 8 turns) won 60% (86 of 144). The "Make the bot play smarter" thread is measuring
-  it at scale and will tune it in a PR stacked on this one.
+- **Hard bot** (`src/game/hardbot.ts`): compares up to 8 moves (the normal bot's ranked ideas first, then other legal
+  moves, ending the turn, every Whisper in a fight, and each target of a one-target card effect). Each move is tried in
+  6 quick imagined games played by two normal bots to the end of the current turn, then the board is scored (Values,
+  Entities, Relics, hand, Chant). It plays fair: before imagining, it reshuffles everything it can't see (the rival's
+  Thoughts, face-down Values and Memories, both decks' order, a fight mode the attacker has chosen but not shown). The
+  same imagined worlds are used for every move, so they are compared fairly. At the table it stops thinking after
+  0.9 s per decision (`HARD_TABLE_BUDGET_MS`), but it needs 26 ms on average and at most about 0.26 s on a laptop core.
+  Result: **wins 60% against the normal bot and 78% against the normal bot from before the tuning** (1,444 and 722
+  games, all 19 stock and rival decks, both seats). Tuning and the normal bot's changes: `docs/bot.md`.
 
 ## Rival Road order (measured)
 
 Each rival (its deck and bot) played the three starter decks, which were driven by the normal bot as a stand-in for a
-player who knows the rules (`src/game/modes/ladder.sim.test.ts`). Rival win rate, easiest first, re-measured on the
-launch release's card numbers (20★ balance pass, rules v0.5):
+player who knows the rules (`src/game/modes/ladder.sim.test.ts`). Rival win rate, easiest first, on the launch
+release's card numbers (20★ balance pass, rules v0.5). "Now" is with the tuned normal and hard bots (`docs/bot.md`),
+300 games per rival; the stand-in player got smarter too, which is why the hard rivals dropped a little:
 
-| # | Rival | Deck | Bot | Rival wins | Before the balance pass |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Mira, the bench-table pianist | Music starter | easy | 3% (300 games) | 3% |
-| 2 | Haru, keeper of Familiars | Fate Familiars | skill 0.15 | 18% | 13% |
-| 3 | Grandma Ume, keeper of the card shop | Nature defenders | skill 0.45 (was 0.6) | 25% | 24% |
-| 4 | Daichi, runner with antlers | Nature brave and Relics | skill 0.7 (was 0.8) | 39% | 30% |
-| 5 | Kaede, the brave drummer | Music brave | normal | 49% | 38% |
-| 6 | Tsubasa, lord of the starless court | Fate starless | normal | 63% | 62% |
-| 7 | Sei, the unreachable stranger | Music and Nature | hard | 80% (60 games) | 63% |
-| 8 | Mira, all heart | Music, tuned by hill-climbing | hard | 80% (60 games) | 62% |
+| # | Rival | Deck | Bot | Rival wins now | Old bots | Before the balance pass |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Mira, the bench-table pianist | Music starter | easy | 3% | 3% | 3% |
+| 2 | Haru, keeper of Familiars | Fate Familiars | skill 0.15 | 15% | 18% | 13% |
+| 3 | Grandma Ume, keeper of the card shop | Nature defenders | skill 0.45 (was 0.6) | 25% | 25% | 24% |
+| 4 | Daichi, runner with antlers | Nature brave and Relics | skill 0.7 (was 0.8) | 40% | 39% | 30% |
+| 5 | Kaede, the brave drummer | Music brave | normal | 52% | 49% | 38% |
+| 6 | Tsubasa, lord of the starless court | Fate starless | normal | 63% | 63% | 62% |
+| 7 | Sei, the unreachable stranger | Music and Nature | hard | 71% | 80% (60 games) | 63% |
+| 8 | Mira, all heart | Music, tuned by hill-climbing | hard | 76% | 80% (60 games) | 62% |
 
 The balance pass made the Nature and Music rival decks stronger (Ume 36%, Daichi 46% with their old bots), so their
 bots were eased to keep even steps up the road. Sei and Mira, both on the hard bot, rose from 62–63% to 80%, most likely because their

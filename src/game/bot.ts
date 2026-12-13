@@ -7,11 +7,34 @@ import { CARD_BY_ID, type Card } from './cards'
 import { whoMustAct, type BotPolicy } from './driver'
 import { dareFlips } from './scapes'
 import {
-  attackTargets, canActivate, canAttackPlayer, canEquip, canWhisper, dareNeed, RULES, canSwapEssence, canAttack, canChant, canContinue, canStart, flipsFor, capBonus, fightBonus, hasHeartMark, powerBonus, reduce, sureOf, traitsOf, UNDELETABLE,
+  attackTargets, canActivate, canAttackPlayer, canEquip, canWhisper, dareNeed, RULES, canSwapEssence, canAttack, canChant, canContinue, canStart, flipsFor, capBonus, fightBonus, hasHeartMark, powerBonus, reduce, sureOf, traitsOf, UNDELETABLE, hasShieldMark, hasSurgeMark,
   type Action, type CardInst, type FightMode, type GameState, type PendingChoice, type PlayerIdx, type Story,
 } from './engine'
 
 export type BotLevel = 'easy' | 'normal'
+
+/** The normal bot's judgement knobs. Measured in src/game/botlab.test.ts (docs/bot.md). */
+export interface NormalTuning {
+  /** added to a flip's score when choosing a fight mode: a flip can still Dare, ⚡ Surge or ◈ Shield, which the
+   *  star maths alone undervalues (the old bot took the sure hit too often) */
+  flipBias: number
+  /** count ⚡ Surge marks: each one flipped flips one more card (exact, see flipDist) */
+  surges: boolean
+  /** count ◈ Shield marks: a flip that loses keeps its Entity when one shows */
+  shields: boolean
+  /** keep Whisper Words in Thoughts for fights; chant one only when it completes the Chant or Thoughts hold 6+ */
+  holdWhispers: boolean
+  /** scales the Value a failed Dare costs (1 = full price; lower dares more: a revealed Value can be swapped into
+   *  Thoughts and wakes the Scape at 3). With no face-down Value left the cost stays the whole game. */
+  dareRisk: number
+}
+
+/** The normal bot before the 2026-12 tuning; kept for measurements. */
+export const LEGACY_TUNING: NormalTuning = { flipBias: 0, surges: false, shields: false, holdWhispers: false, dareRisk: 1 }
+export const NORMAL_TUNING: NormalTuning = { flipBias: 2, surges: true, shields: true, holdWhispers: true, dareRisk: 0.3 }
+
+/** The tuning the normal bot's helpers read; set for the length of one decision by normalPolicyWith. */
+let T: NormalTuning = NORMAL_TUNING
 
 const cardOf = (c: CardInst): Card => CARD_BY_ID[c.cardId]
 const topOf = (st: Story): CardInst => st.cards[st.cards.length - 1]
@@ -52,22 +75,79 @@ export function avgStars(s: GameState, p: PlayerIdx) {
   return mem.length ? mem.reduce((n, c) => n + cardOf(c).stars, 0) / mem.length : 0
 }
 
-/** Exact distribution of flipping `flips` cards from the player's Memories (drawn without replacement, order unknown). */
-function flipDist(s: GameState, p: PlayerIdx, flips: number, bonus: number): Dist {
+/** The pool a fight flips from: Memories, topped up from the Subconscious when thin (rulebook §9, as one pool). */
+function flipPool(s: GameState, p: PlayerIdx, flips: number): CardInst[] {
   const pl = s.players[p]
-  // rulebook §9: a thin Memories tops up its flips from the Subconscious (approximated as one pool)
-  const mem = RULES.runningOut && pl.memories.length < flips ? [...pl.memories, ...(pl.extra ?? [])] : pl.memories
-  const n = [0, 0, 0]
-  for (const c of mem) n[cardOf(c).stars]++
-  const k = Math.min(flips, mem.length)
-  const all = binom(mem.length, k)
+  return RULES.runningOut && pl.memories.length < flips ? [...pl.memories, ...(pl.extra ?? [])] : pl.memories
+}
+
+/** Distribution of the stars on k cards drawn without replacement from a pile with n[i] cards of i stars. */
+function starsDist(n: number[], k: number): Map<number, number> {
+  const tot = n[0] + n[1] + n[2]
+  k = Math.min(k, tot)
+  const all = binom(tot, k)
   const out = new Map<number, number>()
   for (let k1 = 0; k1 <= Math.min(k, n[1]); k1++)
     for (let k2 = 0; k2 <= Math.min(k - k1, n[2]); k2++) {
       const pr = (binom(n[1], k1) * binom(n[2], k2) * binom(n[0], k - k1 - k2)) / all
-      if (pr > 0) out.set(k1 + 2 * k2 + bonus, (out.get(k1 + 2 * k2 + bonus) ?? 0) + pr)
+      if (pr > 0) out.set(k1 + 2 * k2, (out.get(k1 + 2 * k2) ?? 0) + pr)
     }
+  return out.size ? out : new Map([[0, 1]])
+}
+
+/** ⚡ Surge chains stop after this many extra cards (the engine's cap; none when each card flips once). */
+const maxSurge = () => (RULES.flipEachCardOnce ? Infinity : 5)
+
+/** Exact distribution of flipping `flips` cards from the player's Memories (drawn without replacement, order unknown).
+ *  With Surges counted: each ⚡ card flipped flips one more, so the flip ends at the `flips`-th card without a Surge.
+ *  The number of Surges before it is negative-hypergeometric, and given that number the plain cards and the Surge
+ *  cards are independent uniform draws from their own piles, so the two star sums simply add. */
+function flipDist(s: GameState, p: PlayerIdx, flips: number, bonus: number): Dist {
+  const mem = flipPool(s, p, flips)
+  const plain = [0, 0, 0]
+  const surge = [0, 0, 0]
+  for (const c of mem) (T.surges && hasSurgeMark(c) ? surge : plain)[cardOf(c).stars]++
+  const nS = surge[0] + surge[1] + surge[2]
+  const nP = plain[0] + plain[1] + plain[2]
+  const out = new Map<number, number>()
+  const add = (d: Map<number, number>, w: number, extra?: Map<number, number>) => {
+    for (const [x, px] of d) {
+      if (!extra) { out.set(x + bonus, (out.get(x + bonus) ?? 0) + w * px); continue }
+      for (const [y, py] of extra) out.set(x + y + bonus, (out.get(x + y + bonus) ?? 0) + w * px * py)
+    }
+  }
+  if (!nS || flips <= 0 || nP < flips) {
+    // no Surge to count (or every plain card gets flipped anyway: then flip the plain ones plus the Surges the cap allows)
+    if (!nS || flips <= 0) add(starsDist([plain[0] + surge[0], plain[1] + surge[1], plain[2] + surge[2]], flips), 1)
+    else add(starsDist(plain, nP), 1, starsDist(surge, Math.min(nS, flips - nP + maxSurge())))
+    return out.size ? [...out] : [[bonus, 1]]
+  }
+  // P(S = j Surges before the flips-th plain card) = C(j + k - 1, j) C(N - j - k, nS - j) / C(N, nS)
+  const N = nS + nP
+  const denom = binom(N, nS)
+  let left = 1
+  const cap = Math.min(nS, maxSurge())
+  for (let j = 0; j <= cap; j++) {
+    let pj = (binom(j + flips - 1, j) * binom(N - j - flips, nS - j)) / denom
+    if (j === cap) pj = left // the cap (or the last Surge) takes the rest
+    left -= pj
+    if (pj <= 1e-9) continue
+    add(starsDist(plain, flips), pj, j ? starsDist(surge, j) : undefined)
+  }
   return out.size ? [...out] : [[bonus, 1]]
+}
+
+/** For tests: the star distribution of a flip, with the tuning's Surge counting. */
+export const flipDistForTest = (s: GameState, p: PlayerIdx, flips: number, t: Partial<NormalTuning> = {}) =>
+  withTuning({ ...NORMAL_TUNING, ...t }, () => new Map(flipDist(s, p, flips, 0)))
+
+/** Chance that a flip of `flips` cards shows a ◈ Shield (its Entity isn't told if it loses). */
+function shieldChance(s: GameState, p: PlayerIdx, flips: number): number {
+  if (!T.shields || flips <= 0) return 0
+  const mem = flipPool(s, p, flips)
+  const h = mem.filter(hasShieldMark).length
+  const k = Math.min(flips, mem.length)
+  return mem.length && h ? 1 - binom(mem.length - h, k) / binom(mem.length, k) : 0
 }
 
 function sideDist(s: GameState, p: PlayerIdx, c: CardInst, mode: FightMode, role: 'attacker' | 'defender'): Dist {
@@ -121,22 +201,47 @@ function storyValue(s: GameState, p: PlayerIdx, st: Story) {
   return v
 }
 
+/** Cards a side flips in this mode (0 for a sure hit). */
+const flipsIn = (s: GameState, c: CardInst, mode: FightMode, role: 'attacker' | 'defender') =>
+  mode === 'sure' ? 0 : flipsFor(s, c) + (role === 'defender' ? RULES.defenseExtraFlips : 0)
+
+/** How good the position is for p, from the board alone: Values (each one more precious as they run out), the Entities
+ *  on the table, Relics, cards in Thoughts and Words in the Chant, minus the same for the rival. The hard bot scores its
+ *  imagined games with this when they stop before someone wins. */
+export function positionScore(s: GameState, p: PlayerIdx): number {
+  const side = (q: PlayerIdx) => {
+    const pl = s.players[q]
+    let v = -24 / (pl.essence + 1)
+    for (const st of pl.stories) v += 1 + strength(s, q, topOf(st)) + 0.5 * cardOf(topOf(st)).chapter + (st.relic ? 2 : 0)
+    return v + 0.8 * pl.thoughts.length + 0.3 * pl.chants.length
+  }
+  return side(p) - side(foeOf(p))
+}
+
 /** Attacker's expected gain for each of its modes, assuming the defender answers with its best mode. */
 function attackEV(s: GameState, atk: { p: PlayerIdx; st: Story }, def: { p: PlayerIdx; st: Story }) {
   const vA = storyValue(s, atk.p, atk.st)
   const vD = storyValue(s, def.p, def.st)
+  const cA = topOf(atk.st)
+  const cD = topOf(def.st)
   // V2.3: winning a flip with a Heart-marked card also reveals a Value
-  const touch = RULES.memoriesTouch ? touchChance(s, atk.p, flipsFor(s, topOf(atk.st))) * essenceWorth(s, def.p) : 0
+  const touch = RULES.memoriesTouch ? touchChance(s, atk.p, flipsFor(s, cA)) * essenceWorth(s, def.p) : 0
   let best = { mode: 'sure' as FightMode, ev: -Infinity }
   for (const ma of MODES) {
-    const da = sideDist(s, atk.p, topOf(atk.st), ma, 'attacker')
+    const da = sideDist(s, atk.p, cA, ma, 'attacker')
+    // ◈ a Shield flipped keeps the loser's Entity
+    const keepA = 1 - shieldChance(s, atk.p, flipsIn(s, cA, ma, 'attacker'))
     let worst = Infinity
     for (const md of MODES) {
-      const o = odds(da, sideDist(s, def.p, topOf(def.st), md, 'defender'), ma, md)
-      worst = Math.min(worst, o.win * (vD + (ma === 'flip' && !(RULES.sureBlocksTouch && md === 'sure') ? touch : 0)) - o.lose * vA)
+      const o = odds(da, sideDist(s, def.p, cD, md, 'defender'), ma, md)
+      const keepD = 1 - shieldChance(s, def.p, flipsIn(s, cD, md, 'defender'))
+      worst = Math.min(worst, o.win * (vD * keepD + (ma === 'flip' && !(RULES.sureBlocksTouch && md === 'sure') ? touch : 0)) - o.lose * vA * keepA)
     }
-    if (worst > best.ev) best = { mode: ma, ev: worst }
+    const score = worst + (ma === 'flip' ? T.flipBias : 0)
+    if (score > best.ev) best = { mode: ma, ev: score }
   }
+  // report the plain expected gain (without the bias) so attack thresholds keep their meaning
+  if (best.mode === 'flip') best.ev -= T.flipBias
   return best
 }
 
@@ -186,7 +291,9 @@ function dareChoice(s: GameState, p: PlayerIdx): boolean {
   const theirs = story(mineIdx === 0 ? f.defender.storyId : f.attacker.storyId)
   const losing = need > 1 // behind (a tie needs exactly 1 star)
   const gain = (theirs ? storyValue(s, foeOf(p), theirs) : 0) + (losing && mine ? storyValue(s, p, mine) : 0)
-  return pWin * gain > (1 - pWin) * essenceWorth(s, p)
+  // with no face-down Value left a failed Dare reaches the Heart: never cheap
+  const cost = s.players[p].essence <= 0 ? essenceWorth(s, p) : essenceWorth(s, p) * T.dareRisk
+  return pWin * gain > (1 - pWin) * cost
 }
 
 /** Whisper Words and "Before a fight" abilities that clearly help our side of the pending fight. */
@@ -329,7 +436,7 @@ function shuffled<T>(arr: T[], r: () => number) {
 // ---------- turn actions ----------
 
 /** Every plausible action for the active player, pre-filtered with the cheap contract checks. */
-function turnActions(s: GameState, p: PlayerIdx): Action[] {
+export function turnActions(s: GameState, p: PlayerIdx): Action[] {
   const pl = s.players[p]
   const out: Action[] = []
   if (s.phase === 'main') {
@@ -406,6 +513,9 @@ function goodChants(s: GameState, p: PlayerIdx): Action[] {
     if (next === s) continue
     const ch = next.choices[0]
     if (ch && ch.player === p && ch.zone === 'field' && !ch.options.some((o) => (ownerOf(next, o) === p) !== harmfulChoice(ch))) continue
+    // a Whisper Word is worth more held for a fight, unless it completes the Chant or Thoughts are crowded
+    const pl = s.players[p]
+    if (T.holdWhispers && cardOf(c).whisper && pl.chants.length < RULES.maxChants - 1 && pl.thoughts.length < 6) continue
     out.push({ a, v: cardOf(c).echo ?? 1 })
   }
   return out.sort((x, y) => y.v - x.v).map((x) => x.a)
@@ -493,9 +603,11 @@ export function* normalCandidates(s: GameState, p: PlayerIdx): Generator<Action>
         // V2.4: winning a flip with a Heart card can heal a revealed Value
         const pl = s.players[p]
         const heal = RULES.changeOfValues && pl.lost > 0 && pl.thoughts.length ? touchChance(s, p, flipsFor(s, topOf(dSt)) + RULES.defenseExtraFlips) * essenceWorth(s, p) * Math.min(RULES.changeMax, pl.lost, pl.thoughts.length) : 0
+        const keepD = (md: FightMode) => 1 - shieldChance(s, p, flipsIn(s, topOf(dSt), md, 'defender'))
+        const keepA = 1 - shieldChance(s, f.attacker.player, flipsIn(s, topOf(aSt), am, 'attacker'))
         const score = (md: FightMode) => {
           const o = odds(da, sideDist(s, p, topOf(dSt), md, 'defender'), am, md)
-          return o.lose * vA - o.win * (vD + (md === 'flip' ? heal : 0))
+          return o.lose * vA * keepA - o.win * (vD * keepD(md) + (md === 'flip' ? heal : 0)) + (md === 'flip' ? T.flipBias : 0)
         }
         yield { t: 'chooseMode', player: p, mode: score('flip') > score('sure') ? 'flip' : 'sure' }
       }
@@ -520,6 +632,23 @@ export function* normalCandidates(s: GameState, p: PlayerIdx): Generator<Action>
     yield* attacks
   }
   yield { t: 'endTurn' }
+}
+
+/** Runs fn with the normal bot's helpers reading tuning t (a decision is synchronous, so this is safe). */
+export function withTuning<R>(t: NormalTuning, fn: () => R): R {
+  const prev = T
+  T = t
+  try {
+    return fn()
+  } finally {
+    T = prev
+  }
+}
+
+/** The normal bot with other judgement knobs (for measurements; the game uses NORMAL_TUNING). */
+export function normalPolicyWith(t: Partial<NormalTuning>): BotPolicy {
+  const full = { ...NORMAL_TUNING, ...t }
+  return (s, p) => (whoMustAct(s) !== p ? null : withTuning(full, () => firstLegal(s, normalCandidates(s, p))))
 }
 
 function normalPolicy(s: GameState, p: PlayerIdx): Action | null {

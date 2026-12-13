@@ -60,7 +60,53 @@ describe('starter decks', () => {
 })
 
 describe('setup: choose your 5 Values', () => {
-  it('each player picks 5 cards of their deck, then shuffles and draws (the second player 6)', () => {
+  const withSetup = (setup: typeof RULES.valuesSetup, f: () => void) => {
+    const saved = RULES.valuesSetup
+    RULES.valuesSetup = setup
+    try { f() } finally { RULES.valuesSetup = saved }
+  }
+
+  it('split (Nero, 2026-12-07): draw 10 (the second player 11), set 5 as Values, keep the rest as the hand', () => withSetup('split', () => {
+    let s = newGame({ seed: 4, decks: [STARTER_DECKS.music.cards, STARTER_DECKS.fate.cards], names: ['A', 'B'], chooseValues: true })
+    const first = s.active
+    const second = (1 - first) as PlayerIdx
+    expect(s.choices.map((c) => [c.player, c.effect, c.zone, c.min, c.options.length])).toEqual([[first, 'values', 'thoughts', 5, 10], [second, 'values', 'thoughts', 5, 11]])
+    expect(reduce(s, { t: 'toFight' })).toBe(s)
+    expect(s.players[first].thoughts).toHaveLength(10)
+    const picks = s.players[first].thoughts.slice(0, 5).map((c) => c.uid)
+    const keep = s.players[first].thoughts.slice(5).map((c) => c.uid)
+    s = choose(s, first, picks)
+    expect(s.players[first].essenceStack.map((e) => e.c.uid)).toEqual(picks)
+    expect(s.players[first].essenceStack.every((e) => !e.up)).toBe(true)
+    expect(s.players[first].thoughts.map((c) => c.uid)).toEqual(keep)
+    expect(s.players[first].memories).toHaveLength(10)
+    s = choose(s, second, s.players[second].thoughts.slice(-5).map((c) => c.uid))
+    expect(s.players[second].thoughts).toHaveLength(6)
+    expect(s.players[second].memories).toHaveLength(9)
+    expect(s.players[second].essence).toBe(5)
+    expect(s.choices).toHaveLength(0)
+  }))
+
+  it('random: the top 5 of the shuffled deck, no choice', () => withSetup('random', () => {
+    const s = newGame({ seed: 4, decks: [STARTER_DECKS.music.cards, STARTER_DECKS.fate.cards], names: ['A', 'B'], chooseValues: true })
+    expect(s.choices).toHaveLength(0)
+    expect(s.players.map((pl) => pl.essenceStack.length)).toEqual([5, 5])
+    expect(s.players[s.active].thoughts).toHaveLength(5)
+    expect(s.players[1 - s.active].thoughts).toHaveLength(6)
+  }))
+
+  it('peek: choose 5 of the top 8, the rest go back', () => withSetup('peek', () => {
+    let s = newGame({ seed: 4, decks: [STARTER_DECKS.music.cards, STARTER_DECKS.fate.cards], names: ['A', 'B'], chooseValues: true })
+    const first = s.active
+    expect(s.choices[0].options).toEqual(s.players[first].memories.slice(0, 8).map((c) => c.uid))
+    const picks = s.choices[0].options.slice(3)
+    s = choose(s, first, picks)
+    expect(s.players[first].essenceStack.map((e) => e.c.uid)).toEqual(picks)
+    expect(s.players[first].thoughts).toHaveLength(5)
+    expect(s.players[first].memories).toHaveLength(10)
+  }))
+
+  it('pick (v0.5): each player picks 5 cards of their deck, then shuffles and draws (the second player 6)', () => withSetup('pick', () => {
     let s = newGame({ seed: 4, decks: [STARTER_DECKS.music.cards, STARTER_DECKS.fate.cards], names: ['A', 'B'], chooseValues: true })
     const first = s.active
     const second = (1 - first) as PlayerIdx
@@ -74,7 +120,7 @@ describe('setup: choose your 5 Values', () => {
     expect(s.players[second].thoughts).toHaveLength(6)
     expect(s.players[second].memories).toHaveLength(9)
     expect(s.choices).toHaveLength(0)
-  })
+  }))
 })
 
 describe('traits', () => {

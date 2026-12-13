@@ -1,5 +1,6 @@
 // "?demo=<turn>" opens a table that two bots have already played up to that turn, with you taking over seat 1
 // against the bot. Used for screenshots and for checking the table mid-game; "?demo=<turn>&seed=<n>" repeats one.
+// "&a=<deck>&b=<deck>" picks the starter decks; "&watch" lets the bot play both seats (trailer capture).
 
 import { botPolicyFor } from '../game/bot'
 import { extraDeckFor } from '../game/cards'
@@ -34,5 +35,5 @@ export function demoSetup(search: string): MatchSetup | null {
   }
   // the table shows only what happens from here on
   s = { ...s, lastFight: null, lastHit: s.lastHit ? { ...s.lastHit } : null }
-  return { initial: s, seats: ['local', 'bot'], bot }
+  return { initial: s, seats: q.has('watch') ? ['bot', 'bot'] : ['local', 'bot'], bot }
 }

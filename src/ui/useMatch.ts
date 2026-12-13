@@ -66,8 +66,10 @@ export function useMatch(setup: MatchSetup, shownHit = Infinity) {
   const [m, dispatch] = useReducer(step, { s: setup.initial, past: [], reveal: null })
   const net = mode === 'online' ? setup.net : undefined
   const [netStatus, setNetStatus] = useState<NetStatus>(() => net?.status() ?? 'connected')
-  const botSeat: PlayerIdx | null = mode === 'bot' ? (setup.seats.indexOf('bot') as PlayerIdx) : null
   const s = m.s
+  // The seat the bot plays now: in a "?watch" demo both seats are bots, so it is whichever seat must act.
+  const mustNow = whoMustAct(s)
+  const botSeat: PlayerIdx | null = mode === 'bot' && mustNow !== null && setup.seats[mustNow] === 'bot' ? mustNow : null
 
   // Online: every action, ours included, comes back through subscribe in the agreed order.
   useEffect(() => {
@@ -80,7 +82,7 @@ export function useMatch(setup: MatchSetup, shownHit = Infinity) {
   }, [net])
 
   // Bot: when it must act, it acts after a short pause. It waits while a fight is being revealed or an Essence call shows.
-  const botTurn = botSeat !== null && whoMustAct(s) === botSeat
+  const botTurn = botSeat !== null
   const calling = (s.lastHit?.seq ?? 0) > shownHit
   useEffect(() => {
     if (botSeat === null || !botTurn || m.reveal || calling) return
@@ -100,7 +102,7 @@ export function useMatch(setup: MatchSetup, shownHit = Infinity) {
     else dispatch({ t: 'apply', a, byBot: false, keep: true })
   }
 
-  const canUndo = mode === 'hotseat' ? m.past.length > 0 : mode === 'bot' ? m.past.some((x) => !x.byBot) : false
+  const canUndo = mode === 'hotseat' ? m.past.length > 0 : mode === 'bot' ? setup.seats.includes('local') && m.past.some((x) => !x.byBot) : false
 
   return {
     s,

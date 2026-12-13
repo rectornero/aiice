@@ -41,7 +41,8 @@ export function Game({ setup, onExit }: { setup: MatchSetup; onExit: () => void 
   const firstTurn = useRef(`${setup.initial.turn}-${setup.initial.active}`)
 
   // Hot-seat: the viewer is whoever must act (after the curtain). Vs bot / online: always the local seat.
-  const localSeat = mode === 'hotseat' ? null : (setup.seats.indexOf('local') as PlayerIdx)
+  // "?watch" (both seats bots): the table is seen from seat 1.
+  const localSeat = mode === 'hotseat' ? null : (Math.max(0, setup.seats.indexOf('local')) as PlayerIdx)
   const must = whoMustAct(s)
   const me: PlayerIdx = localSeat ?? must ?? s.active
   const foe = other(me)

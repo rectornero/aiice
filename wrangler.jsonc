@@ -1,0 +1,26 @@
+// TZERØ TCG on Cloudflare (free plan): static app + the online relay (one Durable Object per room).
+// Deploys from GitHub Actions (.github/workflows/cloudflare.yml, cloudflare/deploy.sh); see docs/cloudflare.md.
+//   main            → Worker "tzero-tcg" at https://tcg.tzero.live (the live game)
+//   claude/** etc.  → Worker "tzero-tcg-preview" at its workers.dev address (Workers with Durable Objects
+//                     get no per-version preview URLs, so previews are a second Worker)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tzero-tcg",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "routes": [{ "pattern": "tcg.tzero.live", "custom_domain": true }],
+  "workers_dev": false,
+  "observability": { "enabled": true },
+  "env": {
+    "preview": {
+      "name": "tzero-tcg-preview",
+      "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+      "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+      "routes": [],
+      "workers_dev": true
+    }
+  }
+}

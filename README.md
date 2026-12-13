@@ -10,7 +10,7 @@ Web app to play AI-ICE, the trading card game. React + TypeScript (Vite).
 - `src/game/hardbot.ts` — the hard bot: the best few moves, each tried in quick imagined games to the end of the turn and scored by the board (fair: it reshuffles what it can't see). `src/game/arena.ts` plays any two bot policies; `node scripts/botlab.mjs A B` measures two bots over every deck pairing (tuning and numbers in `docs/bot.md`).
 - `src/game/modes/` and `src/ui/modes/` — game modes: Rival Road (8 rivals), Dream Draft (pick 1 of 3, then a run of 3), plus Mirror match and Wild decks on the menu. How they were tuned with simulations: `docs/game-modes.md`.
 - `src/game/decks.ts` — deck storage (browser localStorage), deck rules (HOUSE RULE), share codes.
-- `src/net/` — online matches (host-authoritative protocol in the browsers). Messages go through a small relay: `netlify/functions/relay.mts` + Netlify Database (`netlify/database/migrations/`). Netlify provisions the database and applies migrations on deploy; `netlify dev` runs it locally.
+- `src/net/` — online matches (host-authoritative protocol in the browsers). Messages go through a small WebSocket relay: one Cloudflare Durable Object per room (`worker/room.ts`, logic in `src/net/roomCore.ts`). `npm run build && npx wrangler dev` runs the whole site with the relay locally. Hosting: [docs/cloudflare.md](docs/cloudflare.md).
 - `src/ui/` — the table (vs bot, hot-seat, online), deck builder, library, lobby.
 - `src/game/tutorial.ts` + `src/ui/Learn.tsx` — onboarding: the guided tutorial match (fixed deal, a Rival that holds its attacks until turn 6, lessons and one-time tips tested in `tutorial.test.ts`), the How to play screen, and the table's "?" sheet (`src/ui/glossary.ts`, every word in one line).
 - `story-game/` — single-player story game in Godot 4 (retro top-down city, AI-ICE as the fights), with the rules ported to GDScript. See `story-game/README.md`.
@@ -19,7 +19,7 @@ Web app to play AI-ICE, the trading card game. React + TypeScript (Vite).
 npm install
 npm run dev          # local dev server
 npm test             # engine tests
-npm run build        # production build to dist/ (Netlify)
+npm run build        # production build to dist/ (served by the Cloudflare Worker, see wrangler.jsonc)
 npm run build:single # one self-contained HTML file in dist-single/
 ```
 
@@ -28,5 +28,5 @@ npm run build:single # one self-contained HTML file in dist-single/
 Progress is posted to the [Artache](https://artache.netlify.app) Updates feed under the project `rectornero/aiice`.
 
 - Claude Code sessions post meaningful results themselves (rules in `CLAUDE.md`), through the `artache` MCP connector.
-- Production deploys post a `release` automatically via `netlify/functions/deploy-succeeded.mts`. Set `ARTACHE_TOKEN` in the Netlify site's environment variables to turn it on; without it the function does nothing.
+- Production deploys post a `release` automatically from `cloudflare/deploy.sh`. Set the `ARTACHE_TOKEN` repo secret to turn it on; without it nothing is posted.
 - From a terminal or CI: `ARTACHE_TOKEN=art_… node scripts/artache.mjs post "Title" --body "..." --kind release --url https://...` (also `work <key> --status published`, `recent`, and `--dry-run`).

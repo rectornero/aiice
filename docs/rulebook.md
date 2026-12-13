@@ -122,7 +122,7 @@ Decided with Nero (2026-10-22), built from Harmonic Drums ("equip a Music Entity
 - In your Main step you can add **at most 1 Word per turn** to your Chant. Its blue ◆ effect happens when it lands.
 - A Word with **Echo N** needs at least **N − 1** Words already in your Chant. So an Echo 3 Word is always the last one.
 - When the **3rd Word** lands, the Chant is **complete**: after its effect, all 3 Words are forgotten and the row is empty again.
-- **Instant Words** (Nero, 2026-10-22): some Words say in their text that they can be played **outside the Chant**. They don't join the row: their effect happens, then they're forgotten. Working name for the keyword: **Whisper** **[to confirm]**. They can be played **any time**, even on the opponent's turn or during a fight (Nero, 2026-10-22). In set 1 these are Rhapsody of Courage, Symphony of Illusion (its Echo), Crescendo of Chaos, Storm Dragon Roar and The Way of the Sword: their effects happen during a fight.
+- **Instant Words** (Nero, 2026-10-22): some Words say in their text that they can be played **outside the Chant**. They don't join the row: their effect happens, then they're forgotten. Working name for the keyword: **Whisper** **[to confirm]**. They are played **only in a fight**, from your Thoughts, in the fight window (section 12, step 2): the attacker first, then the defender, before choosing sure hit or flip, at most **one per player per fight**. Their fight bonuses end with the fight (Nero, 2026-12-07). In set 1 these are Rhapsody of Courage, Symphony of Illusion (its Echo), Crescendo of Chaos, Storm Dragon Roar and The Way of the Sword. "Before a fight" in a Whisper's text means this window.
 
 ## 8. Turn
 **Setup:** set your 10-card **Subconscious** aside face down (built with your deck), shuffle your 20-card main deck as your Memories and draw **10**, then set **5** of them face down as your **Values** and keep the other **5** as your hand (v0.6). The **second player draws 11 and keeps 6** (Nero, 2026-10-22): in simulations this brings the first player from about 55% down to 49%.
@@ -215,7 +215,7 @@ Answers for the moments the sections above don't settle. The app plays all of th
 ## App house rules for set 1 **[to confirm]**
 The app had to pick these where the rulebook is silent (Self-iteration thread, 2026-10-22):
 1. A Word's "Echo:" part happens when it lands after another Word in the same Chant. Kazuki's "when you Echo" uses the same moment.
-2. Whispers are played in the fight window: the attacker first, then the defender, each before choosing sure hit or flip, at most one per player per fight. Fight-only bonuses end with the fight. Terra Harmonia uses the same window.
+2. Terra Harmonia's "before a fight" ability uses the Whisper fight window (section 7; decided by Nero 2026-12-07 for Whispers).
 3. Harmony of Healing and Fallen's Shield stop hits (Heart hits included), but not reveals a player pays for themselves (Devil Drinker, timeless, Kurogane, the Shield's own end-of-turn reveal).
 4. Stealth lasts until its owner's next turn.
 5. Luna Harmonia can start a new Story on a turn you imagined a Chapter 2+ Entity.
@@ -223,7 +223,6 @@ The app had to pick these where the rulebook is silent (Self-iteration thread, 2
 7. Axel Ironheart: "play it" means Metal Saxophone (SOFA-132, launch wave) is equipped to his own Story, replacing a Relic there; then you forget 1 card.
 
 ## Still open
-- Instant Words: the app plays Whispers only in the fight window (section 12), but section 7 says "any time". Which one stays is Nero's call.
 - The Scape: the rest of its rules, and its perks card by card.
 - Domains per deck (1 or 2).
 - Balance (for the balance threads, rules lab 2026-12-07): going first wins about 45%. Fate wins about 70% across the starter pairings with the Dare on, and about 59% with it off. The Observatory's 2-card Dare accounts for about 10 points of that (62% with a 1-card Dare). Details in [rules-lab.md](rules-lab.md). Since then the balance pass made the Observatory's Dare flip 1 card (it draws 1 when the Dare wins) and set the 20-star budget; under v0.5 every stock deck wins 45 to 58% ([balance-2026-12.md](balance-2026-12.md)).
@@ -261,6 +260,7 @@ Tested in the values lab (`src/game/values-lab.test.ts`, 63,360 bot games over a
 | The cap and Eclipse didn't say what happens to penalties | They work on the total; a negative total always stays | Same as the app |
 | Four traits [open] | Retired until a card needs them | No card uses them |
 | Timing spread over the sections | Section 12: a fight step by step, and the order when an Entity would be told | One place to look |
+| Whispers could be played any time (2026-10-22) | Only in a fight, in the fight window, one per player per fight (Nero, 2026-12-07) | One window, nothing to answer mid-turn; every Whisper works in a fight. Same as the app |
 
 ## Changes from v0.2
 | v0.2 | v0.3 | Why |

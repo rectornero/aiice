@@ -109,18 +109,21 @@ interface Props {
   extra?: ReactNode
   /** a short tile for the Chant (the row of Words) */
   tile?: boolean
+  /** drawn as a plain picture (no button), for cards inside another button such as a pile */
+  still?: boolean
 }
 
-export function CardView({ card, size = 'md', selected, dim, onClick, badge, extra, tile }: Props) {
+export function CardView({ card, size = 'md', selected, dim, onClick, badge, extra, tile, still }: Props) {
   const peek = useContext(PeekContext)
   const trigger = triggerOf(card)
   const shiny = card.rarity === 'SR' || card.rarity === 'UR'
   const corner = card.type === 'Word' ? { v: card.echo ?? 1, label: `Echo ${card.echo ?? 1}`, echo: true } : card.type === 'Entity' ? { v: card.chapter, label: `Chapter ${card.chapter}`, echo: false } : null
   const cls = `card c2 ${size} ${tile ? 'tile' : ''} t-${card.type.toLowerCase()} dom-${card.domain.toLowerCase()} ${selected ? 'selected' : ''} ${dim ? 'dim' : ''}`
   const style = { '--frame': TYPE_COLOR[card.type] ?? TYPE_COLOR.Entity, '--dom': DOMAIN_COLOR[card.domain] ?? DOMAIN_COLOR.Music } as CSSProperties
+  const Tag = still ? 'div' : 'button'
   return (
-    <button className={cls} style={style} onClick={onClick} title={cardName(card)} type="button"
-      onMouseEnter={peek ? (e) => { if (!e.buttons) peek(card) } : undefined} onMouseLeave={peek ? () => peek(null) : undefined}>
+    <Tag className={cls} style={style} onClick={onClick} title={cardName(card)} type={still ? undefined : 'button'}
+      onMouseEnter={peek && !still ? (e: React.MouseEvent) => { if (!e.buttons) peek(card) } : undefined} onMouseLeave={peek && !still ? () => peek(null) : undefined}>
       <div className="c2-in">
         <Art card={card} />
         {shiny && <div className="c2-sheen" aria-hidden="true" />}
@@ -153,7 +156,7 @@ export function CardView({ card, size = 'md', selected, dim, onClick, badge, ext
       </div>
       {badge && <div className="card-badge">{badge}</div>}
       {extra}
-    </button>
+    </Tag>
   )
 }
 
@@ -169,7 +172,15 @@ export function BackEmblem() {
   )
 }
 
-export function CardBack({ count, label, onClick, size = 'sm' }: { count?: number; label?: string; onClick?: () => void; size?: 'xs' | 'sm' | 'md' }) {
+export function CardBack({ count, label, onClick, size = 'sm', still }: { count?: number; label?: string; onClick?: () => void; size?: 'xs' | 'sm' | 'md'; still?: boolean }) {
+  if (still) return (
+    <div className={`card ${size} back cc-back`} title={label}>
+      <BackEmblem />
+      <div className="back-logo">{BRAND.short}</div>
+      {label && <div className="back-label">{label}</div>}
+      {count !== undefined && <div className="back-count">{count}</div>}
+    </div>
+  )
   return (
     <button className={`card ${size} back cc-back`} onClick={onClick} type="button" disabled={!onClick} title={label}>
       <BackEmblem />

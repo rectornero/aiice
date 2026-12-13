@@ -32,7 +32,7 @@ function damageIcon(line: string) {
   if (/shields/.test(line)) return '◈'
   if (/told|forgotten/.test(line)) return '✕'
   if (/Value|Heart|touch|Essence/.test(line)) return '♥'
-  if (/draws/.test(line)) return '🂠'
+  if (/draws/.test(line)) return '＋'
   if (/gets \+|gains/.test(line)) return '▲'
   return '•'
 }

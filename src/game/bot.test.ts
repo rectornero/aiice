@@ -24,18 +24,21 @@ describe('bot', () => {
   })
 
   it('attacks the player directly when the opponent imagines nothing', () => {
-    let s = newGame({ seed: 6, decks: [music, fate], names: ['A', 'B'] })
-    // play normal bot turns until it has an Entity able to attack and the opponent has none
+    // play normal bot games until it has an Entity able to attack and the opponent has none (a few seeds, so a
+    // change in how the bot plays doesn't make the chance vanish)
     const bot = botPolicyFor('normal')
-    let guard = 0
-    while (s.winner === null && guard++ < 2000) {
-      const p = whoMustAct(s)!
-      if (s.phase === 'fight' && s.active === p && !s.pendingFight && !s.choices.length && s.players[p === 0 ? 1 : 0].stories.length === 0
-        && s.players[p].stories.some((st) => st.attackedTurn !== s.turn && st.startedTurn !== s.turn)) {
-        expect(bot(s, p)).toMatchObject({ t: 'attack', target: 'player' })
-        return
+    for (let seed = 6; seed < 30; seed++) {
+      let s = newGame({ seed, decks: [music, fate], names: ['A', 'B'] })
+      let guard = 0
+      while (s.winner === null && guard++ < 2000) {
+        const p = whoMustAct(s)!
+        if (s.phase === 'fight' && s.active === p && !s.pendingFight && !s.choices.length && s.players[p === 0 ? 1 : 0].stories.length === 0
+          && s.players[p].stories.some((st) => st.attackedTurn !== s.turn && st.startedTurn !== s.turn)) {
+          expect(bot(s, p)).toMatchObject({ t: 'attack', target: 'player' })
+          return
+        }
+        s = reduce(s, bot(s, p)!)
       }
-      s = reduce(s, bot(s, p)!)
     }
     expect.unreachable('no direct attack chance came up')
   })

@@ -1,8 +1,7 @@
 // How messages travel between the two clients of a room. The match protocol (match.ts) only needs this interface,
-// so it runs the same over the Netlify Database relay (the real thing) and over an in-memory hub (tests).
+// so it runs the same over the WebSocket relay (the real thing) and over an in-memory hub (tests).
 
 import type { NetMsg } from './match'
-import type { RelayPoll } from './relayServer'
 
 export interface Transport {
   /** this client's id (also its presence key) */
@@ -30,32 +29,54 @@ function listeners<T extends unknown[]>() {
   }
 }
 
-// ---------- Netlify Database relay ----------
+// ---------- WebSocket relay (Cloudflare Durable Object, worker/room.ts) ----------
 
-/** Online play needs the relay function, which only exists on the deployed site (and `netlify dev`),
+/** Online play needs the relay Worker, which only exists on the deployed site (and `wrangler dev`),
  *  not in the single-file test build. */
 export const onlineAvailable = import.meta.env.MODE !== 'single'
 
-export interface RelayOptions {
-  base?: string
-  fetch?: typeof fetch
-  /** poll interval while the tab is visible */
-  pollMs?: number
+/** The parts of a browser WebSocket the transport uses (tests pass a fake). */
+export interface SocketLike {
+  readonly readyState: number
+  send(data: string): void
+  close(code?: number, reason?: string): void
+  onopen: ((ev: unknown) => void) | null
+  onmessage: ((ev: { data: unknown }) => void) | null
+  onclose: ((ev: unknown) => void) | null
+  onerror: ((ev: unknown) => void) | null
 }
 
-/** Polls the relay function (src/net/relayServer.ts) for the room's messages; sends are POSTed in order. */
-export function netlifyTransport(code: string, id: string, opts: RelayOptions = {}): Transport {
-  const base = opts.base ?? '/api/relay'
-  const http = opts.fetch ?? ((...a: Parameters<typeof fetch>) => fetch(...a))
-  const pollMs = opts.pollMs ?? 1000
+export interface RelayOptions {
+  /** ws(s):// address of the relay; default: /api/relay on this site */
+  url?: string
+  connect?: (url: string) => SocketLike
+  /** first reconnect delay; it doubles up to maxRetryMs */
+  retryMs?: number
+  maxRetryMs?: number
+}
+
+function defaultUrl() {
+  const l = globalThis.location
+  return `${l?.protocol === 'https:' ? 'wss' : 'ws'}://${l?.host ?? 'localhost'}/api/relay`
+}
+
+/** One WebSocket to the room. Nothing polls: the room pushes messages and presence. Sends are queued until the room
+ *  acknowledges them, and resent after a reconnect (the match protocol ignores duplicates). */
+export function wsTransport(code: string, id: string, opts: RelayOptions = {}): Transport {
+  const base = opts.url ?? defaultUrl()
+  const connect = opts.connect ?? ((u: string) => new WebSocket(u) as unknown as SocketLike)
+  const firstRetry = opts.retryMs ?? 1000
+  const maxRetry = opts.maxRetryMs ?? 30_000
   const msgs = listeners<[NetMsg]>()
   const pres = listeners<[]>()
-  const queue: NetMsg[] = []
+  const unacked = new Map<number, NetMsg>()
+  let seq = 0
   let after = -1
   let up = false
   let present: string[] = []
   let closed = false
-  let sending = false
+  let ws: SocketLike | null = null
+  let retry = firstRetry
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const setUp = (v: boolean, peers = present) => {
@@ -64,46 +85,65 @@ export function netlifyTransport(code: string, id: string, opts: RelayOptions = 
     present = peers
     if (changed) pres.emit()
   }
-  const flush = async () => {
-    if (sending) return
-    sending = true
+  const write = (n: number, msg: NetMsg) => {
     try {
-      while (!closed && queue.length) {
-        const res = await http(base, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, from: id, msg: queue[0] }) })
-        if (!res.ok) throw new Error(`relay ${res.status}`)
-        queue.shift()
-      }
+      ws?.send(JSON.stringify({ t: 'send', seq: n, msg }))
     } catch {
-      setUp(false)
-    } finally {
-      sending = false
+      // the socket is going down; the message stays queued and goes again after the reconnect
     }
   }
-  const poll = async () => {
+  const open = () => {
     if (closed) return
-    try {
-      const res = await http(`${base}?code=${encodeURIComponent(code)}&id=${encodeURIComponent(id)}&after=${after}`, { cache: 'no-store' })
-      if (!res.ok) throw new Error(`relay ${res.status}`)
-      const r = (await res.json()) as RelayPoll
-      if (closed) return
-      after = r.last
-      setUp(true, r.peers)
-      for (const m of r.messages) msgs.emit(m.body as NetMsg)
-      if (queue.length) void flush()
-    } catch {
-      if (!closed) setUp(false, [])
+    const s = connect(`${base}?code=${encodeURIComponent(code)}&id=${encodeURIComponent(id)}&after=${after}`)
+    ws = s
+    s.onmessage = (ev) => {
+      if (ws !== s || typeof ev.data !== 'string') return
+      let f: { t: string; id?: number; seq?: number; body?: unknown; peers?: string[]; last?: number }
+      try {
+        f = JSON.parse(ev.data)
+      } catch {
+        return
+      }
+      if (f.t === 'msg') {
+        after = Math.max(after, f.id!)
+        msgs.emit(f.body as NetMsg)
+      } else if (f.t === 'ack') {
+        unacked.delete(f.seq!)
+      } else if (f.t === 'peers') {
+        setUp(true, f.peers!)
+      } else if (f.t === 'hello') {
+        if (after < 0) after = f.last!
+        retry = firstRetry
+        setUp(true, f.peers!)
+        for (const [n, m] of unacked) write(n, m)
+      }
     }
-    // poll slower while the tab is hidden, so an idle open tab costs little database time
-    const hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden'
-    if (!closed) timer = setTimeout(poll, hidden ? pollMs * 5 : pollMs)
+    const down = () => {
+      if (ws !== s) return
+      ws = null
+      setUp(false, [])
+      if (closed) return
+      timer = setTimeout(open, retry)
+      retry = Math.min(retry * 2, maxRetry)
+    }
+    s.onclose = down
+    s.onerror = () => {
+      try {
+        s.close()
+      } catch {
+        // ignore
+      }
+      down()
+    }
   }
-  void poll()
+  open()
 
   return {
     id,
     send(msg) {
-      queue.push(msg)
-      if (up) void flush()
+      const n = ++seq
+      unacked.set(n, msg)
+      if (up) write(n, msg)
     },
     onMessage: msgs.add,
     online: () => up,
@@ -112,6 +152,13 @@ export function netlifyTransport(code: string, id: string, opts: RelayOptions = 
     close() {
       closed = true
       clearTimeout(timer)
+      const s = ws
+      ws = null
+      try {
+        s?.close(1000, 'leave')
+      } catch {
+        // ignore
+      }
       setUp(false, [])
     },
   }

@@ -1,0 +1,30 @@
+# Publishes TZERØ TCG to Cloudflare. A push to main publishes the live game at tcg.tzero.live (a release: only when
+# Nero calls it); a push to any claude/ branch publishes the preview Worker (tzero-tcg-preview.<account>.workers.dev).
+# Repo secrets: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN (see docs/cloudflare.md for the token's permissions).
+# Optional: ARTACHE_TOKEN (main only: posts the release to Artache).
+name: Cloudflare
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths-ignore: ['**.md', 'story-game/**', 'store/**']
+  workflow_dispatch:
+concurrency: cloudflare-${{ github.ref_name }}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: cloudflare/deploy.sh
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ARTACHE_TOKEN: ${{ secrets.ARTACHE_TOKEN }}
+          CF_BRANCH: ${{ github.ref_name }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          COMMIT_URL: ${{ github.event.head_commit.url }}

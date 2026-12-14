@@ -14,9 +14,9 @@
 import { validateDeck } from '../game/decks'
 import { newGame, reduce, type Action, type GameState, type PlayerIdx } from '../game/engine'
 import { whoMustAct, type MatchSetup, type NetLink, type SeatKind } from '../game/driver'
-import { netlifyTransport, type Transport } from './transport'
+import { wsTransport, type Transport } from './transport'
 
-export { memoryHub, memoryTransportPair, onlineAvailable, netlifyTransport, type MemoryHub, type Transport } from './transport'
+export { memoryHub, memoryTransportPair, onlineAvailable, wsTransport, type MemoryHub, type Transport } from './transport'
 
 /** Everything needed to rebuild the match from scratch: newGame(room) + replay of the history. */
 export interface Room {
@@ -193,11 +193,11 @@ export function refuse(s: GameState, a: Action, seat: PlayerIdx): string | null 
 export interface MatchOptions {
   name: string
   deck: string[]
-  /** default: netlifyTransport(code, clientId()) */
+  /** default: wsTransport(code, clientId()) */
   transport?: Transport
   storage?: KV | null
   random?: () => number
-  /** heartbeat / retry period; 0 = only when tick() is called (tests). Default 3000. */
+  /** heartbeat / retry period; 0 = only when tick() is called (tests). Default 10000 (the WebSocket relay pushes, so this is only a safety net). */
   heartbeatMs?: number
 }
 
@@ -205,7 +205,7 @@ export interface MatchOptions {
 export function createRoom(opts: MatchOptions & { code?: string }): Match {
   const storage = opts.storage === undefined ? defaultStorage() : opts.storage
   const code = opts.code ?? newRoomCode(opts.random)
-  const t = opts.transport ?? netlifyTransport(code, clientId(storage))
+  const t = opts.transport ?? wsTransport(code, clientId(storage))
   return run({ v: 1, role: 'host', code, clientId: t.id, name: opts.name, deck: opts.deck, room: null, history: [] }, t, storage, opts)
 }
 
@@ -213,7 +213,7 @@ export function createRoom(opts: MatchOptions & { code?: string }): Match {
 export function joinRoom(opts: MatchOptions & { code: string }): Match {
   const storage = opts.storage === undefined ? defaultStorage() : opts.storage
   const code = normalizeCode(opts.code) ?? opts.code
-  const t = opts.transport ?? netlifyTransport(code, clientId(storage))
+  const t = opts.transport ?? wsTransport(code, clientId(storage))
   return run({ v: 1, role: 'guest', code, clientId: t.id, name: opts.name, deck: opts.deck, room: null, history: [] }, t, storage, opts)
 }
 
@@ -222,7 +222,7 @@ export function resumeRoom(opts: { storage?: KV | null; connect?: (code: string,
   const storage = opts.storage === undefined ? defaultStorage() : opts.storage
   const saved = loadSaved(storage)
   if (!saved) return null
-  const t = (opts.connect ?? netlifyTransport)(saved.code, saved.clientId)
+  const t = (opts.connect ?? wsTransport)(saved.code, saved.clientId)
   return run(saved, t, storage, { ...opts, name: saved.name, deck: saved.deck })
 }
 
@@ -419,7 +419,7 @@ function run(saved: Saved, t: Transport, storage: KV | null, opts: MatchOptions)
     } else if (!room) hello()
     else if (ahead.size) askSync()
   }
-  const hb = opts.heartbeatMs ?? 3000
+  const hb = opts.heartbeatMs ?? 10_000
   const timer = hb > 0 ? setInterval(tick, hb) : null
 
   const net: NetLink = {

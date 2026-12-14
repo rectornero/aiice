@@ -14,14 +14,23 @@ const check = (ok, what) => {
   if (!ok) failed++
 }
 
-const home = await fetch(site + '/')
-const html = await home.text()
+// A fresh deploy takes a few seconds to reach every edge: the first GET / gave a 500 (custom domain attaching) and
+// a new script gave a 404 (old page still cached). Retry the page + script pair for up to a minute before failing.
+let home, html, script, js
+for (let attempt = 1; attempt <= 7; attempt++) {
+  home = await fetch(site + '/', { cache: 'no-store' })
+  html = await home.text()
+  script = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1]
+  js = script ? await fetch(site + script, { cache: 'no-store' }) : undefined
+  if (home.ok && html.includes('<div id="root">') && js?.ok) break
+  if (attempt < 7) {
+    console.log(`wait GET / → ${home.status}, script ${script ?? 'none'} → ${js?.status ?? '-'}; retry in 10 s`)
+    await new Promise((r) => setTimeout(r, 10_000))
+  }
+}
 check(home.ok && html.includes('<div id="root">'), `GET / → ${home.status}`)
-const script = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1]
-if (script) {
-  const js = await fetch(site + script)
-  check(js.ok, `GET ${script} → ${js.status}`)
-} else check(false, 'app script tag found')
+if (script) check(js.ok, `GET ${script} → ${js.status}`)
+else check(false, 'app script tag found')
 const relay = await fetch(site + '/api/relay?code=CHECK1&id=check')
 check(relay.status === 426, `GET /api/relay without a WebSocket → ${relay.status} (want 426)`)
 const missing = await fetch(site + '/api/nothing')

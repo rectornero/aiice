@@ -1,0 +1,52 @@
+/* =====================================================================================================
+   Ice-white palette trial (step 1 of the interface overhaul, held for Nero's pick).
+   Off by default: the live look is unchanged. Preview with ?palette=glacier | aurora | ember
+   (the choice is kept in localStorage 'tzero-palette'; ?palette=night goes back).
+   Each palette shares the ice-white base and differs in its accent pair.
+   ===================================================================================================== */
+html[data-palette] {
+  --ink: #e9eff5;
+  --bg: #f5f8fb;
+  --bg2: #eef3f8;
+  --panel: #ffffff;
+  --panel2: #f2f6fa;
+  --text: #16202e;
+  --muted: #5b6878;
+  --line-soft: rgba(22, 32, 46, .12);
+  --danger: #d23a52;
+  --chant: #1f9e6a;
+  --heart: #d9346f;
+}
+html[data-palette="glacier"] { --gold: #2b6fd6; --gold-hi: #1f56ab; --gold-deep: #173f80; --accent: #2b6fd6; --violet: #5ab7e8; --line: rgba(43, 111, 214, .28); --a2: #5ab7e8; }
+html[data-palette="aurora"]  { --gold: #0f9488; --gold-hi: #0b6f66; --gold-deep: #084f49; --accent: #0f9488; --violet: #6d4fe0; --line: rgba(15, 148, 136, .3); --a2: #6d4fe0; }
+html[data-palette="ember"]   { --gold: #d9572e; --gold-hi: #b0401c; --gold-deep: #7e2b12; --accent: #d9572e; --violet: #3a6ea5; --line: rgba(217, 87, 46, .3); --a2: #3a6ea5; }
+
+html[data-palette] body {
+  background: radial-gradient(ellipse 70% 50% at 15% 0%, color-mix(in srgb, var(--a2) 14%, transparent), transparent 70%),
+              radial-gradient(ellipse 60% 50% at 100% 100%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 70%),
+              linear-gradient(180deg, #fbfdff 0%, #eef3f8 100%) fixed;
+  color: var(--text);
+}
+html[data-palette] ::selection { background: color-mix(in srgb, var(--gold) 25%, transparent); }
+html[data-palette] input, html[data-palette] select { background: #fff; color: var(--text); border-color: var(--line-soft); }
+html[data-palette] .btn { background: #fff; color: var(--text); border-color: var(--line-soft); box-shadow: 0 1px 2px rgba(22, 32, 46, .08); }
+html[data-palette] .btn.primary { background: var(--gold); color: #fff; border-color: var(--gold); }
+html[data-palette] .btn.ghost { background: transparent; box-shadow: none; }
+html[data-palette] .btn.danger { background: #fdecef; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
+html[data-palette] .btn.green { background: #e7f6ef; color: var(--chant); border-color: color-mix(in srgb, var(--chant) 50%, transparent); }
+html[data-palette] .btn.orange, html[data-palette] .btn.gold { background: color-mix(in srgb, var(--gold) 10%, #fff); color: var(--gold-hi); border-color: var(--gold); }
+html[data-palette] .chip, html[data-palette] .tag, html[data-palette] .statline span, html[data-palette] .steps,
+html[data-palette] .recap, html[data-palette] .fight-bonuses { background: #fff; color: var(--text); border-color: var(--line-soft); }
+html[data-palette] .panel, html[data-palette] .dialog, html[data-palette] .plate, html[data-palette] .choicebar,
+html[data-palette] .dialog.fight-dialog { background: #fff; color: var(--text); border-color: var(--line-soft); box-shadow: 0 8px 28px rgba(22, 32, 46, .10); }
+html[data-palette] .overlay, html[data-palette] .overlay.call, html[data-palette] .overlay.fight-overlay { background: rgba(233, 239, 245, .78); }
+html[data-palette] .side { background: linear-gradient(180deg, #ffffff, #f2f6fa); border-left-color: var(--line-soft); }
+html[data-palette] .field { background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--a2) 10%, transparent), transparent 70%); }
+html[data-palette] .field.mine { background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 70%); }
+html[data-palette] .slot { background: rgba(255, 255, 255, .6); border-color: var(--line); color: var(--gold); }
+html[data-palette] .hintbar { background: #fff; color: var(--gold-hi); border-color: var(--line); }
+html[data-palette] .step.on { background: var(--gold); color: #fff; }
+html[data-palette] .stories .story-depth { background: #fff; }
+html[data-palette] .btnchip.on, html[data-palette] .deckpick.on { background: color-mix(in srgb, var(--gold) 12%, #fff); color: var(--gold-hi); }
+html[data-palette] .game.table.sheet-open .hand { background: var(--bg); }
+html[data-palette] .side.has-sel .selpanel { background: #fff; }

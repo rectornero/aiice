@@ -87,6 +87,10 @@ import a189 from '../assets/art/sofa189.webp'
 import a190 from '../assets/art/sofa190.webp'
 import a191 from '../assets/art/sofa191.webp'
 import a192 from '../assets/art/sofa192.webp'
+import a193 from '../assets/art/sofa193.webp'
+import a194 from '../assets/art/sofa194.webp'
+import a195 from '../assets/art/sofa195.webp'
+import a196 from '../assets/art/sofa196.webp'
 
 export type Domain = 'Music' | 'Fate' | 'Nature' | 'Tech'
 export type CardType = 'Entity' | 'Word' | 'Relic'
@@ -435,16 +439,16 @@ export const CARDS: Card[] = [
     text: 'Whisper. 1 of your Entities gets +1 this turn. During a fight: your Entity gets +1, or +2 if it holds a Relic.', flavor: 'Every gauge in the red. Every light on the console singing.' },
   { id: 'SOFA-192', surge: true, name: 'Blueprint Recall', type: 'Word', domain: 'Tech', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'musical-score', image: a192,
     text: 'Remember 1 Tech Relic. Echo: draw 1.', flavor: 'You don’t lose an invention. You just forget which notebook it’s in.' },
-  { id: 'SOFA-193', heart: true, name: 'Emergency Repair', type: 'Word', domain: 'Tech', chapter: 0, echo: 2, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'hourglass',
+  { id: 'SOFA-193', heart: true, name: 'Emergency Repair', type: 'Word', domain: 'Tech', chapter: 0, echo: 2, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'hourglass', image: a193,
     text: 'Draw 1. Your Entities that hold a Relic get +1 this turn.', flavor: 'Hull breach on deck three! ...Fixed. Next?' },
   // Relics
   { id: 'SOFA-180', name: 'Starforged Gauntlet', title: 'Engine of the Night Fleet', type: 'Relic', domain: 'Tech', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'lightning-saber', image: a180,
     text: 'Equip to a Story: its Entity gets +1.', flavor: 'Built from a fallen star’s core. It still hums when you’re brave.' },
-  { id: 'SOFA-194', surge: true, name: 'Jet Boots', title: 'Comet Striders', type: 'Relic', domain: 'Tech', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'falling-star',
+  { id: 'SOFA-194', surge: true, name: 'Jet Boots', title: 'Comet Striders', type: 'Relic', domain: 'Tech', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'falling-star', image: a194,
     text: 'Equip to a Story: its Entity gains brave.', flavor: 'Step one: put them on. Step two: there is no step two, you’re already there.' },
-  { id: 'SOFA-195', eclipse: true, name: 'Mirror Plating', title: 'Reflective Hull', type: 'Relic', domain: 'Tech', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'moon',
+  { id: 'SOFA-195', eclipse: true, name: 'Mirror Plating', title: 'Reflective Hull', type: 'Relic', domain: 'Tech', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'moon', image: a195,
     text: 'Equip to a Story: its Entity gains defender.', flavor: 'The enemy aims at the ship and sees only the sky.' },
-  { id: 'SOFA-196', shield: true, name: 'Pocket Telescope', title: 'Navigator’s Spyglass', type: 'Relic', domain: 'Tech', chapter: 0, fate: 0, sure: 0, stars: 2, rarity: 'C', icon: 'polar-star',
+  { id: 'SOFA-196', shield: true, name: 'Pocket Telescope', title: 'Navigator’s Spyglass', type: 'Relic', domain: 'Tech', chapter: 0, fate: 0, sure: 0, stars: 2, rarity: 'C', icon: 'polar-star', image: a196,
     text: 'Equip to a Story: its Entity gains inspiring.', flavor: 'Look far enough and every stranger becomes someone you’re on your way to meet.' },
 ]
 

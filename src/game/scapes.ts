@@ -9,6 +9,7 @@ import { RULES, top, type GameState, type PlayerIdx } from './engine'
 import artMusic from '../assets/art/scape-music.webp'
 import artFate from '../assets/art/scape-fate.webp'
 import artNature from '../assets/art/scape-nature.webp'
+import artTech from '../assets/art/scape-tech.webp'
 
 export type ScapePerk = 'encore' | 'stargaze' | 'rooted' | 'forge'
 
@@ -52,7 +53,7 @@ export const SCAPES: Scape[] = [
     flavor: 'Every fallen leaf becomes the ground the next one stands on.',
   },
   {
-    id: 'SCAPE-04', name: 'The Starwright Drydock', title: 'Where every ship is rebuilt', domain: 'Tech', perk: 'forge',
+    id: 'SCAPE-04', name: 'The Starwright Drydock', title: 'Where every ship is rebuilt', domain: 'Tech', perk: 'forge', image: artTech,
     always: 'Your Entities that hold a Relic are brave.',
     awakened: 'Your Entities that hold a Relic get +1.',
     flavor: 'Bring me what’s broken. We’ll send it back to the stars.',

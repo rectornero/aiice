@@ -64,6 +64,7 @@ textarea { background: var(--bg2); color: var(--text); border: 1px solid var(--l
 .deck-row.dom-music { border-left-color: var(--music); }
 .deck-row.dom-fate { border-left-color: var(--fate); }
 .deck-row.dom-nature { border-left-color: var(--nature); }
+.deck-row.dom-tech { border-left-color: var(--tech); }
 .deck-row-name { background: none; border: 0; color: var(--text); font: inherit; text-align: left; padding: 4px 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .deck-row-name:hover:not(:disabled) { color: var(--accent); }
 .deck-row-n { font-weight: 700; min-width: 2.2em; text-align: right; }

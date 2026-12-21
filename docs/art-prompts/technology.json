@@ -1,0 +1,113 @@
+{
+  "model": "gpt-image-2",
+  "size": "1024x1536",
+  "style": "Full-bleed portrait trading card illustration, no text, no letters, no logo, no border, no frame. High-resolution pixel-art anime in the look of Contrary Quest: Starchasers: bold dark outlines, clean cel shading, violet-plum starry night palette (#1a1145 to #3a1e4a) with gold trims and highlights (#E8B85A), star, crescent and compass motifs, space-voyager costumes. Settings are star ports, sky gardens, orbit chapels and small planets, never a modern city. Mature and elegant rather than cute, adult proportions for people. Main subject in the upper two thirds, readable as a silhouette at small size; the bottom fifth is calmer and darker so a name bar can sit over it. Mood: wonder and discovery, never violence or gore.",
+  "items": [
+    {
+      "id": "SOFA-177",
+      "name": "Bolt Kit, Starship Apprentice",
+      "prompt": "A cheerful young adult engineer apprentice in an oversized violet flight jacket with gold trims and brass goggles on her forehead, arms full of spanners and glowing star-crystal parts, standing in a starship engine bay full of brass pipes and constellation gauges, sparks floating like little stars."
+    },
+    {
+      "id": "SOFA-178",
+      "name": "Cog Drone, Hull Mender",
+      "prompt": "A small round repair drone with a brass shell, one big glowing gold lens and little gear-rimmed propellers, welding a star-shaped patch onto the outer hull of a violet starship, the starry night and a ringed planet behind it."
+    },
+    {
+      "id": "SOFA-179",
+      "name": "Hana Tetsuya, Chief Engineer of the Night Fleet",
+      "prompt": "A confident adult woman chief engineer with short dark hair and a long violet-plum coat with gold compass embroidery, a mechanical gold gauntlet on one arm, standing on a catwalk above a giant humming star engine core shaped like a crescent, blueprints of constellations floating around her."
+    },
+    {
+      "id": "SOFA-180",
+      "name": "Starforged Gauntlet, Engine of the Night Fleet",
+      "prompt": "A single ornate gauntlet of dark violet metal and gold filigree, a small fallen-star core glowing in its palm, resting on a velvet engineer's workbench in a starship workshop, star-chart blueprints and brass tools around it, no hand inside."
+    },
+    {
+      "id": "SOFA-181",
+      "name": "Overclock",
+      "prompt": "The cockpit console of a starship pushed past its limits: every brass gauge needle in the red, gold levers thrown forward, star-crystal tubes blazing, the windshield showing stars stretching into streaks of light, no people."
+    },
+    {
+      "id": "SOFA-182",
+      "name": "Rivet Twins, Dockyard Welders",
+      "prompt": "Two adult twin welders, a brother and a sister in matching violet overalls with gold rivets, lifting their welding masks and grinning, bright teal-cyan welding sparks arcing between them on a starship hull scaffold under the stars."
+    },
+    {
+      "id": "SOFA-183",
+      "name": "Spark Courier, Hover-Bike Runner",
+      "prompt": "A young woman courier leaning into a turn on a sleek violet-and-gold hover-bike with teal-cyan thrusters, a satchel of glowing letters at her hip, racing along a star port causeway, trails of light behind her."
+    },
+    {
+      "id": "SOFA-184",
+      "name": "Lens Owl, Scope Familiar",
+      "prompt": "A mechanical owl of brass plates and violet enamel feathers, its eyes two telescope lenses glowing teal-cyan, perched on a giant observatory telescope at a star port, constellations reflected in its lenses."
+    },
+    {
+      "id": "SOFA-185",
+      "name": "Pocket Mech, Toy Guardian",
+      "prompt": "A small sturdy clockwork mech the size of a child, round brass body with violet panels and a gold star on its chest, standing guard with a little shield in front of a moored starship, teal-cyan eye glow, protective and brave."
+    },
+    {
+      "id": "SOFA-186",
+      "name": "Scrap Fox, Junkyard Tinkerer",
+      "prompt": "A clever fox-eared woman tinkerer with a fluffy tail, sitting on a heap of salvaged starship parts in a star port scrapyard, repairing a glowing compass device with a tiny screwdriver, teal-cyan sparks, crescent moon above."
+    },
+    {
+      "id": "SOFA-187",
+      "name": "Gearheart Paladin, Knight of the Drydock",
+      "prompt": "A tall adult knight in violet-and-gold armor plated with gears, a glowing teal-cyan clockwork heart visible in the chestplate, holding a tower shield shaped like a ship's hatch, standing guard at a starship drydock gate."
+    },
+    {
+      "id": "SOFA-188",
+      "name": "Professor Quill, Star-Chart Artificer",
+      "prompt": "An elderly gentleman inventor with a white moustache, monocle and a violet waistcoat with gold chains, drafting glowing star-chart blueprints at a floating drafting table inside an orbit workshop, little brass gadgets hovering around him."
+    },
+    {
+      "id": "SOFA-189",
+      "name": "Nova Sentinel, Orbital Guard Drone",
+      "prompt": "A large elegant guardian drone shaped like a crescent moon with gold edges, a single teal-cyan eye at its center and folded light-wings, hovering above a small planet's orbit, guarding a convoy of starships."
+    },
+    {
+      "id": "SOFA-190",
+      "name": "Iris Kurokane, Drone Conductor",
+      "prompt": "An adult woman in a long violet coat with gold trims, conducting a swarm of small brass drones with a slim teal-glowing baton like an orchestra, drones forming a constellation shape in the night sky above a star port."
+    },
+    {
+      "id": "SOFA-191",
+      "name": "Admiral Vega Steelwing, Architect of the Drydock",
+      "prompt": "A majestic adult admiral with silver hair and mechanical gold wings folded on her back, wearing a violet admiral's greatcoat with compass medals, standing on the bow of a half-built colossal starship in a starlit orbital drydock, teal-cyan construction lights everywhere."
+    },
+    {
+      "id": "SOFA-192",
+      "name": "Blueprint Recall",
+      "prompt": "A glowing teal-cyan holographic blueprint of a gauntlet and a starship engine unfolding from an open brass-bound notebook on a workbench, star charts and compasses around it, no people."
+    },
+    {
+      "id": "SOFA-193",
+      "name": "Emergency Repair",
+      "prompt": "Robotic arms and small brass drones swarming to patch a glowing breach in a violet starship hull, gold sparks and teal-cyan welding light, stars outside, no people."
+    },
+    {
+      "id": "SOFA-194",
+      "name": "Jet Boots, Comet Striders",
+      "prompt": "A pair of sleek violet boots with gold trims and small teal-cyan jet thrusters at the heels, floating above a star port landing pad with comet-like light trails, no person wearing them."
+    },
+    {
+      "id": "SOFA-195",
+      "name": "Mirror Plating, Reflective Hull",
+      "prompt": "A curved panel of mirror-polished starship armor with gold rivets, reflecting a starry sky and a crescent moon so perfectly it looks like a window, mounted on a violet hull, teal-cyan edge lights."
+    },
+    {
+      "id": "SOFA-196",
+      "name": "Pocket Telescope, Navigator's Spyglass",
+      "prompt": "An ornate brass and violet-enamel collapsible spyglass with gold compass engravings, half extended, resting on a star chart, its lens projecting a small teal-cyan constellation hologram."
+    },
+    {
+      "id": "SCAPE-04",
+      "name": "The Starwright Drydock",
+      "prompt": "WIDE LANDSCAPE 3:2 (1536x1024) instead of portrait: a vast orbital drydock at night, a half-built starship in golden scaffolding, cranes and gantries with teal-cyan work lights, a ringed planet and the starry violet sky behind, no people in focus, calm bottom fifth."
+    }
+  ],
+  "note": "Tech Domain (2026-12-21): same Starchasers style line; Tech cards add teal-cyan machine lights next to the gold."
+}

@@ -38,7 +38,7 @@ export function Stars({ n }: { n: number }) {
   return <span className="stars" title={`${n} Fate star${n === 1 ? '' : 's'}`}>{n === 0 ? '☆' : '★'.repeat(n)}</span>
 }
 
-const DOMAIN_GLYPH: Record<string, string> = { Music: '♪', Fate: '✦', Nature: '❦' }
+const DOMAIN_GLYPH: Record<string, string> = { Music: '♪', Fate: '✦', Nature: '❦', Tech: '⚙' }
 
 export function DomainGlyph({ domain }: { domain: string }) {
   return <span className={`glyph g-${domain.toLowerCase()}`} title={domain}>{DOMAIN_GLYPH[domain] ?? '•'}</span>
@@ -66,7 +66,7 @@ export function Art({ card }: { card: Card }) {
 // Every size scales from the 300px design with container units, so the same markup works from 44px to 300px.
 
 const TYPE_COLOR: Record<string, string> = { Entity: '#2A5FC4', Word: '#1F7A50', Relic: '#8F6A1E' }
-const DOMAIN_COLOR: Record<string, string> = { Music: '#FF8AC6', Fate: '#B9A4FF', Nature: '#C4EB6A' }
+const DOMAIN_COLOR: Record<string, string> = { Music: '#FF8AC6', Fate: '#B9A4FF', Nature: '#C4EB6A', Tech: '#6FE3E1' }
 
 const StarIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6-4.9-4.5 6.6-.8z" fill="#FFD45C" stroke="#8A5A00" strokeWidth="1" strokeLinejoin="round" /></svg>
@@ -75,6 +75,7 @@ const StarIcon = () => (
 function DomainIcon({ domain }: { domain: string }) {
   const common = { viewBox: '0 0 24 24', fill: 'none', stroke: '#1A2233', strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
   if (domain === 'Fate') return <svg {...common}><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z" /></svg>
+  if (domain === 'Tech') return <svg {...common}><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" /></svg>
   if (domain === 'Nature') return <svg {...common}><path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15" /><path d="M5 19l8-8" /></svg>
   return <svg {...common}><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
 }

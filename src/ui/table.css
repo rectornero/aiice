@@ -233,3 +233,76 @@ button.turn-no:hover { box-shadow: inset 0 0 0 2px var(--gold-hi), 0 0 20px rgba
 }
 .chip.more { order: 9; background: rgba(12, 9, 32, .9); color: var(--muted); border-style: dashed; font-style: italic; }
 .stories .chip.relic { order: 10; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* =====================================================================================================
+   "Make it easier to play" (2026-12-21): always one next step in sight
+   - your Thoughts: on your move the cards you can play now glow and lift, the rest step back
+   - pick a card and where it can go glows on the board (a Story it continues, the free Story or Chant slot): tap there
+   - one obvious button: Fight once nothing is left to play, End turn once nothing can attack; ending a turn with
+     Entities that could still attack asks once ("End anyway")
+   - after each action the new Chronicle lines show for a moment (the toast)
+   ===================================================================================================== */
+.hand-slot .card { transition: filter .15s ease; }
+.hand-slot.idle .card { filter: brightness(.6) saturate(.55); }
+.hand-slot.idle:hover .card, .hand-slot.idle .card.selected { filter: none; }
+.hand-slot.playable .card { box-shadow: 0 0 0 2px var(--gold-hi), 0 0 18px rgba(232, 196, 106, .75), 0 6px 16px rgba(0, 0, 0, .5); }
+
+/* where the picked card can go */
+.story.play .card { box-shadow: 0 0 0 3px #7dffa8, 0 0 24px rgba(63, 209, 140, .9); cursor: pointer; }
+.story.play .card:hover { transform: scale(1.04); }
+.story.rest .card { filter: brightness(.55) saturate(.6); }
+button.slot.play { cursor: pointer; font: inherit; font-family: var(--title); font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  border: 2px solid #7dffa8; color: #c9ffe0; background: rgba(20, 90, 55, .4); animation: play-pulse 1.3s ease-in-out infinite; }
+button.slot.play:hover { background: rgba(30, 120, 75, .55); }
+@keyframes play-pulse { 0%, 100% { box-shadow: 0 0 10px rgba(63, 209, 140, .45); } 50% { box-shadow: 0 0 26px rgba(63, 209, 140, .95); } }
+
+/* the armed attacker steps forward, the others wait */
+.game.table.armed .field.mine .story.ready .card.selected { transform: translateY(-6px) scale(1.05); box-shadow: 0 0 0 3px #fff, 0 0 30px var(--gold-hi); }
+.game.table.armed .field.mine .story.ready .card:not(.selected) { filter: brightness(.7); }
+
+/* the turn's buttons: the next step is bright, the other one stays quiet */
+.btn.end-turn.soft { animation: none; background: rgba(18, 13, 43, .88); color: var(--gold-hi); border-color: rgba(232, 196, 106, .55); box-shadow: none; text-shadow: none; }
+.btn.end-turn.confirm { animation: none; background: linear-gradient(180deg, #ffc2cd, #d83a5c); color: #2a0010; border-color: #ffd6de; text-shadow: none; }
+.btn.fight-btn.next { animation: fight-glow 2.4s ease-in-out infinite; }
+@keyframes fight-glow { 0%, 100% { box-shadow: 0 0 0 1px #ff8aa0, 0 0 10px rgba(255, 93, 115, .45); } 50% { box-shadow: 0 0 0 2px #ffc2cd, 0 0 26px rgba(255, 93, 115, .9); } }
+.hintbar.warn { color: #ffd0da; border-color: #ff8aa0; }
+.hintbar.warn b { color: #fff; }
+
+/* the Chronicle toast */
+.chron-toast { position: fixed; z-index: 30; left: 50%; bottom: calc(var(--hand-h, 140px) + 12px); transform: translateX(-50%);
+  width: max-content; max-width: min(92vw, 560px); padding: 8px 16px; border-radius: 14px; pointer-events: none;
+  background: rgba(18, 13, 43, .95); border: 1px solid var(--gold); color: var(--text); font-size: 13.5px; line-height: 1.35; text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .6); animation: toast-in .22s ease-out both, toast-out .4s ease-in 3s both; }
+.chron-toast > div + div { margin-top: 2px; color: var(--muted); }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } }
+@keyframes toast-out { to { opacity: 0; transform: translate(-50%, 6px); } }
+@media (min-width: 821px) { .chron-toast { left: calc((100vw - var(--side, 340px)) / 2); } }
+
+@media (max-width: 820px) {
+  /* the ▲ badge hides under the next card: playable cards rise and glow instead */
+  .hand-slot.playable { transform: translateY(-6px); }
+  .hand .card-badge { display: none; }
+  .btn.fight-btn.next { width: auto; padding: 0 14px; border-radius: 999px; }
+  .btn.fight-btn.next span { display: inline; }
+  .btn.end-turn.confirm { padding: 9px 11px; }
+  .chron-toast { font-size: 12.5px; padding: 6px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button.slot.play, .btn.fight-btn.next, .chron-toast { animation: none; }
+}
+/* the menu: the card fan behind the title must not widen a phone's page */
+.hero { overflow-x: clip; }
+@media (max-width: 820px) {
+  /* a choice on the board: the bar takes the whole width and stays short (the button counts what's left) */
+  .midbar .mid-hint:has(.choicebar) { grid-area: auto; grid-row: 2; grid-column: 1 / -1; }
+  .midbar .mid-actions:empty { display: none; }
+  .midbar .choicebar { flex-wrap: nowrap; padding: 6px 10px; gap: 8px; border-radius: 12px; }
+  .midbar .choicebar .choice-text { flex: 1 1 auto; min-width: 0; font-size: 11.5px; line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .midbar .choicebar .ch-count { display: none; }
+  .midbar .choicebar > .row { flex: none; }
+}
+@media (min-width: 821px) {
+  /* a picked card sinks back once the pointer leaves it, so the slots it can go to stay in view */
+  .hand-slot:has(.selected):not(:hover) { transform: rotate(0deg) translateY(calc(var(--hw) * -.08)); }
+}

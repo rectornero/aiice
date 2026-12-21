@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --mode single && node scripts/offline-file.mjs",
+    "build:web": "tsc -b && vite build",
     "build:single": "tsc -b && vite build --mode single",
+    "icons": "python3 scripts/make-icons.py",
     "preview": "vite preview",
     "test": "vitest run"
   },

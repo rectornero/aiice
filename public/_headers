@@ -1,0 +1,11 @@
+# Cloudflare Workers static assets read this file (no Worker request). See docs/offline.md.
+/sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /
+/manifest.webmanifest
+  Cache-Control: no-cache
+  Content-Type: application/manifest+json
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/tzero-tcg-offline.html
+  Content-Disposition: attachment; filename="tzero-tcg-offline.html"

@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import type { MatchSetup } from '../game/driver'
 import type { PlayerIdx } from '../game/engine'
 import { CODE_LENGTH, createRoom, joinRoom, normalizeCode, onlineAvailable, resumeRoom, savedRoom, type Match } from '../net/match'
+import { useOnline } from '../offline/pwa'
 import './lobby.css'
 
 type LobbyDeck = { id: string; name: string; cards: string[] }
@@ -59,7 +60,9 @@ export function Lobby({ decks, onStart, onBack }: { decks: LobbyDeck[]; onStart:
 
   const deck = decks.find((d) => d.id === deckId) ?? decks[0]
   const code = normalizeCode(codeInput)
-  const ready = onlineAvailable && !!name.trim() && !!deck
+  const online = useOnline()
+  const usable = onlineAvailable && online
+  const ready = usable && !!name.trim() && !!deck
 
   // follow the match until it starts, then hand it to the table
   useEffect(() => {
@@ -137,6 +140,12 @@ export function Lobby({ decks, onStart, onBack }: { decks: LobbyDeck[]; onStart:
       </div>
 
       {!onlineAvailable && <p className="lobby-note">Online play works on the deployed site, not in this test page.</p>}
+      {onlineAvailable && !online && (
+        <p className="lobby-note" role="status">
+          You're offline — online matches need a connection. Play vs the bot, two players on this device, the tutorial or a game mode meanwhile.
+          {match ? ' This room reconnects by itself when the connection is back.' : ''}
+        </p>
+      )}
 
       {match ? (
         <div className="panel lobby-room">
@@ -169,11 +178,11 @@ export function Lobby({ decks, onStart, onBack }: { decks: LobbyDeck[]; onStart:
         <div className="panel">
           <label className="lobby-field">
             <span className="muted small">Your name</span>
-            <input value={name} maxLength={24} placeholder="Name" disabled={!onlineAvailable} onChange={(e) => setName(e.target.value)} />
+            <input value={name} maxLength={24} placeholder="Name" disabled={!usable} onChange={(e) => setName(e.target.value)} />
           </label>
           <label className="lobby-field">
             <span className="muted small">Deck</span>
-            <select value={deck?.id ?? ''} disabled={!onlineAvailable || !decks.length} onChange={(e) => setDeckId(e.target.value)}>
+            <select value={deck?.id ?? ''} disabled={!usable || !decks.length} onChange={(e) => setDeckId(e.target.value)}>
               {decks.map((d) => (
                 <option key={d.id} value={d.id}>{d.name}</option>
               ))}
@@ -196,13 +205,13 @@ export function Lobby({ decks, onStart, onBack }: { decks: LobbyDeck[]; onStart:
               autoCapitalize="characters"
               autoComplete="off"
               spellCheck={false}
-              disabled={!onlineAvailable}
+              disabled={!usable}
               onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
             />
             <button className="btn" type="submit" disabled={!ready || !code}>Join room</button>
           </form>
           {saved && (
-            <button className="btn" onClick={rejoin}>
+            <button className="btn" disabled={!online} onClick={rejoin}>
               Rejoin room {saved.code}
             </button>
           )}

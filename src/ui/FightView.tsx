@@ -259,7 +259,7 @@ function FightRecap({ s, r }: { s: GameState; r: FightResult }) {
       <div className="recap-result">{result}</div>
       {damage.length > 0 && (
         <>
-          <div className="recap-head">Damage report</div>
+          <div className="recap-head">What the fight revealed</div>
           <ul className="recap-damage">{damage.map((d, i) => <li key={i}><span className="recap-icon">{d.icon}</span>{d.text}</li>)}</ul>
         </>
       )}

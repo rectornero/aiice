@@ -3,8 +3,11 @@ import { CARD_BY_ID } from '../game/cards'
 import type { EssenceHit, GameState } from '../game/engine'
 import { CardView } from './CardView'
 import { scapeOf } from '../game/scapes'
-import { loadAutoAdvance } from './settings'
+import { loadAutoAdvance, loadFxLevel } from './settings'
 import { sound } from '../audio/sound'
+import { fxLead } from './fx/fxEvents'
+import heartBloom from '../assets/fx/heart-bloom.webp'
+import './fx/fx.css'
 
 const STEP_MS = 900
 /** the Domain most of a player's cards belong to, for the Heart call */
@@ -35,23 +38,36 @@ export function EssenceCall({ s, hit, onDone }: { s: GameState; hit: EssenceHit;
   const done = useRef(onDone)
   done.current = onDone
   const [auto] = useState(loadAutoAdvance)
+  const [still] = useState(() => reducedMotion() || loadFxLevel() === 'off')
+  // a direct attack may still be flying to this Essence (FxLayer): the call waits, see-through, until it lands
+  // (FxLayer sets the wait in a layout effect of the same commit, so it is read here, after every layout effect)
+  const [lead, setLead] = useState(!still)
+  useEffect(() => {
+    if (!lead) return
+    const ms = fxLead.wait(hit.seq)
+    if (!ms) { setLead(false); return }
+    const t = setTimeout(() => setLead(false), ms)
+    return () => clearTimeout(t)
+  }, [lead, hit.seq])
   // the call rises, then the Value turns (a bell) or the Heart is reached (the big hit)
   useEffect(() => {
+    if (lead) return
     if (step === 0) sound.play('essence')
     if (step === last) {
       sound.play(hit.heart ? 'heart' : 'value')
       if (hit.heart) sound.play('mark_heart', { delay: 0.5 })
       if (hit.awakened) sound.play('awaken', { delay: 0.9 })
     }
-  }, [step])
+  }, [step, lead])
   useEffect(() => {
+    if (lead) return
     // the final step waits for Continue unless auto-advance is on
     if (step >= last && !auto) return
     const t = setTimeout(() => (step < last ? setStep(step + 1) : done.current()), step < last ? STEP_MS : 2200)
     return () => clearTimeout(t)
-  }, [step, last, auto])
+  }, [step, last, auto, lead])
   return (
-    <div className={`overlay call ${hit.heart ? 'heart' : ''}`} onClick={() => step < last && setStep(last)} role="dialog" aria-live="assertive">
+    <div className={`overlay call ${hit.heart ? 'heart' : ''} ${lead ? 'lead' : ''}`} onClick={() => (lead ? setLead(false) : step < last && setStep(last))} role="dialog" aria-live="assertive">
       <div className="call-body">
         {lines.map((l, i) => i <= step && <div key={i} className={`call-line l${i}`}>{l}</div>)}
         {step >= last && !hit.heart && (
@@ -60,7 +76,15 @@ export function EssenceCall({ s, hit, onDone }: { s: GameState; hit: EssenceHit;
             {hit.revealed.length > 0 && <div className="call-sub">{name} reveals a Value: {hit.revealed.map((id) => CARD_BY_ID[id].name).join(', ')}</div>}
           </div>
         )}
-        {step >= last && hit.heart && <div className="call-heart">♥</div>}
+        {step >= last && hit.heart && (
+          <div className={`heart-cine ${still ? 'still' : ''}`} aria-hidden="true">
+            <div className="hc-flash" />
+            <div className="hc-rays" />
+            <img className="hc-bloom" src={heartBloom} alt="" />
+            <div className="hc-ring" /><div className="hc-ring r2" /><div className="hc-ring r3" />
+            <div className="call-heart">♥</div>
+          </div>
+        )}
         {step >= last && hit.awakened && scape && (
           <div className="call-awaken"><small>Scape awakens</small><b>{scape.name}</b><span>{scape.awakened}</span></div>
         )}

@@ -1,6 +1,6 @@
 import { card, type FightResult, type FightSide, type GameState } from '../game/engine'
 
-// The fight recap: both sides' numbers with every bonus named, the result, and a damage report.
+// The fight recap: both sides' numbers with every bonus named, the result, and what the fight revealed.
 // (Nero, 2026-10-22: "all bonuses must be extremely clear"; the narrated story is dropped for now.)
 
 export interface RecapSide {
@@ -37,7 +37,7 @@ function damageIcon(line: string) {
   return '•'
 }
 
-/** The numbers side by side, the result, and a damage report. */
+/** The numbers side by side, the result, and what the fight revealed. */
 export function fightRecap(s: GameState, r: FightResult): Recap {
   const sides: [RecapSide, RecapSide] = [
     recapSide(s, r.attacker, 'Attacker', r.outcome === 'attacker'),
@@ -45,7 +45,7 @@ export function fightRecap(s: GameState, r: FightResult): Recap {
   ]
   const w = sides.find((x) => x.won)
   const l = sides.find((x) => !x.won)!
-  const result = !w ? `Tie, ${sides[0].total} to ${sides[1].total}: both survive.`
+  const result = !w ? `Tie, ${sides[0].total} to ${sides[1].total}: both stay in their Stories.`
     : w.total === l.total ? `${w.name} wins the tie with its sure hit.`
     : `${w.name} wins by ${w.total - l.total}.`
   return { sides, result, damage: (r.after ?? []).map((text) => ({ icon: damageIcon(text), text })) }

@@ -7,7 +7,7 @@ import { CARD_BY_ID, type Card } from './cards'
 import { whoMustAct, type BotPolicy } from './driver'
 import { dareFlips } from './scapes'
 import {
-  attackTargets, canActivate, canAttackPlayer, canEquip, canWhisper, dareNeed, RULES, canSwapEssence, canAttack, canChant, canContinue, canStart, flipsFor, capBonus, fightBonus, hasHeartMark, powerBonus, reduce, sureOf, traitsOf, UNDELETABLE, hasShieldMark, hasSurgeMark,
+  attackTargets, canActivate, canAttackPlayer, canEquip, canWhisper, dareNeed, RULES, canSwapEssence, canAttack, canChant, canContinue, canStart, flipsFor, defenseFlips, capBonus, fightBonus, hasHeartMark, powerBonus, reduce, sureOf, traitsOf, UNDELETABLE, hasShieldMark, hasSurgeMark,
   type Action, type CardInst, type FightMode, type GameState, type PendingChoice, type PlayerIdx, type Story,
 } from './engine'
 
@@ -152,7 +152,7 @@ function shieldChance(s: GameState, p: PlayerIdx, flips: number): number {
 
 function sideDist(s: GameState, p: PlayerIdx, c: CardInst, mode: FightMode, role: 'attacker' | 'defender'): Dist {
   const bonus = fightBonus(s, c.uid, role)
-  return mode === 'sure' ? [[sureOf(s, c) + bonus, 1]] : flipDist(s, p, flipsFor(s, c) + (role === 'defender' ? RULES.defenseExtraFlips : 0), bonus)
+  return mode === 'sure' ? [[sureOf(s, c) + bonus, 1]] : flipDist(s, p, flipsFor(s, c) + defenseFlips(s, c.uid, role), bonus)
 }
 
 /** Probabilities that the attacker wins / loses. A tie changes nothing, except that a sure hit wins it against a flip (V2.8). */
@@ -203,7 +203,7 @@ function storyValue(s: GameState, p: PlayerIdx, st: Story) {
 
 /** Cards a side flips in this mode (0 for a sure hit). */
 const flipsIn = (s: GameState, c: CardInst, mode: FightMode, role: 'attacker' | 'defender') =>
-  mode === 'sure' ? 0 : flipsFor(s, c) + (role === 'defender' ? RULES.defenseExtraFlips : 0)
+  mode === 'sure' ? 0 : flipsFor(s, c) + defenseFlips(s, c.uid, role)
 
 /** How good the position is for p, from the board alone: Values (each one more precious as they run out), the Entities
  *  on the table, Relics, cards in Thoughts and Words in the Chant, minus the same for the rival. The hard bot scores its

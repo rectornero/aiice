@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { cardName } from '../game/cards'
 import {
-  bonusParts, canActivate, canWhisper, card, dareNeed, findStory, fightBonus, scoreFight, flipsFor, hasEclipseMark, hasHeartMark, hasShieldMark, hasSurgeMark, RULES, sureOf, top,
+  bonusParts, canActivate, canWhisper, card, dareNeed, findStory, fightBonus, scoreFight, flipsFor, defenseFlips, hasEclipseMark, hasHeartMark, hasShieldMark, hasSurgeMark, RULES, sureOf, top,
   type Action, type BonusPart, type FightResult, type FightSide, type GameState, type PlayerIdx,
 } from '../game/engine'
 import { dareFlips } from '../game/scapes'
@@ -24,7 +24,7 @@ export function FightChoice({ s, player, act }: { s: GameState; player: PlayerId
   const mine = player === f.attacker.player ? atk : def
   const role = player === f.attacker.player ? 'attacker' : 'defender'
   const bonus = fightBonus(s, mine.uid, role)
-  const flips = flipsFor(s, mine)
+  const flips = flipsFor(s, mine) + defenseFlips(s, mine.uid, role)
   const odds = flipOdds(s, player, flips)
   const sure = sureOf(s, mine) + bonus
   const canTouch = RULES.memoriesTouch && role === 'attacker'
@@ -77,7 +77,7 @@ function FighterPower({ s, uid, player, role, you }: { s: GameState; uid: string
       <BonusChips parts={parts} />
       <div className="pw-line">
         <span title="Sure hit with the bonus">Sure <b>{sureOf(s, c) + bonus}</b></span>
-        <span title="Cards flipped, plus the bonus">Flip <b>{flipsFor(s, c)}</b>{bonus ? <> {signed(bonus)}</> : null}</span>
+        <span title="Cards flipped, plus the bonus">Flip <b>{flipsFor(s, c) + defenseFlips(s, c.uid, role)}</b>{bonus ? <> {signed(bonus)}</> : null}</span>
       </div>
     </div>
   )

@@ -77,6 +77,9 @@ export const RULES = {
   changeOfValues: false,
   /** V2.4 buff candidates: defenders flip this many extra cards; Change hides up to N Values; a tie also counts. */
   defenseExtraFlips: 0,
+  /** Balance pass 2026-12-21 ("Nature feels weak"): an Entity with defender flips this many more cards while defending.
+   *  Before, defenders won 7-12% of their defences and Nature's defender plan did nothing (docs/balance-2026-12-21.md). */
+  defenderTraitFlips: 1,
   changeMax: 1,
   changeOnTie: false,
   /** candidate: an attacker that touches may also make a Change of Values */
@@ -403,6 +406,12 @@ export function traitsOf(s: GameState, uid: string): string[] {
 /** Traits with their source and duration, for the UI (one entry per trait name). */
 export function traitDetails(s: GameState, uid: string): TraitInfo[] {
   return fieldOf(s).get(uid)?.traits ?? storedTraits(s, uid)
+}
+
+/** Extra cards a defender flips (RULES.defenseExtraFlips, and RULES.defenderTraitFlips for Entities with defender). */
+export function defenseFlips(s: GameState, uid: string, role: 'attacker' | 'defender') {
+  if (role !== 'defender') return 0
+  return RULES.defenseExtraFlips + (RULES.defenderTraitFlips && hasTrait(s, uid, 'defender') ? RULES.defenderTraitFlips : 0)
 }
 
 export function hasTrait(s: GameState, uid: string, name: string) {
@@ -1246,7 +1255,7 @@ const maxSurge = () => (RULES.flipEachCardOnce ? Infinity : 5)
 function fightSide(s: GameState, player: PlayerIdx, c: CardInst, mode: FightMode, role: 'attacker' | 'defender'): FightSide {
   const bonus = fightBonus(s, c.uid, role)
   const parts = bonusParts(s, c.uid, role)
-  let flips = flipsFor(s, c) + situationalFlips(s, c.uid, role) + (role === 'defender' ? RULES.defenseExtraFlips : 0)
+  let flips = flipsFor(s, c) + situationalFlips(s, c.uid, role) + defenseFlips(s, c.uid, role)
   // Rules thread (2026-12-07): with nothing to flip, an Entity takes its sure hit
   if (mode === 'flip' && flips <= 0 && RULES.zeroFlipsTakeSure) {
     log(s, `${cardName(card(c))} has no card to flip: it takes its sure hit.`)

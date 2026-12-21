@@ -482,3 +482,45 @@ button.essence { display: flex; flex-direction: column; align-items: flex-start;
 .sound-row input[type='range'] { width: 100%; accent-color: var(--gold); }
 .sound-row input[type='checkbox'] { accent-color: var(--gold); }
 .sound-ctl.below .sound-pop { bottom: auto; top: calc(100% + 8px); }
+
+/* ── Card numbers, 2026-12-21 (Nero: "numbers are small and uninspired") ──────────────────────────────────────
+   Fate and sure hit are two big stat badges (numeral first, word small above it); the Chapter/Echo corner is a gold
+   medallion with a Roman numeral; the Fate stars are larger. Everything scales with the card (cqw) and keeps a
+   readable floor on small board cards. */
+.c2-pills { left: 2.4cqw; bottom: 23cqw; gap: 2.2cqw; flex-wrap: nowrap; }
+.c2-stat { position: relative; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-items: center;
+  column-gap: 1.4cqw; padding: 1.2cqw 3.2cqw 1.2cqw 2cqw; border-radius: 3.2cqw 3.2cqw 3.2cqw 3.2cqw / 3.2cqw;
+  border: max(1px, .8cqw) solid #E8B85A; letter-spacing: 0; line-height: 1;
+  box-shadow: 0 0 0 max(1px, .4cqw) rgba(20, 8, 40, .8), 0 1.4cqw 3cqw rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.c2-stat.s-fate { background: linear-gradient(160deg, #6b3fd0 0%, #3a1e7a 55%, #1a1145 100%); }
+.c2-stat.s-sure { background: linear-gradient(160deg, #e2507e 0%, #8e1d4a 55%, #3a0f2a 100%); }
+.c2-stat svg { grid-row: 1 / 3; width: max(9px, 6.4cqw); height: max(9px, 6.4cqw); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
+.c2-stat b { grid-column: 2; font-family: var(--title); font-size: max(5px, 2.9cqw); font-weight: 800; letter-spacing: .14em; color: #f6dfa6; opacity: .95; }
+.c2-stat em { grid-column: 2; font-style: normal; font-family: var(--title); font-weight: 900; font-size: max(14px, 10.5cqw); line-height: .9;
+  background: linear-gradient(180deg, #fffbe9 0%, #ffe39a 48%, #e8b85a 52%, #fff2c4 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 .5cqw 0 rgba(30, 10, 50, .95)) drop-shadow(0 0 1.4cqw rgba(232, 184, 90, .55)); }
+
+.c2-bar { gap: 2.4cqw; padding-right: 2.4cqw; }
+.c2-corner { position: relative; width: 17cqw; height: 17cqw; min-width: 20px; min-height: 20px; margin: -6cqw 0 -2cqw; color: #2a1238;
+  background: radial-gradient(circle at 35% 30%, #fffaf0 0%, #fbe7b4 45%, #e8b85a 100%);
+  border: max(1.5px, 1.1cqw) solid #fff3cf; box-shadow: 0 0 0 max(1px, .9cqw) var(--dom), 0 0 0 max(2px, 1.7cqw) #3a1e4a, 0 1.5cqw 3.5cqw rgba(0, 0, 0, .6), 0 0 3cqw color-mix(in srgb, var(--dom) 70%, transparent); }
+.c2-corner span { font-family: var(--title); font-size: max(5px, 2.5cqw); font-weight: 900; letter-spacing: .16em; color: #6a3a1a; margin-bottom: .3cqw; }
+.c2-corner em { font-style: normal; font-family: var(--title); font-weight: 900; font-size: max(11px, 8.2cqw); line-height: .9; letter-spacing: -.02em;
+  text-shadow: 0 .4cqw 0 rgba(255, 255, 255, .7); }
+.c2-corner.echo { background: radial-gradient(circle at 35% 30%, #f3fff6 0%, #bff0cf 45%, #4fbf85 100%); color: #0f3a24; font-size: inherit; }
+.c2-corner.echo span { color: #155c38; }
+
+.c2-stars { gap: 1.2cqw; padding: .8cqw 3.6cqw 1.6cqw; box-shadow: 0 1cqw 2.4cqw rgba(0, 0, 0, .45); }
+.c2-stars > svg { width: max(9px, 7cqw); height: max(9px, 7cqw); filter: drop-shadow(0 0 1.2cqw rgba(255, 212, 92, .8)); }
+
+/* small cards (board, hand on phones): no words, big numerals */
+@container (max-width: 110px) {
+  .c2-stat { padding: 1px 4px 1px 2px; column-gap: 2px; border-radius: 5px; }
+  .c2-stat b { display: none; }
+  .c2-stat svg { width: 9px; height: 9px; }
+  .c2-stat em { font-size: 15px; }
+  .c2-pills { bottom: max(19px, 23cqw); gap: 3px; }
+  .c2-corner { min-width: 21px; min-height: 21px; margin: -6px 0 -2px; }
+  .c2-corner span { display: none; }
+  .c2-corner em { font-size: 12px; }
+}

@@ -60,7 +60,7 @@ export const GLOSSARY: TermGroup[] = [
     terms: [
       { term: 'brave', text: '+1 when attacking.' },
       { term: 'charming', text: '+1 when defending.' },
-      { term: 'defender', text: 'While you imagine one, the opponent must attack a defender.' },
+      { term: 'defender', text: 'While you imagine one, the opponent must attack a defender. A defender flips 1 more card while defending.' },
       { term: 'fated', text: 'Flips one more card.' },
       { term: 'starless', text: 'Flips one fewer card. Wears off at the end of its owner\'s turn.' },
       { term: 'timeless', text: 'When it would be told, its owner reveals a face-down Value instead. With none face down, it\'s told as usual.' },

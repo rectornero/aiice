@@ -169,7 +169,7 @@ Decided with Nero (2026-10-22), built from Harmonic Drums ("equip a Music Entity
 |---|---|
 | **brave** | +1 when attacking |
 | **charming** | +1 when defending |
-| **defender** | while the opponent imagines a defender, your attacks must target a defender |
+| **defender** | while the opponent imagines a defender, your attacks must target a defender. A defender flips 1 more card while defending (balance pass, 2026-12-21) |
 | **pacifist** | can't attack |
 | **fated** | flips one extra card. No effect on a sure hit. Formerly "fate-favored" (Nero, 2026-10-22) |
 | **starless** | flips one fewer card. No effect on a sure hit. Wears off at the end of its owner's turn. Formerly "ill-fated" (Nero, 2026-10-22) |

@@ -71,8 +71,28 @@ import a115 from '../assets/art/sofa115.webp'
 import a116 from '../assets/art/sofa116.webp'
 import a117 from '../assets/art/sofa117.webp'
 import a118 from '../assets/art/sofa118.webp'
+import a177 from '../assets/art/sofa177.webp'
+import a178 from '../assets/art/sofa178.webp'
+import a179 from '../assets/art/sofa179.webp'
+import a180 from '../assets/art/sofa180.webp'
+import a181 from '../assets/art/sofa181.webp'
+import a182 from '../assets/art/sofa182.webp'
+import a183 from '../assets/art/sofa183.webp'
+import a184 from '../assets/art/sofa184.webp'
+import a185 from '../assets/art/sofa185.webp'
+import a186 from '../assets/art/sofa186.webp'
+import a187 from '../assets/art/sofa187.webp'
+import a188 from '../assets/art/sofa188.webp'
+import a189 from '../assets/art/sofa189.webp'
+import a190 from '../assets/art/sofa190.webp'
+import a191 from '../assets/art/sofa191.webp'
+import a192 from '../assets/art/sofa192.webp'
+import a193 from '../assets/art/sofa193.webp'
+import a194 from '../assets/art/sofa194.webp'
+import a195 from '../assets/art/sofa195.webp'
+import a196 from '../assets/art/sofa196.webp'
 
-export type Domain = 'Music' | 'Fate' | 'Nature'
+export type Domain = 'Music' | 'Fate' | 'Nature' | 'Tech'
 export type CardType = 'Entity' | 'Word' | 'Relic'
 
 export interface Card {
@@ -381,6 +401,55 @@ export const CARDS: Card[] = [
     text: 'Equip to a Story: its Entity gains defender. It gets +1 while defending.', flavor: 'Cut from a tree that fell on its own, after five hundred winters.' },
   { id: 'SOFA-176', name: 'Gaia Stonecrown', title: 'Mountain That Remembers', type: 'Entity', domain: 'Nature', chapter: 3, fate: 3, sure: 3, stars: 0, rarity: 'UR', icon: 'hourglass',
     text: 'Your defender Entities get +2 while defending.', flavor: 'I have stood here since before the stars had names. I will stand here after.' },
+
+  // ---- Tech, the fourth Domain (SOFA-177..196, Nero's pick 2026-12-21): the Night Fleet's engineers and their machines.
+  // Gadget Relics instead of luck: find Relics, tuck them under your Stories, and Entities that hold one hit harder.
+  // Only existing traits and marks; 3 ☾ Eclipse like every Domain. Home Scape: The Starwright Drydock (scapes.ts).
+  // Chapter 1
+  { id: 'SOFA-177', heart: true, name: 'Bolt Kit', title: 'Starship Apprentice', type: 'Entity', domain: 'Tech', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'hourglass', image: a177,
+    text: '[B]: Remember 1 Tech Relic.', flavor: 'Hand me the spanner. No, the shiny one. No, the OTHER shiny one.' },
+  { id: 'SOFA-178', shield: true, name: 'Cog Drone', title: 'Hull Mender', type: 'Entity', domain: 'Tech', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'lightning-saber', image: a178,
+    text: 'Gets +1 while it holds a Relic.', flavor: 'Beep. Hull patched. Beep. Captain patched. Beep. Please stop leaning on me.' },
+  { id: 'SOFA-182', heart: true, name: 'Rivet Twins', title: 'Dockyard Welders', type: 'Entity', domain: 'Tech', chapter: 1, fate: 1, sure: 1, stars: 1, rarity: 'C', icon: 'sing', image: a182,
+    text: '[B]: Gains brave.', flavor: '“Weld it!” “Already welded.” “Weld it again, for luck.”' },
+  { id: 'SOFA-183', surge: true, name: 'Spark Courier', title: 'Hover-Bike Runner', type: 'Entity', domain: 'Tech', chapter: 1, fate: 2, sure: 1, stars: 1, rarity: 'C', icon: 'falling-star', image: a183,
+    text: '[B]: Draw 1, then forget 1 card.', flavor: 'Every letter on time. Every rule of the road, eventually.' },
+  { id: 'SOFA-184', eclipse: true, name: 'Lens Owl', title: 'Scope Familiar', type: 'Entity', domain: 'Tech', chapter: 1, fate: 1, sure: 2, stars: 1, rarity: 'C', icon: 'raven', image: a184,
+    text: '[B]: Look at the top 3 cards of your Memories. Put any of them on the bottom.', flavor: 'Two lenses, ten thousand stars, one very patient bird.' },
+  { id: 'SOFA-185', heart: true, name: 'Pocket Mech', title: 'Toy Guardian', type: 'Entity', domain: 'Tech', chapter: 1, fate: 1, sure: 2, stars: 1, rarity: 'C', icon: 'samurai-helmet', image: a185,
+    text: '[B]: Gains defender.', flavor: 'Small. Brass. Absolutely certain it is a knight.' },
+  { id: 'SOFA-186', shield: true, name: 'Scrap Fox', title: 'Junkyard Tinkerer', type: 'Entity', domain: 'Tech', chapter: 1, fate: 1, sure: 1, stars: 2, rarity: 'C', icon: 'hound', image: a186,
+    text: '[B]: Remember 1 Relic from your Reverie.', flavor: 'Nothing is broken. It’s just waiting for the right pair of hands.' },
+  // Chapter 2
+  { id: 'SOFA-179', surge: true, name: 'Hana Tetsuya', title: 'Chief Engineer of the Night Fleet', type: 'Entity', domain: 'Tech', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'SR', icon: 'wizard-face', image: a179,
+    text: 'Your other Entities that hold a Relic get +1.', flavor: 'Luck gets a ship off the ground. Good engineering brings it home.' },
+  { id: 'SOFA-187', shield: true, name: 'Gearheart Paladin', title: 'Knight of the Drydock', type: 'Entity', domain: 'Tech', chapter: 2, fate: 1, sure: 2, stars: 1, rarity: 'R', icon: 'samurai-helmet', image: a187,
+    text: '[B]: Gains defender. Gets +1 while it holds a Relic.', flavor: 'My heart was built in a workshop. It beats exactly as hard as yours.' },
+  { id: 'SOFA-188', name: 'Professor Quill', title: 'Star-Chart Artificer', type: 'Entity', domain: 'Tech', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'R', icon: 'musical-score', image: a188,
+    text: '[B]: Remember 1 Tech Word or Tech Relic.', flavor: 'Every invention starts as a star chart nobody else could read.' },
+  { id: 'SOFA-189', eclipse: true, name: 'Nova Sentinel', title: 'Orbital Guard Drone', type: 'Entity', domain: 'Tech', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'SR', icon: 'moon', image: a189,
+    text: '[B]: Gains brave and charming.', flavor: 'It watches the convoy the way a lighthouse watches the sea.' },
+  { id: 'SOFA-190', name: 'Iris Kurokane', title: 'Drone Conductor', type: 'Entity', domain: 'Tech', chapter: 2, fate: 2, sure: 2, stars: 1, rarity: 'SR', icon: 'lyre', image: a190,
+    text: 'Your Chapter 1 Tech Entities get +1.', flavor: 'A swarm is just an orchestra that hasn’t met its conductor.' },
+  // Chapter 3
+  { id: 'SOFA-191', name: 'Vega Steelwing', title: 'Admiral of the Drydock', type: 'Entity', domain: 'Tech', chapter: 3, fate: 3, sure: 3, stars: 0, rarity: 'UR', icon: 'polar-star', image: a191,
+    text: '[B]: Remember 1 Tech Relic. While imagined: your Entities that hold a Relic get +1.', flavor: 'I build ships so that people can go and find each other. That was always the point.' },
+  // Words
+  { id: 'SOFA-181', heart: true, whisper: true, name: 'Overclock', type: 'Word', domain: 'Tech', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'lightning-saber', image: a181,
+    text: 'Whisper. 1 of your Entities gets +1 this turn. During a fight: your Entity gets +1, or +2 if it holds a Relic.', flavor: 'Every gauge in the red. Every light on the console singing.' },
+  { id: 'SOFA-192', surge: true, name: 'Blueprint Recall', type: 'Word', domain: 'Tech', chapter: 0, echo: 1, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'musical-score', image: a192,
+    text: 'Remember 1 Tech Relic. Echo: draw 1.', flavor: 'You don’t lose an invention. You just forget which notebook it’s in.' },
+  { id: 'SOFA-193', heart: true, name: 'Emergency Repair', type: 'Word', domain: 'Tech', chapter: 0, echo: 2, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'hourglass', image: a193,
+    text: 'Draw 1. Your Entities that hold a Relic get +1 this turn.', flavor: 'Hull breach on deck three! ...Fixed. Next?' },
+  // Relics
+  { id: 'SOFA-180', name: 'Starforged Gauntlet', title: 'Engine of the Night Fleet', type: 'Relic', domain: 'Tech', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'lightning-saber', image: a180,
+    text: 'Equip to a Story: its Entity gets +1.', flavor: 'Built from a fallen star’s core. It still hums when you’re brave.' },
+  { id: 'SOFA-194', surge: true, name: 'Jet Boots', title: 'Comet Striders', type: 'Relic', domain: 'Tech', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'falling-star', image: a194,
+    text: 'Equip to a Story: its Entity gains brave.', flavor: 'Step one: put them on. Step two: there is no step two, you’re already there.' },
+  { id: 'SOFA-195', eclipse: true, name: 'Mirror Plating', title: 'Reflective Hull', type: 'Relic', domain: 'Tech', chapter: 0, fate: 0, sure: 0, stars: 1, rarity: 'C', icon: 'moon', image: a195,
+    text: 'Equip to a Story: its Entity gains defender.', flavor: 'The enemy aims at the ship and sees only the sky.' },
+  { id: 'SOFA-196', shield: true, name: 'Pocket Telescope', title: 'Navigator’s Spyglass', type: 'Relic', domain: 'Tech', chapter: 0, fate: 0, sure: 0, stars: 2, rarity: 'C', icon: 'polar-star', image: a196,
+    text: 'Equip to a Story: its Entity gains inspiring.', flavor: 'Look far enough and every stranger becomes someone you’re on your way to meet.' },
 ]
 
 export const CARD_BY_ID: Record<string, Card> = Object.fromEntries(CARDS.map((c) => [c.id, c]))
@@ -435,6 +504,22 @@ export const STARTER_DECKS: Record<string, { name: string; cards: string[]; subc
     subconscious: ['SOFA-104', 'SOFA-105', 'SOFA-107', 'SOFA-108', 'SOFA-109', 'SOFA-110', 'SOFA-111', 'SOFA-113', 'SOFA-113', 'SOFA-118'],
   },
   // ---- Launch decks (2026-12-06): a second preconstructed deck per Domain, with its own plan, built from the launch wave ----
+  tech: {
+    name: 'Tech',
+    // Tech starter (2026-12-21): Bolt Kit, Professor Quill, Blueprint Recall and Vega find Relics; Cog Drone, Gearheart Paladin,
+    // Hana Tetsuya and Vega make Entities that hold one hit harder; Iris Kurokane leads the Chapter 1 crew; Overclock wins the fight.
+    cards: [
+      // Chapter 1 (8)
+      ...repeat('SOFA-177', 2), ...repeat('SOFA-178', 2), ...repeat('SOFA-182', 1), ...repeat('SOFA-183', 1), ...repeat('SOFA-185', 1), ...repeat('SOFA-186', 1),
+      // Chapter 2 (6)
+      ...repeat('SOFA-179', 1), ...repeat('SOFA-187', 1), ...repeat('SOFA-188', 2), ...repeat('SOFA-189', 1), ...repeat('SOFA-190', 1),
+      // Chapter 3 (1)
+      ...repeat('SOFA-191', 1),
+      // Relics (3) and Words (2)
+      ...repeat('SOFA-180', 2), ...repeat('SOFA-194', 1), ...repeat('SOFA-181', 1), ...repeat('SOFA-192', 1),
+    ],
+    subconscious: ['SOFA-184', 'SOFA-184', 'SOFA-182', 'SOFA-183', 'SOFA-185', 'SOFA-187', 'SOFA-179', 'SOFA-193', 'SOFA-195', 'SOFA-196'],
+  },
   'music-encore': {
     name: 'Music: Encore',
     // Relics and brave: Pocket Piper finds a Relic, Axel Ironheart plays his Metal Saxophone, Rhythmic Inferno and Pyroblast pay off brave.
@@ -554,6 +639,7 @@ export const EXTRA_DECKS: Record<string, string[]> = {
   Music: STARTER_DECKS.music.subconscious!,
   Fate: STARTER_DECKS.fate.subconscious!,
   Nature: STARTER_DECKS.nature.subconscious!,
+  Tech: STARTER_DECKS.tech.subconscious!,
 }
 export function extraDeckFor(cards: string[], subconscious?: string[]): string[] {
   if (subconscious?.length) return subconscious

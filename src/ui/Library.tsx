@@ -14,7 +14,7 @@ export interface CardFilter {
 export type CardSort = 'set' | 'chapter' | 'name'
 
 export const NO_FILTER: CardFilter = { domain: 'All', chapter: 'All', type: 'All', q: '' }
-const DOMAINS: CardFilter['domain'][] = ['All', 'Music', 'Fate', 'Nature']
+const DOMAINS: CardFilter['domain'][] = ['All', 'Music', 'Fate', 'Nature', 'Tech']
 const TYPES: CardFilter['type'][] = ['All', 'Entity', 'Word', 'Relic']
 const CHAPTERS = [...new Set(CARDS.filter((c) => c.type === 'Entity').map((c) => c.chapter))].sort((a, b) => a - b)
 

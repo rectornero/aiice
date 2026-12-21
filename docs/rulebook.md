@@ -25,7 +25,7 @@ A fourth card, the **Scape**, is your home. See section 2b.
 |---|---|
 | **Chapter** (Entity, top-right) | its stage in a Story (1, 2, 3…) |
 | **Echo** (Word, top-right) | its place in a Chant (1, 2, 3) |
-| **Domain** (top-left) | Music, Fate or Nature |
+| **Domain** (top-left) | Music, Fate, Nature or Tech |
 | **Fate stars** (top edge) | 0, 1 or 2 stars, counted when the card is flipped in a fight |
 | **Heart mark** (by the stars, some cards) | when flipped in a won fight, reaches the Essence (section 9) |
 | **☾ Eclipse mark** (by the stars, some cards) | when flipped in a fight, cancels the opponent's bonuses for that fight, except a sure hit's (section 9) |
@@ -47,11 +47,14 @@ Each player has one **Scape**: a landscape card that sits face up beside your Me
 | **The Last Encore** | Music | When your Chant completes, draw 1. | Your Entities are **brave** and **charming**. |
 | **Observatory of Falling Stars** | Fate | When your **Dare** (section 9) wins its fight, draw 1. | Your Entities are **fated**. |
 | **The Rooted Grove** | Nature | Your Entities with a told Chapter under them are **charming**. | Your sure hits get **+1** and your Entities are **charming**. |
+| **The Starwright Drydock** | Tech | Your Entities that hold a Relic are **brave**. | Your Entities that hold a Relic get **+1**. |
 
 Names and art are drafts (the art is being painted). Scape traits count toward the +3 bonus cap like any bonus; the Grove's +1 is part of the sure hit itself.
 
 ## 3. Domains
-Music, Fate, Nature (first set). Each Domain has two preconstructed decks: a starter and a launch deck (Music: Encore, Fate: Night Fleet, Nature: Evergreen).
+Music, Fate, Nature (first set) and **Tech** (fourth Domain, Nero's pick 2026-12-21: the Night Fleet's engineers; gadget Relics, and Entities that **hold a Relic** hit harder). Music, Fate and Nature each have a starter and a launch deck (Music: Encore, Fate: Night Fleet, Nature: Evergreen); Tech has a starter for now.
+
+An Entity **holds a Relic** while a Relic is tucked under its Story.
 
 ## 4. Zones
 | Zone | What it is |

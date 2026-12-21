@@ -431,7 +431,7 @@ button.essence { display: flex; flex-direction: column; align-items: flex-start;
 /* Scapes (rules v0.4): a tile on the plate, the field's backdrop, a glow when awakened */
 .scape { --sc: #b9a4ff; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--sc) 45%, transparent); overflow: hidden; min-width: 0;
   background: linear-gradient(90deg, rgba(12, 9, 32, .85), rgba(12, 9, 32, .5)), var(--scape-img, linear-gradient(135deg, color-mix(in srgb, var(--sc) 30%, #1a1338), #1a1338)) center / cover; }
-.scape.dom-music { --sc: #ff8ac6; } .scape.dom-fate { --sc: #b9a4ff; } .scape.dom-nature { --sc: #c4eb6a; }
+.scape.dom-music { --sc: #ff8ac6; } .scape.dom-fate { --sc: #b9a4ff; } .scape.dom-nature { --sc: #c4eb6a; } .scape.dom-tech { --sc: #6fe3e1; }
 .scape summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; padding: 6px 10px; }
 .scape summary::-webkit-details-marker { display: none; }
 .scape-kind { font-family: var(--title); font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--sc); }
@@ -442,7 +442,7 @@ button.essence { display: flex; flex-direction: column; align-items: flex-start;
 .scape.awake { border-color: var(--sc); box-shadow: 0 0 0 1px var(--sc), 0 0 22px color-mix(in srgb, var(--sc) 55%, transparent); animation: scape-breathe 2.6s ease-in-out infinite; }
 @keyframes scape-breathe { 50% { box-shadow: 0 0 0 1px var(--sc), 0 0 8px color-mix(in srgb, var(--sc) 35%, transparent); } }
 .field[class*='scape-'] { --sc: #b9a4ff; }
-.field.scape-music { --sc: #ff8ac6; } .field.scape-nature { --sc: #c4eb6a; }
+.field.scape-music { --sc: #ff8ac6; } .field.scape-nature { --sc: #c4eb6a; } .field.scape-tech { --sc: #6fe3e1; }
 .field::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: .28;
   background: var(--scape-img, none) center / cover; -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
 .field.awake { box-shadow: inset 0 0 60px color-mix(in srgb, var(--sc) 22%, transparent); }

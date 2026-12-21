@@ -6,7 +6,7 @@ import { SCAPE_TUNING } from './scapes'
 
 // Round robin of the stock decks, bot vs bot (normal):
 //   BALANCE=1 GAMES=200 SHARD=0/4 OUT=tmp/rr-0.json npx vitest run src/game/balance.test.ts
-// DECKS=music,fate limits the decks; RULES_JSON='{"dare":false}' flips switches. Merge shards with scripts/balance-report.mjs.
+// DECKS=music,fate limits the decks; FOCUS=tech plays only that deck's pairs; RULES_JSON='{"dare":false}' flips switches. Merge shards with scripts/balance-report.mjs.
 const proc = (globalThis as { process?: { env: Record<string, string | undefined> } }).process
 const env = proc?.env ?? {}
 
@@ -23,6 +23,8 @@ describe.skipIf(!env.BALANCE)('round robin', () => {
     const pairs: [string, string][] = []
     for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) pairs.push([ids[i], ids[j]])
     if (env.MIRROR) for (const id of ids) pairs.push([id, id])
+    // FOCUS=tech keeps only the pairs with that deck (a new deck against the field)
+    if (env.FOCUS) pairs.splice(0, pairs.length, ...pairs.filter((p) => p.includes(env.FOCUS!)))
     const out: unknown[] = []
     pairs.forEach(([a, b], pi) => {
       if (pi % n !== k) return

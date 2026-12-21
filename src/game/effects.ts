@@ -11,7 +11,7 @@ import {
   addNote, card, drawOne, endFight, fighterOf, hasTrait, log, loseEssence, modsOf, other, ownerOf, removeTop, RULES, setValues, shuffle, top, UNDELETABLE,
   type BonusPart, type CardInst, type GameState, type PendingChoice, type PlayerIdx, type Story, type Trait, type TraitInfo,
 } from './engine'
-import { scapeOf, scapeTraits } from './scapes'
+import { scapeOf, scapeRelicBonus, scapeTraits } from './scapes'
 
 /** An imagined Entity while the continuous layers are computed. */
 export interface FieldEntity {
@@ -25,6 +25,8 @@ export interface FieldEntity {
   from?: BonusPart[]
   /** told Chapters face down under its Story (Nature wave) */
   told?: number
+  /** the Relic tucked under its Story, if any (Technology archetype) */
+  relic?: string
 }
 
 export interface FightInfo {
@@ -454,7 +456,8 @@ export function resolveChoice(s: GameState, ch: PendingChoice, picks: string[]) 
 /** Layered view of every imagined Entity: traits (stored + continuous) and continuous bonus. */
 export function computeField(s: GameState): Map<string, FieldEntity> {
   const field: FieldEntity[] = imagined(s).map(({ c, owner }) => ({ c, k: card(c), owner, traits: storedTraits(s, c.uid), bonus: 0,
-    told: s.players[owner].stories.find((st) => top(st).uid === c.uid)?.lost?.length ?? 0 }))
+    told: s.players[owner].stories.find((st) => top(st).uid === c.uid)?.lost?.length ?? 0,
+    relic: s.players[owner].stories.find((st) => top(st).uid === c.uid)?.relic?.cardId }))
   // Notes which card each continuous bonus comes from: the bonus change across the field during that card's step.
   const from = (label: string, step: () => void) => {
     const before = field.map((e) => e.bonus)
@@ -471,6 +474,8 @@ export function computeField(s: GameState): Map<string, FieldEntity> {
   for (const e of field) {
     const sc = scapeOf(s, e.owner)
     if (sc) for (const name of scapeTraits(s, e.owner, e.c.uid)) from(sc.name, () => grantTo(e, name))
+    const n = e.relic ? scapeRelicBonus(s, e.owner) : 0
+    if (sc && n) from(sc.name, () => { e.bonus += n })
   }
   for (const id of GRANT_ORDER) for (const e of field) if (e.k.id === id) from(e.k.name, () => EFFECTS[id].grant!(field, e))
   for (const e of field) from(e.k.name, () => EFFECTS[e.k.id]?.boost?.(field, e))
@@ -1253,6 +1258,87 @@ export const EFFECTS: Record<string, Effect> = {
   // Ironbark Shield — Equip to a Story: its Entity gains defender. It gets +1 while defending. (situationalParts)
   'SOFA-175': { relicGrant: (e) => grantTo(e, 'defender') },
   // Gaia Stonecrown — Your defender Entities get +2 while defending. (situationalParts)
+
+  // ---------- Tech, the fourth Domain (SOFA-177..196) ----------
+  // Bolt Kit — Remember 1 Tech Relic.
+  'SOFA-177': { onEnter: (s, self, owner) => remember(s, self, owner, 'Tech Relic', relicOf(['Tech'])) },
+  // Cog Drone — Gets +1 while it holds a Relic.
+  'SOFA-178': { boost: (_field, self) => { if (self.relic) self.bonus += 1 } },
+  // Rivet Twins — Gains brave.
+  'SOFA-182': { onEnter: (s, self) => selfGains(s, self, 'brave') },
+  // Spark Courier — Draw 1, then forget 1 card.
+  'SOFA-183': {
+    onEnter: (s, self, owner) => {
+      log(s, `Spark Courier: ${s.players[owner].name} draws 1, then forgets 1 card.`)
+      drawOne(s, owner)
+      forgetCards(s, self, owner, 1)
+    },
+  },
+  // Lens Owl — Look at the top 3 cards of your Memories. Put any of them on the bottom.
+  'SOFA-184': { onEnter: (s, self, owner) => stargaze(s, self, owner, false) },
+  // Pocket Mech — Gains defender.
+  'SOFA-185': { onEnter: (s, self) => selfGains(s, self, 'defender') },
+  // Scrap Fox — Remember 1 Relic from your Reverie.
+  'SOFA-186': { onEnter: (s, self, owner) => regrow(s, self, owner, 'Relic', (k) => k.type === 'Relic') },
+  // Hana Tetsuya — Your other Entities that hold a Relic get +1.
+  'SOFA-179': {
+    boost: (field, self) => {
+      for (const e of field.filter(mine(self))) if (e !== self && e.relic) e.bonus += 1
+    },
+  },
+  // Gearheart Paladin — Gains defender. Gets +1 while it holds a Relic.
+  'SOFA-187': {
+    onEnter: (s, self) => selfGains(s, self, 'defender'),
+    boost: (_field, self) => { if (self.relic) self.bonus += 1 },
+  },
+  // Professor Quill — Remember 1 Tech Word or Tech Relic.
+  'SOFA-188': { onEnter: (s, self, owner) => remember(s, self, owner, 'Tech Word or Tech Relic', (k) => k.domain === 'Tech' && (k.type === 'Word' || k.type === 'Relic')) },
+  // Nova Sentinel — Gains brave and charming.
+  'SOFA-189': { onEnter: (s, self) => selfGains(s, self, 'brave', 'charming') },
+  // Iris Kurokane — Your Chapter 1 Tech Entities get +1.
+  'SOFA-190': {
+    boost: (field, self) => {
+      for (const e of field.filter(mine(self))) if (e.k.chapter === 1 && e.k.domain === 'Tech') e.bonus += 1
+    },
+  },
+  // Vega Steelwing — Remember 1 Tech Relic. While imagined: your Entities that hold a Relic get +1.
+  'SOFA-191': {
+    onEnter: (s, self, owner) => remember(s, self, owner, 'Tech Relic', relicOf(['Tech'])),
+    boost: (field, self) => {
+      for (const e of field.filter(mine(self))) if (e.relic) e.bonus += 1
+    },
+  },
+  // Overclock — Whisper. 1 of your Entities gets +1 this turn. During a fight: your Entity gets +1, or +2 if it holds a Relic.
+  'SOFA-181': {
+    onEnter: (s, self, owner) => ask(s, { player: owner, sourceUid: self.uid, zone: 'field', options: yours(s, owner), min: 1, max: 1, effect: 'bonus',
+      data: { src: 'Overclock', n: 1, oneTurn: true }, prompt: 'Overclock: choose 1 of your Entities. It gets +1 this turn.' }, 'Overclock: no Entity to target.'),
+    onWhisper: (s, self, owner) => onFighter(s, self, owner, (uid) => {
+      const geared = !!s.players[owner].stories.find((st) => top(st).uid === uid)?.relic
+      addFightBonus(s, uid, geared ? 2 : 1, 'Overclock')
+      log(s, `Overclock: ${nameOf(s, uid)} gets +${geared ? 2 : 1} for this fight${geared ? ' (its Relic runs hot)' : ''}.`)
+    }),
+  },
+  // Blueprint Recall — Remember 1 Tech Relic. Echo: draw 1.
+  'SOFA-192': {
+    onEnter: (s, self, owner) => remember(s, self, owner, 'Tech Relic', relicOf(['Tech'])),
+    onEcho: (s, _self, owner) => drawOne(s, owner),
+  },
+  // Emergency Repair — Draw 1. Your Entities that hold a Relic get +1 this turn.
+  'SOFA-193': {
+    onEnter: (s, _self, owner) => {
+      log(s, `Emergency Repair: ${s.players[owner].name} draws 1; their Entities that hold a Relic get +1 this turn.`)
+      drawOne(s, owner)
+      for (const st of s.players[owner].stories) if (st.relic) addBonus(s, top(st).uid, 1, true, 'Emergency Repair')
+    },
+  },
+  // Starforged Gauntlet — Equip to a Story: its Entity gets +1.
+  'SOFA-180': { relicGrant: (e) => { e.bonus += 1 } },
+  // Jet Boots — Equip to a Story: its Entity gains brave.
+  'SOFA-194': { relicGrant: (e) => grantTo(e, 'brave') },
+  // Mirror Plating — Equip to a Story: its Entity gains defender.
+  'SOFA-195': { relicGrant: (e) => grantTo(e, 'defender') },
+  // Pocket Telescope — Equip to a Story: its Entity gains inspiring.
+  'SOFA-196': { relicGrant: (e) => grantTo(e, 'inspiring') },
 }
 
 // ---------- fight-only bonuses that depend on the role or the foe (archetype wave) ----------

@@ -20,7 +20,7 @@ export interface Rival {
   /** what they say when you win / when they win */
   onLose: string
   onWin: string
-  domain: 'Music' | 'Fate' | 'Nature' | 'Mixed'
+  domain: 'Music' | 'Fate' | 'Nature' | 'Tech' | 'Mixed'
   deckName: string
   cards: string[]
   subconscious: string[]

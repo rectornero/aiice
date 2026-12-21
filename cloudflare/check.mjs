@@ -26,9 +26,17 @@ if (script) {
 const sw = await fetch(site + '/sw.js')
 const swText = await sw.text()
 check(sw.ok && /no-cache/.test(sw.headers.get('cache-control') ?? '') && swText.includes('const PRECACHE'), `GET /sw.js → ${sw.status}, Cache-Control: ${sw.headers.get('cache-control')}`)
-const manifest = await fetch(site + '/manifest.webmanifest')
+// files new in this deploy can take a few seconds to reach every Cloudflare location (seen 2026-12-21: 404, then 200)
+const settle = async (path, init) => {
+  for (let i = 0; ; i++) {
+    const r = await fetch(site + path, init)
+    if (r.status !== 404 || i === 3) return r
+    await new Promise((ok) => setTimeout(ok, 5000))
+  }
+}
+const manifest = await settle('/manifest.webmanifest')
 check(manifest.ok && (await manifest.json()).name === 'TZERØ TCG', `GET /manifest.webmanifest → ${manifest.status}`)
-const single = await fetch(site + '/tzero-tcg-offline.html', { method: 'HEAD' })
+const single = await settle('/tzero-tcg-offline.html', { method: 'HEAD' })
 check(single.ok, `HEAD /tzero-tcg-offline.html → ${single.status}`)
 const relay = await fetch(site + '/api/relay?code=CHECK1&id=check')
 check(relay.status === 426, `GET /api/relay without a WebSocket → ${relay.status} (want 426)`)

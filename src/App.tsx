@@ -12,9 +12,10 @@ import { DeckBuilder } from './ui/DeckBuilder'
 import { Game, type AfterGame } from './ui/Game'
 import { Library } from './ui/Library'
 import { Lobby } from './ui/Lobby'
+import { OfflineMenu } from './offline/OfflineUI'
 import { ArtContext, CardView } from './ui/CardView'
 import { BRAND } from './ui/brand'
-import { loadAutoAdvance, saveAutoAdvance } from './ui/settings'
+import { loadAutoAdvance, saveAutoAdvance, loadFxLevel, saveFxLevel, type FxLevel } from './ui/settings'
 import { ICON_CREDITS } from './assets/icons/icons'
 import { demoSetup } from './ui/demo'
 import { HowToPlay, tutorialDone } from './ui/Learn'
@@ -68,6 +69,7 @@ export function App() {
 
 function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
   const [autoAdvance, setAutoAdvance] = useState(loadAutoAdvance)
+  const [fxLevel, setFxLevel] = useState(loadFxLevel)
   const [screen, setScreen] = useState<Screen>(() => {
     const demo = typeof location !== 'undefined' ? demoSetup(location.search) : null
     return demo ? { kind: 'game', setup: demo, key: 1 } : { kind: 'menu' }
@@ -134,7 +136,7 @@ function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
         </div>
         <h1 className="logo"><span>{BRAND.name.split(' ')[0]}</span> {BRAND.name.split(' ').slice(1).join(' ')}</h1>
         <p className="tagline">Reach their Essence. Dream their Heart.</p>
-        <p className="muted small">{BRAND.sub} · rules v2 · prototype table</p>
+        <p className="muted small">{BRAND.sub} · rulebook v0.6</p>
       </header>
 
       {!tutorialDone() && (
@@ -206,8 +208,16 @@ function Screens({ art, pickArt }: { art: Art; pickArt: (a: Art) => void }) {
           <input type="checkbox" checked={autoAdvance} onChange={(e) => { setAutoAdvance(e.target.checked); saveAutoAdvance(e.target.checked) }} />
           Auto-continue after calls and fights
         </label>
+        <label className="row gap small muted">Animations
+          <select value={fxLevel} onChange={(e) => { const v = e.target.value as FxLevel; setFxLevel(v); saveFxLevel(v) }}>
+            <option value="full">Full</option>
+            <option value="short">Short</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
         <SoundControl className="below" />
       </div>
+      <OfflineMenu />
 
 
       <details className="panel rules">

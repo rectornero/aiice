@@ -9,6 +9,7 @@ import { BackEmblem, CardBack, CardDetails, CardText, CardView, PeekContext } fr
 import { ChoiceBar, ChoiceModal, picksValid } from './ChoicePrompt'
 import { FightChoice, FightReveal } from './FightView'
 import { EssenceCall } from './EssenceCall'
+import { FxLayer } from './fx/FxLayer'
 import { SoundControl } from './SoundControl'
 import { sound } from '../audio/sound'
 import { tableCues, tableMusic } from '../audio/cues'
@@ -46,6 +47,8 @@ export function Game({ setup, onExit, after, tutorial }: { setup: MatchSetup; on
   const [peek, setPeek] = useState<CardDef | null>(null)
   // phones: the Chronicle is a sheet that opens from the turn badge
   const [logOpen, setLogOpen] = useState(false)
+  // End turn with Entities that could still attack: the first tap asks, the second ends the turn
+  const [confirmEnd, setConfirmEnd] = useState(false)
   const peekable = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (min-width: 821px)').matches
   const logRef = useRef<HTMLDivElement>(null)
   // the turn banner sweeps in when the turn changes, not when the table opens
@@ -76,16 +79,23 @@ export function Game({ setup, onExit, after, tutorial }: { setup: MatchSetup; on
   useEffect(() => {
     setPicks([])
     setChoiceHidden(false)
+    setConfirmEnd(false)
   }, [s])
+  useEffect(() => {
+    if (!confirmEnd) return
+    const id = setTimeout(() => setConfirmEnd(false), 4000)
+    return () => clearTimeout(id)
+  }, [confirmEnd])
 
   // Keyboard: E ends the turn, F goes to the Fight step, Esc closes the selection.
   const keys = useRef<(e: KeyboardEvent) => void>(() => {})
+  const endTurnRef = useRef<() => void>(() => {})
   keys.current = (e) => {
     if (e.target instanceof HTMLElement && e.target.closest('input, select, textarea')) return
     if (e.key === 'Escape') setSel(null)
     const free = canAct && !ch && !s.pendingFight && s.active === me && !modal
     if (!free || e.ctrlKey || e.metaKey || e.altKey) return
-    if (e.key === 'e' || e.key === 'E') { act({ t: 'endTurn' }); setSel(null) }
+    if (e.key === 'e' || e.key === 'E') endTurnRef.current()
     if ((e.key === 'f' || e.key === 'F') && s.phase === 'main') act({ t: 'toFight' })
   }
   useEffect(() => {
@@ -135,6 +145,34 @@ export function Game({ setup, onExit, after, tutorial }: { setup: MatchSetup; on
   }
   const fieldChoice = myChoice?.zone === 'field' ? myChoice : null
 
+  const myMove = canAct && !ch && !s.pendingFight && s.active === me
+  const mainStep = myMove && s.phase === 'main'
+  const mine = s.players[me]
+  /** a card in your Thoughts that you can play now (start or continue a Story, add a Word, equip a Relic) */
+  const playableNow = (c: CardInst) => mainStep && (canStart(s, me, c) || !canChant(s, me, c) || mine.stories.some((st) => canContinue(s, me, c, st) || !canEquip(s, me, c, st)))
+  const playableCount = mine.thoughts.filter(playableNow).length
+  // Entities that can still attack this turn (in the Main step: once you go to the Fight step)
+  const asFight = s.phase === 'fight' ? s : { ...s, phase: 'fight' as const }
+  const attackReady = myMove ? mine.stories.filter((st) => !canAttack(asFight, st) && (attackTargets(asFight, foe).length > 0 || canAttackPlayer(asFight, st))) : []
+  // a card picked from your Thoughts: where it can go lights up on the board, and tapping there plays it
+  const handCard = mainStep && sel?.kind === 'hand' ? mine.thoughts.find((x) => x.uid === sel.uid) ?? null : null
+  const playsOn = (st: Story) => !!handCard && (canContinue(s, me, handCard, st) || !canEquip(s, me, handCard, st))
+  const playOn = (st: Story) => {
+    if (!handCard) return
+    act(canContinue(s, me, handCard, st) ? { t: 'continue', uid: handCard.uid, storyId: st.id } : { t: 'equip', uid: handCard.uid, storyId: st.id })
+    setSel(null)
+  }
+  const startHere = handCard && canStart(s, me, handCard) ? () => { act({ t: 'imagineNew', uid: handCard.uid }); setSel(null) } : undefined
+  const chantHere = handCard && !canChant(s, me, handCard) ? () => { act({ t: 'chant', uid: handCard.uid }); setSel(null) } : undefined
+  const endTurn = () => {
+    if (!myMove) return
+    if (attackReady.length && !confirmEnd) { setConfirmEnd(true); return }
+    act({ t: 'endTurn' })
+    setSel(null)
+    setConfirmEnd(false)
+  }
+  endTurnRef.current = endTurn
+
   // Fight step: tapping one of your ready Entities arms it; tapping an enemy Entity then attacks it.
   const fighting = canAct && !ch && s.phase === 'fight' && s.active === me && !s.pendingFight
   const armed = fighting && sel?.kind === 'story' ? s.players[me].stories.find((st) => st.id === sel.storyId && !canAttack(s, st)) : undefined
@@ -143,12 +181,14 @@ export function Game({ setup, onExit, after, tutorial }: { setup: MatchSetup; on
       const uid = top(st).uid
       return picks.includes(uid) ? 'picked' : fieldChoice.options.includes(uid) ? 'option' : undefined
     }
+    if (handCard) return owner === me && playsOn(st) ? 'play' : 'rest'
     if (!fighting) return undefined
     if (owner === me) return canAttack(s, st) ? undefined : 'ready'
     return armed && attackTargets(s, foe).includes(st) ? 'target' : undefined
   }
   const clickStory = (st: Story, owner: PlayerIdx) => {
     if (fieldChoice?.options.includes(top(st).uid)) toggle(top(st).uid)
+    else if (owner === me && playsOn(st)) playOn(st)
     else if (owner === foe && armed && attackTargets(s, foe).includes(st)) {
       act({ t: 'attack', storyId: armed.id, target: st.id })
       setSel(null)
@@ -192,8 +232,6 @@ export function Game({ setup, onExit, after, tutorial }: { setup: MatchSetup; on
     return f ? { kind: 'story' as const, ...f, c: top(f.story) } : null
   })()
 
-  const myMove = canAct && !ch && !s.pendingFight && s.active === me
-
   const turnKey = `${s.turn}-${s.active}`
   const showBanner = s.winner === null && turnKey !== firstTurn.current && !s.choices.some((c) => c.prompt.startsWith('Setup'))
   const myTurn = s.active === me
@@ -219,7 +257,8 @@ export function Game({ setup, onExit, after, tutorial }: { setup: MatchSetup; on
               <ChoiceBar ch={myChoice} picks={picks} onConfirm={confirm}
                 onShowCards={myChoice.zone !== 'field' && choiceHidden ? () => setChoiceHidden(false) : undefined} />
             ) : (
-              <HintBar s={s} me={me} mode={mode} botThinking={botThinking} armed={armed} attackPlayer={attackPlayer} />
+              <HintBar s={s} me={me} mode={mode} botThinking={botThinking} armed={armed} attackPlayer={attackPlayer}
+                confirmEnd={confirmEnd ? attackReady.length : 0} handCard={handCard && (startHere || chantHere || mine.stories.some(playsOn)) ? handCard : null} />
             )}
           </div>
           <div className="mid-util">
@@ -229,19 +268,29 @@ export function Game({ setup, onExit, after, tutorial }: { setup: MatchSetup; on
             <button className="btn icon" onClick={leave} title="Leave the table" aria-label="Leave">⏻</button>
           </div>
           <div className="mid-actions">
-            {myMove && s.phase === 'main' && <button className="btn fight-btn" onClick={() => act({ t: 'toFight' })} title="Go to the Fight step (F)">⚔<span> Fight</span></button>}
-            {myMove && <button className="btn end-turn" title="End your turn (E)" onClick={() => { act({ t: 'endTurn' }); setSel(null) }}>End turn</button>}
+            {/* one obvious next step: Fight once nothing is left to play, End turn once nothing can attack */}
+            {mainStep && attackReady.length > 0 && (
+              <button className={`btn fight-btn ${playableCount === 0 ? 'next' : ''}`} onClick={() => { act({ t: 'toFight' }); setSel(null) }}
+                title={`Go to the Fight step (F): ${attackReady.length} ${attackReady.length === 1 ? 'Entity' : 'Entities'} can attack`}>⚔<span> Fight</span></button>
+            )}
+            {myMove && (
+              <button className={`btn end-turn ${confirmEnd ? 'confirm' : ''} ${!confirmEnd && (attackReady.length > 0 || playableCount > 0) ? 'soft' : ''}`}
+                title={attackReady.length ? `End your turn (E): ${attackReady.length} can still attack` : 'End your turn (E)'} onClick={endTurn}>
+                {confirmEnd ? 'End anyway' : 'End turn'}
+              </button>
+            )}
           </div>
         </div>
-        <Field s={s} p={me} mine sel={sel} glow={glow} preview={preview} clickStory={clickStory} clickChant={(uid) => setSel({ kind: 'chant', uid })} />
+        <Field s={s} p={me} mine sel={sel} glow={glow} preview={preview} clickStory={clickStory} clickChant={(uid) => setSel({ kind: 'chant', uid })}
+          startHere={startHere} chantHere={chantHere} />
         <PlayerPlate s={s} p={me} mine openPile={(kind) => setModal({ kind, player: me })} />
         {tutorial && <Coach s={s} busy={!!reveal || !!hit} />}
       </div>
       <div className="hand" style={{ '--n': s.players[me].thoughts.length } as CSSProperties} aria-label="Your Thoughts (hand)">
         {s.players[me].thoughts.map((c, i, all) => {
-          const playable = myMove && s.phase === 'main' && (canStart(s, me, c) || !canChant(s, me, c) || s.players[me].stories.some((st) => canContinue(s, me, c, st) || !canEquip(s, me, c, st)))
+          const playable = playableNow(c)
           return (
-            <div key={c.uid} data-card={c.cardId} className={`hand-slot ${playable ? 'playable' : ''}`} style={{ '--i': i - (all.length - 1) / 2 } as CSSProperties}>
+            <div key={c.uid} data-card={c.cardId} className={`hand-slot ${playable ? 'playable' : myMove ? 'idle' : ''}`} style={{ '--i': i - (all.length - 1) / 2 } as CSSProperties}>
               <CardView card={card(c)} size="md" selected={sel?.kind === 'hand' && sel.uid === c.uid}
                 badge={playable ? '▲' : undefined} onClick={() => setSel({ kind: 'hand', uid: c.uid })} />
             </div>
@@ -266,7 +315,7 @@ export function Game({ setup, onExit, after, tutorial }: { setup: MatchSetup; on
           <div className="side-empty">
             <BackEmblem />
             <p>Hover a card to read it. Tap a card to act with it.</p>
-            <p className="small">▲ marks cards you can play now.</p>
+            <p className="small">On your turn, glowing cards can be played now. Pick one, then tap a glowing slot.</p>
           </div>
         )}
         <details className="log-wrap" open>
@@ -277,11 +326,13 @@ export function Game({ setup, onExit, after, tutorial }: { setup: MatchSetup; on
         </details>
       </aside>
 
+      <ChronicleToast s={s} show={s.active === me && s.winner === null} />
       {s.pendingFight && !ch && must === me && <FightChoice s={s} player={me} act={act} />}
       {myChoice && myChoice.zone !== 'field' && !choiceHidden && (
         <ChoiceModal s={s} ch={myChoice} picks={picks} toggle={toggle} onConfirm={confirm} onHide={() => setChoiceHidden(true)}
           onPick={(p) => act({ t: 'choose', player: me, picks: p })} />
       )}
+      <FxLayer s={s} me={me} viewer={localSeat} />
       {revealView}
       {callView}
       {finale && s.winner !== null && (
@@ -310,13 +361,20 @@ function ModeTag({ mode, net }: { mode: MatchMode; net: NetStatus }) {
 }
 
 /** What the viewer can do now, in one line. */
-function HintBar({ s, me, mode, botThinking, armed, attackPlayer }: {
+function HintBar({ s, me, mode, botThinking, armed, attackPlayer, confirmEnd, handCard }: {
   s: GameState; me: PlayerIdx; mode: MatchMode; botThinking: boolean; armed?: Story; attackPlayer: () => void
+  /** End turn was tapped once while this many Entities can still attack */
+  confirmEnd: number
+  /** a card picked from the hand that a glowing slot can play */
+  handCard: CardInst | null
 }) {
-  const hint = hintFor(s, me, mode, botThinking, armed, attackPlayer)
+  const hint = confirmEnd
+    ? <>{confirmEnd} can still attack. <b>End anyway</b>?</>
+    : handCard ? <>Tap a glowing slot to play <b>{card(handCard).name}</b></>
+    : hintFor(s, me, mode, botThinking, armed, attackPlayer)
   if (!hint) return null
   return (
-    <div className={`hintbar ${botThinking ? 'thinking' : ''}`}>
+    <div className={`hintbar ${botThinking ? 'thinking' : ''} ${confirmEnd ? 'warn' : ''}`}>
       {Array.isArray(hint) ? hint.map((h, i) => <span key={i} className="hint-item">{h}</span>) : hint}
     </div>
   )
@@ -343,8 +401,10 @@ function hintFor(s: GameState, me: PlayerIdx, mode: MatchMode, botThinking: bool
     if (pl.thoughts.some((c) => !canChant(s, me, c))) items.push('Add a Word to your Chant')
     if (pl.essenceStack.some((e) => !canSwapEssence(s, me, e.c.uid))) items.push('Swap a revealed Value')
     const fightState = { ...s, phase: 'fight' as const }
-    if (pl.stories.some((st) => !canAttack(fightState, st))) items.push('Go to Fight')
-    if (!items.length) items.push('End your turn')
+    const ready = pl.stories.filter((st) => !canAttack(fightState, st)).length
+    if (ready && !items.length) items.push(`Nothing left to play: go to Fight (${ready} can attack)`)
+    else if (ready) items.push('Go to Fight')
+    if (!items.length) items.push('Nothing left to play: end your turn')
     return items.slice(0, 3)
   }
   const foe = s.players[other(me)]
@@ -353,11 +413,11 @@ function hintFor(s: GameState, me: PlayerIdx, mode: MatchMode, botThinking: bool
     const direct = canAttackPlayer(s, armed) && <button className="btn danger sm" onClick={attackPlayer}>⚔ Attack {foe.name} directly</button>
     return foe.stories.length > 0 ? <>Tap {guarded ? 'a glowing defender' : 'an enemy Entity'} to attack it with <b>{card(top(armed)).name}</b>{direct && <> or {direct}</>}</> : direct
   }
-  if (pl.stories.some((st) => !canAttack(s, st))) return 'Tap a glowing Entity to attack'
-  return 'End your turn'
+  if (pl.stories.some((st) => !canAttack(s, st))) return 'Tap a glowing Entity to pick your attacker'
+  return 'Every Entity has attacked: end your turn'
 }
 
-type Glow = 'ready' | 'target' | 'option' | 'picked' | undefined
+type Glow = 'ready' | 'target' | 'option' | 'picked' | 'play' | 'rest' | undefined
 
 /** The player's plate: name, Essence (5 Values, then the Heart), and the piles. */
 function PlayerPlate({ s, p, mine, openPile }: {
@@ -373,7 +433,7 @@ function PlayerPlate({ s, p, mine, openPile }: {
         <span className="pname">{pl.name}</span>
         {s.active === p && <span className="active-dot" title="Their turn" />}
       </div>
-      <button type="button" className={`essence ${danger ? 'danger' : ''}`} title={`Essence: ${pl.lost} of ${pl.lost + pl.essence} Values revealed, then the Heart. Tap to see them.`} onClick={() => openPile('essence')}>
+      <button type="button" data-fx={`essence-${p}`} className={`essence ${danger ? 'danger' : ''}`} title={`Essence: ${pl.lost} of ${pl.lost + pl.essence} Values revealed, then the Heart. Tap to see them.`} onClick={() => openPile('essence')}>
         <span className="ess-label">Essence</span>
         <span className="ess-row">
           {Array.from({ length: pl.lost }, (_, i) => <span key={`l${i}`} className="ess val up" title="revealed Value" />)}
@@ -424,8 +484,10 @@ function ScapeTile({ s, p }: { s: GameState; p: PlayerIdx }) {
 }
 
 /** A player's two rows of 3 slots: Stories (Entities) and the Chant (Words). */
-function Field({ s, p, mine, sel, glow, preview, clickStory, clickChant }: {
+function Field({ s, p, mine, sel, glow, preview, clickStory, clickChant, startHere, chantHere }: {
   s: GameState; p: PlayerIdx; mine: boolean; sel: Sel
+  /** a card is picked from the hand: the first free Story / Chant slot plays it */
+  startHere?: () => void; chantHere?: () => void
   glow: (st: Story, owner: PlayerIdx) => Glow
   preview: (st: Story, owner: PlayerIdx) => ReactNode
   clickStory: (st: Story, owner: PlayerIdx) => void
@@ -436,7 +498,9 @@ function Field({ s, p, mine, sel, glow, preview, clickStory, clickChant }: {
   const stories = (
     <div className="row3 stories" aria-label={`${pl.name}'s Stories`}>
       {pl.stories.map((st) => <StoryView key={st.id} s={s} st={st} glow={glow(st, p)} tag={preview(st, p)} selected={sel?.kind === 'story' && sel.storyId === st.id} onClick={() => clickStory(st, p)} />)}
-      {Array.from({ length: Math.max(0, RULES.maxStories - pl.stories.length) }, (_, i) => <div key={i} className="slot"><span>Story</span></div>)}
+      {Array.from({ length: Math.max(0, RULES.maxStories - pl.stories.length) }, (_, i) => i === 0 && startHere
+        ? <button key={i} type="button" className="slot play" onClick={startHere}><span>Imagine here</span></button>
+        : <div key={i} className="slot"><span>Story</span></div>)}
     </div>
   )
   const chants = (
@@ -444,9 +508,10 @@ function Field({ s, p, mine, sel, glow, preview, clickStory, clickChant }: {
       {pl.chants.map((c) => (
         <CardView key={c.uid} card={card(c)} size="sm" tile selected={sel?.kind === 'chant' && sel.uid === c.uid} onClick={() => clickChant(c.uid)} />
       ))}
-      {Array.from({ length: Math.max(0, RULES.maxChants - pl.chants.length) }, (_, i) => (
-        <div key={i} className="slot chant-slot"><span>{i === 0 ? `Echo ${pl.chants.length + 1}` : 'Word'}</span></div>
-      ))}
+      {Array.from({ length: Math.max(0, RULES.maxChants - pl.chants.length) }, (_, i) => i === 0 && chantHere
+        ? <button key={i} type="button" className="slot chant-slot play" onClick={chantHere}><span>Add Word</span></button>
+        : <div key={i} className="slot chant-slot"><span>{i === 0 ? `Echo ${pl.chants.length + 1}` : 'Word'}</span></div>
+      )}
     </div>
   )
   return (
@@ -454,6 +519,28 @@ function Field({ s, p, mine, sel, glow, preview, clickStory, clickChant }: {
       style={sc?.image ? { '--scape-img': `url(${sc.image})` } as CSSProperties : undefined}>
       {mine ? <>{stories}{chants}</> : <>{chants}{stories}</>}
     </section>
+  )
+}
+
+/** After each action, the new lines of the Chronicle for a moment (phones hide the Chronicle). */
+function ChronicleToast({ s, show }: { s: GameState; show: boolean }) {
+  const seen = useRef(s.log.length)
+  const [toast, setToast] = useState<{ key: number; lines: string[] } | null>(null)
+  useEffect(() => {
+    const added = s.log.slice(seen.current).filter((l) => !l.startsWith('—'))
+    seen.current = s.log.length
+    if (show && added.length) setToast({ key: s.log.length, lines: added.slice(-2) })
+  }, [s.log, show])
+  useEffect(() => {
+    if (!toast) return
+    const id = setTimeout(() => setToast(null), 3400)
+    return () => clearTimeout(id)
+  }, [toast])
+  if (!toast) return null
+  return (
+    <div className="chron-toast" key={toast.key} role="status" aria-live="polite">
+      {toast.lines.map((l, i) => <div key={i}>{l}</div>)}
+    </div>
   )
 }
 
@@ -504,7 +591,7 @@ function StoryView({ s, st, glow, tag, selected, onClick }: { s: GameState; st: 
   const spent = s.usesSpent[t.uid] ?? 0
   const uses = card(t).uses
   return (
-    <div className={`story ${glow ?? ''}`}>
+    <div className={`story ${glow ?? ''}`} data-story-id={st.id}>
       {(st.cards.length > 1 || !!st.lost?.length) && (
         <div className="story-depth">
           {st.lost?.map((c) => <span key={c.uid} className="lost" title="told Chapter (face down)">✕</span>)}

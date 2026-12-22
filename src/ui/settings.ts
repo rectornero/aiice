@@ -14,3 +14,21 @@ export function loadAutoAdvance(): boolean {
 export function saveAutoAdvance(on: boolean) {
   try { localStorage.setItem(AUTO_KEY, on ? '1' : '0') } catch { /* per-viewer convenience only */ }
 }
+
+const FX_KEY = 'ai-ice.si.fx'
+/** Table animations (attacks, Chapter 3s, direct attacks, the Heart): full, short (about half as long) or off.
+ *  prefers-reduced-motion always turns them off. */
+export type FxLevel = 'full' | 'short' | 'off'
+
+export function loadFxLevel(): FxLevel {
+  try {
+    const v = localStorage.getItem(FX_KEY)
+    return v === 'short' || v === 'off' ? v : 'full'
+  } catch {
+    return 'full'
+  }
+}
+
+export function saveFxLevel(level: FxLevel) {
+  try { localStorage.setItem(FX_KEY, level) } catch { /* per-viewer convenience only */ }
+}

@@ -96,6 +96,9 @@ function MarkDisc({ card }: { card: Card }) {
   return null
 }
 
+/** Chapters and Echoes as Roman numerals in the corner medallion. */
+const ROMAN: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' }
+
 /** Blue diamond for an on-entrance ability, orange for an activated one. */
 const triggerOf = (c: Card) => (c.text.includes('[B]') ? 'enter' : c.text.includes('[O]') || c.uses ? 'act' : null)
 
@@ -142,8 +145,8 @@ export function CardView({ card, size = 'md', selected, dim, onClick, badge, ext
         )}
         {card.type === 'Entity' && (
           <div className="c2-pills" role="img" aria-label={`Fate ${card.fate}, sure hit ${card.sure}`}>
-            <span className="c2-pill" title="Fate: cards flipped"><svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="11" height="15" rx="2" transform="rotate(-10 8 12)" /><rect x="10" y="4" width="11" height="15" rx="2" fill="#FFD45C" stroke="#8A5A00" /></svg><b>FATE</b> {card.fate}</span>
-            <span className="c2-pill" title="Sure hit"><svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" fill="#FFFFFF" /></svg><b>SURE</b> {card.sure}</span>
+            <span className="c2-pill c2-stat s-fate" title={`Fate ${card.fate}: cards flipped in a fight`}><svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="11" height="15" rx="2" transform="rotate(-10 8 12)" /><rect x="10" y="4" width="11" height="15" rx="2" fill="#FFD45C" stroke="#8A5A00" /></svg><b>FATE</b><em>{card.fate}</em></span>
+            <span className="c2-pill c2-stat s-sure" title={`Sure hit ${card.sure}`}><svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" fill="#FFFFFF" /></svg><b>SURE</b><em>{card.sure}</em></span>
           </div>
         )}
         <div className="c2-bar">
@@ -151,7 +154,7 @@ export function CardView({ card, size = 'md', selected, dim, onClick, badge, ext
             <div className="c2-name">{card.name}</div>
             <div className="c2-type">{card.type}{card.whisper ? ' · Whisper' : ''}{card.rarity ? ` · ${card.rarity}` : ''}</div>
           </div>
-          {corner && <div className={`c2-corner ${corner.echo ? 'echo' : ''}`} title={corner.label}>{corner.v}{corner.echo && <span>ECHO</span>}</div>}
+          {corner && <div className={`c2-corner ${corner.echo ? 'echo' : ''}`} title={corner.label}><span>{corner.echo ? 'ECHO' : 'CH'}</span><em>{ROMAN[corner.v] ?? corner.v}</em></div>}
         </div>
       </div>
       {badge && <div className="card-badge">{badge}</div>}

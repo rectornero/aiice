@@ -21,8 +21,8 @@ export function ChoiceBar({ ch, picks, onConfirm, onShowCards }: {
     <div className="choicebar">
       <div className="choice-text">
         <b>{ch.prompt}</b>
-        <span className="muted"> · {countText(ch)} · {picks.length} chosen</span>
-        {ch.zone === 'field' && <span className="muted"> · tap the highlighted Entities</span>}
+        <span className="muted ch-count"> · {countText(ch)} · {picks.length} chosen</span>
+        {ch.zone === 'field' && <span className="muted ch-how"> · tap the highlighted Entities</span>}
       </div>
       <div className="row gap">
         {onShowCards && <button className="btn sm" onClick={onShowCards}>Show cards</button>}

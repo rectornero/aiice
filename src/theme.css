@@ -524,3 +524,80 @@ button.essence { display: flex; flex-direction: column; align-items: flex-start;
   .c2-corner span { display: none; }
   .c2-corner em { font-size: 12px; }
 }
+
+/* ── Card frame, round 2 (Nero 2026-12-22: "push the card UI even better") ─────────────────────────────────────────
+   A bevelled metal frame in the type colour (lit edge, dark edge), gold corner brackets on the art, a translucent name
+   bar that lets the art run to the bottom, a rarity gem in the type line, and rarity finishes: SR holo edge, UR gold
+   foil. All CSS on the existing markup; sizes in cqw so it holds from 44px to 300px. */
+.card.c2 { background: #120a2a; border-radius: 10px; }
+.c2-in {
+  border-color: transparent;
+  background:
+    linear-gradient(#0b0820, #0b0820) padding-box,
+    linear-gradient(150deg, color-mix(in srgb, var(--frame) 55%, #fff) 0%, var(--frame) 22%, color-mix(in srgb, var(--frame) 70%, #000) 55%, var(--frame) 78%, color-mix(in srgb, var(--frame) 45%, #fff) 100%) border-box;
+}
+.c2-in::after { box-shadow: inset 0 0 0 max(1px, .55cqw) rgba(255, 228, 160, .75), inset 0 0 0 max(2px, 1.3cqw) rgba(10, 6, 30, .55), inset 0 0 6cqw rgba(10, 6, 30, .45); }
+/* gold corner brackets over the art */
+.c2-in::before { content: ''; position: absolute; inset: 2.2cqw; z-index: 1; pointer-events: none; opacity: .9;
+  --g: #f2cf7a; --l: 9cqw; --w: max(1px, .7cqw);
+  background:
+    linear-gradient(var(--g), var(--g)) top left / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--g), var(--g)) top left / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--g), var(--g)) top right / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--g), var(--g)) top right / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--g), var(--g)) bottom left / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--g), var(--g)) bottom left / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--g), var(--g)) bottom right / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--g), var(--g)) bottom right / var(--w) var(--l) no-repeat;
+  filter: drop-shadow(0 0 .8cqw rgba(232, 184, 90, .6)); }
+.c2-stars, .c2-dom, .c2-dom2, .c2-abil, .c2-pills, .c2-bar { z-index: 2; }
+
+/* name bar: the art shows through at the top of the bar, the name sits on a deep glass */
+.c2-bar { background: linear-gradient(180deg, color-mix(in srgb, var(--frame) 0%, transparent) 0%, color-mix(in srgb, var(--frame) 55%, #0b0820) 38%, color-mix(in srgb, var(--frame) 35%, #0b0820) 100%);
+  box-shadow: none; padding-top: 7cqw; border-top: 0; }
+.c2-bar::before { content: ''; position: absolute; left: 4cqw; right: 22cqw; top: 6.2cqw; height: max(1px, .5cqw);
+  background: linear-gradient(90deg, transparent, #E8B85A 15%, #fff1c4 50%, #E8B85A 85%, transparent); opacity: .85; }
+.c2-name { color: #fff8e6; text-shadow: 0 .5cqw 0 rgba(10, 6, 30, .9), 0 0 2.5cqw rgba(10, 6, 30, .8); font-size: max(9px, 7cqw); }
+.c2-type { display: flex; align-items: center; gap: 1.6cqw; color: #e6dcff; }
+.c2-pills { bottom: 27cqw; }
+
+/* rarity gem in the type line: C silver dot, R blue, SR violet holo, UR gold */
+.c2-rar { font-style: normal; flex: none; display: inline-grid; place-items: center; min-width: 6.4cqw; height: 4.8cqw; padding: 0 1.2cqw;
+  border-radius: 99px; font-family: var(--title); font-size: max(5px, 2.9cqw); font-weight: 900; letter-spacing: .06em; line-height: 1;
+  color: #1a1145; box-shadow: 0 0 0 max(1px, .4cqw) rgba(255, 255, 255, .7), 0 .4cqw 1cqw rgba(0, 0, 0, .5); }
+.c2-rar.r-c { background: linear-gradient(180deg, #f4f6fb, #aab3c6); }
+.c2-rar.r-r { background: linear-gradient(180deg, #bfe6ff, #3f8fe0); }
+.c2-rar.r-sr { background: linear-gradient(120deg, #ffd1f0, #c9b6ff 35%, #9ff0ff 65%, #fff4b8); }
+.c2-rar.r-ur { background: linear-gradient(180deg, #fff4c4, #E8B85A 55%, #b9862f); color: #3a1e10; }
+
+/* rarity finishes on the frame */
+.c2.rar-sr .c2-in { background:
+    linear-gradient(#0b0820, #0b0820) padding-box,
+    conic-gradient(from var(--holo, 0deg), #ff9ad8, #b9a4ff, #8ff0ff, #c4eb6a, #ffe39a, #ff9ad8) border-box; }
+.c2.rar-ur .c2-in { background:
+    linear-gradient(#0b0820, #0b0820) padding-box,
+    linear-gradient(150deg, #fff6d0 0%, #E8B85A 20%, #8a5a1e 45%, #f6d98c 62%, #b9862f 80%, #fff1c4 100%) border-box; }
+.c2.rar-ur { box-shadow: 0 6px 16px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 226, 150, .6), 0 0 14px rgba(232, 184, 90, .35); }
+@property --holo { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@keyframes c2-holo { to { --holo: 360deg; } }
+.c2.rar-sr.md .c2-in, .details-img .c2.rar-sr .c2-in { animation: c2-holo 6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .c2.rar-sr .c2-in { animation: none; } }
+
+/* star tab: a plum tab with a gold rim */
+.c2-stars { background: linear-gradient(180deg, #2a1650, #1a1145); box-shadow: 0 0 0 max(1px, .55cqw) #E8B85A, 0 1cqw 2.4cqw rgba(0, 0, 0, .5); top: -.3cqw; }
+.c2-stars:not(:has(svg, .c2-mark)) { display: none; }
+
+/* domain and ability discs: gems in gold rings */
+.c2-dom, .c2-dom2 { border: max(1px, .8cqw) solid #f2cf7a; box-shadow: 0 0 0 max(1px, .5cqw) rgba(20, 8, 40, .85), 0 1cqw 2cqw rgba(0, 0, 0, .5), inset 0 -1.5cqw 2cqw rgba(0, 0, 0, .25), inset 0 1.2cqw 1.6cqw rgba(255, 255, 255, .55); }
+.c2-abil { border: max(1px, .8cqw) solid #f2cf7a; box-shadow: 0 0 0 max(1px, .5cqw) rgba(20, 8, 40, .85), 0 1cqw 2cqw rgba(0, 0, 0, .5); }
+
+/* small cards: thinner ornaments, keep the numbers */
+@container (max-width: 110px) {
+  .c2-in::before { inset: 3px; --l: 7px; --w: 1px; }
+  .c2-bar { padding-top: 6px; }
+  .c2-bar::before { display: none; }
+  .c2-rar { display: none; }
+  .c2-pills { bottom: max(22px, 26cqw); }
+}
+.c2.xs .c2-in::before, .c2.tile .c2-in::before { display: none; }
+.c2.tile .c2-bar { padding-top: 2.7cqw; }

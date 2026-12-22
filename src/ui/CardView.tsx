@@ -96,6 +96,9 @@ function MarkDisc({ card }: { card: Card }) {
   return null
 }
 
+/** Rarity names for the gem in the type line. */
+const RARITY_NAME: Record<string, string> = { C: 'Common', R: 'Rare', SR: 'Super rare', UR: 'Ultra rare' }
+
 /** Chapters and Echoes as Roman numerals in the corner medallion. */
 const ROMAN: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' }
 
@@ -121,7 +124,7 @@ export function CardView({ card, size = 'md', selected, dim, onClick, badge, ext
   const trigger = triggerOf(card)
   const shiny = card.rarity === 'SR' || card.rarity === 'UR'
   const corner = card.type === 'Word' ? { v: card.echo ?? 1, label: `Echo ${card.echo ?? 1}`, echo: true } : card.type === 'Entity' ? { v: card.chapter, label: `Chapter ${card.chapter}`, echo: false } : null
-  const cls = `card c2 ${size} ${tile ? 'tile' : ''} t-${card.type.toLowerCase()} dom-${card.domain.toLowerCase()} ${selected ? 'selected' : ''} ${dim ? 'dim' : ''}`
+  const cls = `card c2 ${size} ${tile ? 'tile' : ''} rar-${(card.rarity ?? 'c').toLowerCase()} t-${card.type.toLowerCase()} dom-${card.domain.toLowerCase()} ${selected ? 'selected' : ''} ${dim ? 'dim' : ''}`
   const style = { '--frame': TYPE_COLOR[card.type] ?? TYPE_COLOR.Entity, '--dom': DOMAIN_COLOR[card.domain] ?? DOMAIN_COLOR.Music } as CSSProperties
   const Tag = still ? 'div' : 'button'
   return (
@@ -152,7 +155,7 @@ export function CardView({ card, size = 'md', selected, dim, onClick, badge, ext
         <div className="c2-bar">
           <div className="c2-names">
             <div className="c2-name">{card.name}</div>
-            <div className="c2-type">{card.type}{card.whisper ? ' · Whisper' : ''}{card.rarity ? ` · ${card.rarity}` : ''}</div>
+            <div className="c2-type">{card.rarity && <i className={`c2-rar r-${card.rarity.toLowerCase()}`} title={RARITY_NAME[card.rarity] ?? card.rarity}>{card.rarity}</i>}{card.type}{card.whisper ? ' · Whisper' : ''}</div>
           </div>
           {corner && <div className={`c2-corner ${corner.echo ? 'echo' : ''}`} title={corner.label}><span>{corner.echo ? 'ECHO' : 'CH'}</span><em>{ROMAN[corner.v] ?? corner.v}</em></div>}
         </div>
